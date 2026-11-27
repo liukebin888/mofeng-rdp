@@ -133,14 +133,14 @@
           <el-form-item label="编码模板">
             <div class="seg-box">
               <div v-for="(seg, i) in form.segments" :key="i" class="seg-row">
-                <el-select v-model="seg.type" size="small" style="width: 110px" @change="onSegTypeChange(seg)">
+                <el-select v-model="seg.type" size="small" aria-label="编码模板：分段类型" style="width: 110px" @change="onSegTypeChange(seg)">
                   <el-option label="常量" value="literal" />
                   <el-option label="变量" value="variable" />
                   <el-option label="流水号" value="sequence" />
                 </el-select>
-                <el-input v-if="seg.type === 'literal'" v-model="seg.value" size="small" placeholder="常量值，如 CUST" style="width: 160px" />
-                <el-input v-else-if="seg.type === 'variable'" v-model="seg.variable" size="small" placeholder="变量名，如 abbr" style="width: 160px" />
-                <el-input v-else v-model.number="seg.width" size="small" type="number" placeholder="宽度，如 4" style="width: 120px" />
+                <el-input v-if="seg.type === 'literal'" v-model="seg.value" size="small" aria-label="编码模板：常量值" placeholder="常量值，如 CUST" style="width: 160px" />
+                <el-input v-else-if="seg.type === 'variable'" v-model="seg.variable" size="small" aria-label="编码模板：变量名" placeholder="变量名，如 abbr" style="width: 160px" />
+                <el-input v-else v-model.number="seg.width" size="small" aria-label="编码模板：流水号宽度" type="number" placeholder="宽度，如 4" style="width: 120px" />
                 <el-button link type="danger" size="small" @click="removeSegment(i)">删</el-button>
               </div>
               <el-button size="small" style="margin-top: 6px" @click="addSegment">+ 分段</el-button>

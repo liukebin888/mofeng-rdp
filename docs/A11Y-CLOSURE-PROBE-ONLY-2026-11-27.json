@@ -1,0 +1,181 @@
+{
+  "verdict": "A11Y_CLOSURE_ISOLATED_VERIFIED",
+  "nature": "隔离取证编排；零写入补采 + 全量 overlay 红线复核 + a11y 四件套；历史证据零改写；不翻盘达标结论",
+  "generatedAt": "2026-11-27T23:24:33.161Z",
+  "fatal": null,
+  "steps": {
+    "injection": {
+      "injectedBase": "http://127.0.0.1:8791",
+      "assetPath": "assets/index-HMksIDKO.js",
+      "bytes": 1796636,
+      "backend8791Count": 1,
+      "node8787Count": 0,
+      "java8088Count": 1
+    },
+    "services": {
+      "backendOk": true,
+      "previewOk": true,
+      "backendPort": 8791,
+      "previewPort": 4183,
+      "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-a11y-closure-1795821838166\\data"
+    },
+    "warmup": {
+      "done": true,
+      "note": "真实浏览器预热隔离态，避免冷启动 404 噪声；不触碰正式 server/data"
+    },
+    "closureProbe": {
+      "exit": 0,
+      "stdout": "S1 写入型触发容器确认 opensOverlay=false lossless=true | S2 编码模板展开态 segRows=1 标签违规=4 变异=PASS | S3 stepper=6 动态键盘 3/3 PASS | SKIP 只读分类 50 项 / 31 路由；abortedNonGet=2 pageErrors=0 | verdict=A11Y_CLOSURE_PROBE_VERIFIED_ZERO_WRITE | 证据：F:/WorkBuddy/2026-10-31-19-11-31/docs/A11Y-CLOSURE-PROBE-BEFORE-D3.json",
+      "stderr": ""
+    },
+    "probeOnly": true
+  },
+  "injection": {
+    "injectedBase": "http://127.0.0.1:8791",
+    "assetPath": "assets/index-HMksIDKO.js",
+    "bytes": 1796636,
+    "backend8791Count": 1,
+    "node8787Count": 0,
+    "java8088Count": 1
+  },
+  "probeVerdict": "A11Y_CLOSURE_PROBE_VERIFIED_ZERO_WRITE",
+  "probeExpandedCodingTemplate": {
+    "segRows": 1,
+    "sampledElements": 21,
+    "labelViolations": [
+      "el-id-977-155",
+      "el-id-977-156"
+    ],
+    "keyboardViolations": [],
+    "violationDetail": [
+      {
+        "id": "el-id-977-155",
+        "tag": "input",
+        "cls": "el-select__input is-small",
+        "role": "combobox",
+        "tabindex": "0",
+        "ariaLabel": null,
+        "html": "<input type=\"text\" class=\"el-select__input is-small\" autocomplete=\"off\" tabindex=\"0\" role=\"combobox\" readonly=\"\" spellcheck=\"false\" aria-activedescendant=\"\" aria-controls=\"el-id-977-150\" aria-expanded=\"false\" aria-autocomplete=\"none\" aria-haspopup=\"listbox\" value=\"\" id=\"el-id-977-155\" style=\"min-width: 11px;\">"
+      },
+      {
+        "id": "el-id-977-156",
+        "tag": "input",
+        "cls": "el-input__inner",
+        "role": null,
+        "tabindex": "0",
+        "ariaLabel": null,
+        "html": "<input class=\"el-input__inner\" type=\"text\" autocomplete=\"off\" tabindex=\"0\" placeholder=\"常量值，如 CUST\" id=\"el-id-977-156\">"
+      }
+    ],
+    "note": "真实交互展开 form.segments 后同源采集；若存在真实缺标签控件，才按 #579 同源做法补 aria-label；无证据则不擅动"
+  },
+  "probeWriteTriggerRootCause": {
+    "path": "/trial/inspect",
+    "trigger": "新增",
+    "chain": "InspectView.vue:31 → wfNew():197 → createSampleReviewTemplate():214 → store.persist() → PUT /api/state + POST /api/audit",
+    "opensOverlay": false,
+    "exclusionLossless": true,
+    "note": "全量脚本已按 (路由, 文本) 精确排除该触发；红线 writeAttempts>0 → exit(1) 一字未改（收紧候选，非放宽判定）"
+  },
+  "probeDynamicKeyboard": {
+    "routes": [
+      "/supply/purchase-plan",
+      "/supply/sample-purchase"
+    ],
+    "stepperTotal": 6,
+    "inputsChecked": 3,
+    "passed": 3,
+    "note": "6 项静态键盘违规如实保持，不升级 hasKeyHandler、不改判定、不翻盘为 0；动态实测仅证明等价键盘功能可用"
+  },
+  "overlayAfterExclusion": null,
+  "zeroRewrite": {
+    "historyBefore": [
+      {
+        "file": "A11Y-EVIDENCE.json",
+        "sha256": "342903f3066285ee217ee31cdb833401df5cb88853c5ece8a63f995eed1c1c59"
+      },
+      {
+        "file": "A11Y-EVIDENCE.md",
+        "sha256": "b2d9059ad8e522ed0cade738df56351c88f3d72fa4c18f4be622ce6a60dde69c"
+      },
+      {
+        "file": "A11Y-KEYBOARD.json",
+        "sha256": "332bc29ca042b79cf0fea91dafce99a0ad36837c3f3286b7a307daa6dbc236f6"
+      },
+      {
+        "file": "A11Y-KEYBOARD.md",
+        "sha256": "e6699978aedb68fe1bde55f881121e74bb38f758a4122965d0563a5bbd11a7b0"
+      },
+      {
+        "file": "A11Y-OVERLAY.json",
+        "sha256": "725224752ec01d83b477b045920128e322a253d9e717fa91fbf8677ec70e778a"
+      },
+      {
+        "file": "A11Y-OVERLAY.md",
+        "sha256": "c344985ff5426b40b493496cf43817f401c73f616f2d8e72745d42f227e78ecb"
+      }
+    ],
+    "historyAfter": [
+      {
+        "file": "A11Y-EVIDENCE.json",
+        "sha256": "342903f3066285ee217ee31cdb833401df5cb88853c5ece8a63f995eed1c1c59"
+      },
+      {
+        "file": "A11Y-EVIDENCE.md",
+        "sha256": "b2d9059ad8e522ed0cade738df56351c88f3d72fa4c18f4be622ce6a60dde69c"
+      },
+      {
+        "file": "A11Y-KEYBOARD.json",
+        "sha256": "332bc29ca042b79cf0fea91dafce99a0ad36837c3f3286b7a307daa6dbc236f6"
+      },
+      {
+        "file": "A11Y-KEYBOARD.md",
+        "sha256": "e6699978aedb68fe1bde55f881121e74bb38f758a4122965d0563a5bbd11a7b0"
+      },
+      {
+        "file": "A11Y-OVERLAY.json",
+        "sha256": "725224752ec01d83b477b045920128e322a253d9e717fa91fbf8677ec70e778a"
+      },
+      {
+        "file": "A11Y-OVERLAY.md",
+        "sha256": "c344985ff5426b40b493496cf43817f401c73f616f2d8e72745d42f227e78ecb"
+      }
+    ],
+    "restoreAllMatch": true
+  },
+  "demoData": {
+    "before": [
+      {
+        "file": "state-T-1001.json",
+        "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+      },
+      {
+        "file": "audit-T-1001.json",
+        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+      }
+    ],
+    "after": [
+      {
+        "file": "state-T-1001.json",
+        "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+      },
+      {
+        "file": "audit-T-1001.json",
+        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+      }
+    ],
+    "unchanged": true
+  },
+  "acceptanceNotFlipped": {
+    "items": [
+      "AC-22.1",
+      "AC-40",
+      "AC-45",
+      "AC-03",
+      "AC-38"
+    ],
+    "status": "⏸ 外部依赖，一字未改",
+    "releaseWording": "内测 / 演示版"
+  },
+  "note": "全量 overlay 与 a11y 四件套运行期覆盖的 6 份历史证据已按 sha256 逐一还原；本轮证据见 A11Y-CLOSURE-PROBE-2026-11-27.json 与本文件"
+}

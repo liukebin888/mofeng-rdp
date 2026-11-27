@@ -1,0 +1,209 @@
+{
+  "verdict": "A11Y_CLOSURE_ISOLATED_VERIFIED",
+  "nature": "隔离取证编排；零写入补采 + 全量 overlay 红线复核 + a11y 四件套；历史证据零改写；不翻盘达标结论",
+  "generatedAt": "2026-11-27T23:15:48.377Z",
+  "fatal": null,
+  "steps": {
+    "injection": {
+      "injectedBase": "http://127.0.0.1:8791",
+      "assetPath": "assets/index-HMksIDKO.js",
+      "bytes": 1796636,
+      "backend8791Count": 1,
+      "node8787Count": 0,
+      "java8088Count": 1
+    },
+    "services": {
+      "backendOk": true,
+      "previewOk": true,
+      "backendPort": 8791,
+      "previewPort": 4183,
+      "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-a11y-closure-1795821136729\\data"
+    },
+    "warmup": {
+      "done": true,
+      "note": "真实浏览器预热隔离态，避免冷启动 404 噪声；不触碰正式 server/data"
+    },
+    "closureProbe": {
+      "exit": 0,
+      "stdout": "S1 写入型触发容器确认 opensOverlay=false lossless=true | S2 编码模板展开态 segRows=1 标签违规=2 变异=PASS | S3 stepper=6 动态键盘 3/3 PASS | SKIP 只读分类 50 项 / 31 路由；abortedNonGet=2 pageErrors=0 | verdict=A11Y_CLOSURE_PROBE_VERIFIED_ZERO_WRITE | 证据：F:\\WorkBuddy\\2026-10-31-19-11-31\\docs\\A11Y-CLOSURE-PROBE-2026-11-27.json",
+      "stderr": ""
+    },
+    "overlay": {
+      "exit": 0,
+      "stdout": "=== NFR-017 弹窗/抽屉补充取证 === | 路由 104 / 访问页 104 / 尝试 64 / 打开 14 / SKIP 50 | 采集元素 235 / 交互 157 / 控件 104 / 内容变化 7 | 键盘违规 6 / 标签违规 0 / 焦点缺失 6 | 非 GET 0 / writeAttempts 0 / pageerror 0 / 写入型触发排除 2 | state rev 1 → 1 / audit count 0 → 0 | 变异验证 PASS（real-overlay）/ collectIn 可用 true | 证据：F:\\WorkBuddy\\2026-10-31-19-11-31\\docs\\A11Y-OVERLAY.json / F:\\WorkBuddy\\2026-10-31-19-11-31\\docs\\A11Y-OVERLAY.md",
+      "stderr": ""
+    },
+    "gateSelftest": {
+      "exit": 0,
+      "stdout": "PASS  pageErrorCount=1 必须判取证无效 → exit=1 advisoryFail=28 | PASS  阻断型异常 + 记录型同时存在仍阻断 → exit=1 advisoryFail=28 | PASS  阻断字段还原后恢复放行（回退验证） | 门禁自证：11/11 PASS",
+      "stderr": ""
+    },
+    "keyboard": {
+      "exit": 0,
+      "stdout": "  /system/data 组织架构 Space → FAIL：Space 未把 aria-selected 从 #0 变到 #1（实测 #0）；起点 selected=0；还原成功 |   /system/dict 分类码 Home → FAIL：Home 未把 aria-selected 从 #1 变到 #0（实测 #1）；真实 ArrowRight 前置 selected=1；还原成功 |   /system/dict 分类码 End → FAIL：End 未把 aria-selected 从 #0 变到 #3（实测 #0）；起点 selected=0；还原成功 |   /system/dict 分类码 Enter → FAIL：Enter 未把 aria-selected 从 #0 变到 #1（实测 #0）；起点 selected=0；还原成功 |   /system/dict 分类码 Space → FAIL：Space 未把 aria-selected 从 #0 变到 #1（实测 #0）；起点 selected=0；还原成功",
+      "stderr": ""
+    },
+    "evidence": {
+      "exit": 0,
+      "stdout": "=== NFR-017 真实 DOM 取证 === | 路由 104 / 访问 104 / 有样本页 104 / 采样元素 4874 / 内容变化 18 | 键盘违规 27 / 标签违规 0 / 焦点缺失 4 / 未通过页 9 / pageerror 0 | 变异验证 PASS（注入检出 + 移除恢复） | 证据：F:\\WorkBuddy\\2026-10-31-19-11-31\\docs\\A11Y-EVIDENCE.json / F:\\WorkBuddy\\2026-10-31-19-11-31\\docs\\A11Y-EVIDENCE.md",
+      "stderr": ""
+    }
+  },
+  "injection": {
+    "injectedBase": "http://127.0.0.1:8791",
+    "assetPath": "assets/index-HMksIDKO.js",
+    "bytes": 1796636,
+    "backend8791Count": 1,
+    "node8787Count": 0,
+    "java8088Count": 1
+  },
+  "probeVerdict": "A11Y_CLOSURE_PROBE_VERIFIED_ZERO_WRITE",
+  "probeExpandedCodingTemplate": {
+    "segRows": 1,
+    "sampledElements": 21,
+    "labelViolations": [
+      "el-id-977-155",
+      "el-id-977-156"
+    ],
+    "keyboardViolations": [],
+    "violationDetail": [
+      {
+        "id": "el-id-977-155",
+        "tag": "input",
+        "cls": "el-select__input is-small",
+        "role": "combobox",
+        "tabindex": "0",
+        "ariaLabel": null,
+        "html": "<input type=\"text\" class=\"el-select__input is-small\" autocomplete=\"off\" tabindex=\"0\" role=\"combobox\" readonly=\"\" spellcheck=\"false\" aria-activedescendant=\"\" aria-controls=\"el-id-977-150\" aria-expanded=\"false\" aria-autocomplete=\"none\" aria-haspopup=\"listbox\" value=\"\" id=\"el-id-977-155\" style=\"min-width: 11px;\">"
+      },
+      {
+        "id": "el-id-977-156",
+        "tag": "input",
+        "cls": "el-input__inner",
+        "role": null,
+        "tabindex": "0",
+        "ariaLabel": null,
+        "html": "<input class=\"el-input__inner\" type=\"text\" autocomplete=\"off\" tabindex=\"0\" placeholder=\"常量值，如 CUST\" id=\"el-id-977-156\">"
+      }
+    ],
+    "note": "真实交互展开 form.segments 后同源采集；若存在真实缺标签控件，才按 #579 同源做法补 aria-label；无证据则不擅动"
+  },
+  "probeWriteTriggerRootCause": {
+    "path": "/trial/inspect",
+    "trigger": "新增",
+    "chain": "InspectView.vue:31 → wfNew():197 → createSampleReviewTemplate():214 → store.persist() → PUT /api/state + POST /api/audit",
+    "opensOverlay": false,
+    "exclusionLossless": true,
+    "note": "全量脚本已按 (路由, 文本) 精确排除该触发；红线 writeAttempts>0 → exit(1) 一字未改（收紧候选，非放宽判定）"
+  },
+  "probeDynamicKeyboard": {
+    "routes": [
+      "/supply/purchase-plan",
+      "/supply/sample-purchase"
+    ],
+    "stepperTotal": 6,
+    "inputsChecked": 3,
+    "passed": 3,
+    "note": "6 项静态键盘违规如实保持，不升级 hasKeyHandler、不改判定、不翻盘为 0；动态实测仅证明等价键盘功能可用"
+  },
+  "overlayAfterExclusion": {
+    "writeAttempts": 0,
+    "triggerAttempts": 64,
+    "overlayOpened": 14,
+    "skipCount": 50,
+    "keyboardViolationCount": 6,
+    "labelViolationCount": 12,
+    "focusIndicatorMissing": 6,
+    "excludedTriggers": []
+  },
+  "zeroRewrite": {
+    "historyBefore": [
+      {
+        "file": "A11Y-EVIDENCE.json",
+        "sha256": "342903f3066285ee217ee31cdb833401df5cb88853c5ece8a63f995eed1c1c59"
+      },
+      {
+        "file": "A11Y-EVIDENCE.md",
+        "sha256": "b2d9059ad8e522ed0cade738df56351c88f3d72fa4c18f4be622ce6a60dde69c"
+      },
+      {
+        "file": "A11Y-KEYBOARD.json",
+        "sha256": "332bc29ca042b79cf0fea91dafce99a0ad36837c3f3286b7a307daa6dbc236f6"
+      },
+      {
+        "file": "A11Y-KEYBOARD.md",
+        "sha256": "e6699978aedb68fe1bde55f881121e74bb38f758a4122965d0563a5bbd11a7b0"
+      },
+      {
+        "file": "A11Y-OVERLAY.json",
+        "sha256": "725224752ec01d83b477b045920128e322a253d9e717fa91fbf8677ec70e778a"
+      },
+      {
+        "file": "A11Y-OVERLAY.md",
+        "sha256": "c344985ff5426b40b493496cf43817f401c73f616f2d8e72745d42f227e78ecb"
+      }
+    ],
+    "historyAfter": [
+      {
+        "file": "A11Y-EVIDENCE.json",
+        "sha256": "342903f3066285ee217ee31cdb833401df5cb88853c5ece8a63f995eed1c1c59"
+      },
+      {
+        "file": "A11Y-EVIDENCE.md",
+        "sha256": "b2d9059ad8e522ed0cade738df56351c88f3d72fa4c18f4be622ce6a60dde69c"
+      },
+      {
+        "file": "A11Y-KEYBOARD.json",
+        "sha256": "332bc29ca042b79cf0fea91dafce99a0ad36837c3f3286b7a307daa6dbc236f6"
+      },
+      {
+        "file": "A11Y-KEYBOARD.md",
+        "sha256": "e6699978aedb68fe1bde55f881121e74bb38f758a4122965d0563a5bbd11a7b0"
+      },
+      {
+        "file": "A11Y-OVERLAY.json",
+        "sha256": "725224752ec01d83b477b045920128e322a253d9e717fa91fbf8677ec70e778a"
+      },
+      {
+        "file": "A11Y-OVERLAY.md",
+        "sha256": "c344985ff5426b40b493496cf43817f401c73f616f2d8e72745d42f227e78ecb"
+      }
+    ],
+    "restoreAllMatch": true
+  },
+  "demoData": {
+    "before": [
+      {
+        "file": "state-T-1001.json",
+        "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+      },
+      {
+        "file": "audit-T-1001.json",
+        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+      }
+    ],
+    "after": [
+      {
+        "file": "state-T-1001.json",
+        "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+      },
+      {
+        "file": "audit-T-1001.json",
+        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+      }
+    ],
+    "unchanged": true
+  },
+  "acceptanceNotFlipped": {
+    "items": [
+      "AC-22.1",
+      "AC-40",
+      "AC-45",
+      "AC-03",
+      "AC-38"
+    ],
+    "status": "⏸ 外部依赖，一字未改",
+    "releaseWording": "内测 / 演示版"
+  },
+  "note": "全量 overlay 与 a11y 四件套运行期覆盖的 6 份历史证据已按 sha256 逐一还原；本轮证据见 A11Y-CLOSURE-PROBE-2026-11-27.json 与本文件"
+}

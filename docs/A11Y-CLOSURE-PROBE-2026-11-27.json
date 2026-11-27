@@ -1,0 +1,469 @@
+{
+  "verdict": "A11Y_CLOSURE_PROBE_VERIFIED_ZERO_WRITE",
+  "nature": "零写入补采与死活空变异自证；非全量 104 路由取证、非验收判定、不替代 a11y:overlay",
+  "generatedAt": "2026-11-27T23:25:54.071Z",
+  "base": "http://127.0.0.1:4183",
+  "sameSource": "window.__MOFENG_A11Y__.collectIn → infra/accessibilityProbe → domain/auditFromSnapshots",
+  "zeroWrite": {
+    "policy": "page.route 主动 abort 所有非 GET 请求（含初始化/路由切换/overlay 打开）",
+    "abortedNonGet": 2,
+    "pageErrors": 0,
+    "businessWriteAllowed": false
+  },
+  "writeTriggerRootCause": {
+    "path": "/trial/inspect",
+    "trigger": "新增",
+    "chain": "InspectView.vue:31 → wfNew():197 → createSampleReviewTemplate():214 → store.persist() → PUT /api/state + POST /api/audit",
+    "opensOverlay": false,
+    "exclusionLossless": true,
+    "note": "全量脚本已按 (路由, 文本) 精确排除该触发；红线 writeAttempts>0 → exit(1) 一字未改（收紧候选，非放宽判定）"
+  },
+  "expandedCodingTemplate": {
+    "segRows": 1,
+    "sampledElements": 21,
+    "labelViolations": [],
+    "keyboardViolations": [],
+    "violationDetail": [],
+    "phasesOk": true,
+    "phases": [
+      {
+        "type": "literal",
+        "switched": "default",
+        "phaseError": "",
+        "sampledElements": 21,
+        "labelViolations": [],
+        "violationDetail": []
+      },
+      {
+        "type": "variable",
+        "switched": true,
+        "phaseError": "",
+        "sampledElements": 21,
+        "labelViolations": [],
+        "violationDetail": []
+      },
+      {
+        "type": "sequence",
+        "switched": true,
+        "phaseError": "",
+        "sampledElements": 21,
+        "labelViolations": [],
+        "violationDetail": []
+      }
+    ],
+    "note": "真实交互展开 form.segments 并逐态切换分段类型；每条 aria-label 整改都以三态真实取证为据，无证据则不擅动"
+  },
+  "mutation": [
+    {
+      "scenario": "S2",
+      "available": true,
+      "beforeCount": 0,
+      "labelDetected": true,
+      "labelRecovered": true,
+      "baseUnchanged": true,
+      "emptySample": {
+        "snapshots": 0,
+        "sampledElements": 0,
+        "failClosed": true
+      },
+      "residue": false
+    }
+  ],
+  "dynamicKeyboard": {
+    "routes": [
+      "/supply/purchase-plan",
+      "/supply/sample-purchase"
+    ],
+    "stepperTotal": 6,
+    "inputsChecked": 3,
+    "passed": 3,
+    "note": "6 项静态键盘违规如实保持，不升级 hasKeyHandler、不改判定、不翻盘为 0；动态实测仅证明等价键盘功能可用"
+  },
+  "skipClassification": {
+    "total": 50,
+    "distinctRoutes": 31,
+    "distinctTriggers": 27,
+    "topTriggers": [
+      [
+        "新增",
+        11
+      ],
+      [
+        "供需与超分配",
+        4
+      ],
+      [
+        "查看准入明细",
+        3
+      ],
+      [
+        "+新增风险",
+        3
+      ],
+      [
+        "查看受影响门禁",
+        3
+      ],
+      [
+        "查看",
+        3
+      ],
+      [
+        "导入",
+        2
+      ],
+      [
+        "查看门禁（Gate4）",
+        2
+      ],
+      [
+        "尝试编辑已冻结结构",
+        1
+      ],
+      [
+        "查看齐套校验",
+        1
+      ],
+      [
+        "新增外购外协件认可",
+        1
+      ],
+      [
+        "新增零件号申请",
+        1
+      ],
+      [
+        "查看追溯与覆盖率",
+        1
+      ],
+      [
+        "导入需求",
+        1
+      ],
+      [
+        "列配置",
+        1
+      ]
+    ],
+    "routes": [
+      [
+        "/dev/gate",
+        3
+      ],
+      [
+        "/dev/requirements",
+        3
+      ],
+      [
+        "/plan/list",
+        3
+      ],
+      [
+        "/dev/ebom",
+        2
+      ],
+      [
+        "/dev/external-part-approval",
+        2
+      ],
+      [
+        "/dev/part-number-apply",
+        2
+      ],
+      [
+        "/issue-risk/risk",
+        2
+      ],
+      [
+        "/presale/apply",
+        2
+      ],
+      [
+        "/presale/presale-apply",
+        2
+      ],
+      [
+        "/presale/quote-apply",
+        2
+      ],
+      [
+        "/presale/scheme",
+        2
+      ],
+      [
+        "/project/ots",
+        2
+      ],
+      [
+        "/project/sop",
+        2
+      ],
+      [
+        "/project/task",
+        2
+      ],
+      [
+        "/quality/risk",
+        2
+      ],
+      [
+        "/quality/vuln",
+        2
+      ],
+      [
+        "/admin/org",
+        1
+      ],
+      [
+        "/admin/overload",
+        1
+      ],
+      [
+        "/cost/deviation",
+        1
+      ],
+      [
+        "/cost/evm",
+        1
+      ],
+      [
+        "/cost/hours",
+        1
+      ],
+      [
+        "/dev/software-release",
+        1
+      ],
+      [
+        "/flow/apqp",
+        1
+      ],
+      [
+        "/plan/resource",
+        1
+      ],
+      [
+        "/project/plan",
+        1
+      ],
+      [
+        "/project/ppap",
+        1
+      ],
+      [
+        "/supply/supplier",
+        1
+      ],
+      [
+        "/system/data",
+        1
+      ],
+      [
+        "/system/dict",
+        1
+      ],
+      [
+        "/trial/kitting",
+        1
+      ],
+      [
+        "/trial/samples",
+        1
+      ]
+    ],
+    "note": "纯只读分类，未扩采、未改等待时序、未改候选上限；屏幕阅读器 / 复合键 / .el-drawer / 分步弹窗仍属能力边界，如实披露不判达标"
+  },
+  "staticBaselineUnchanged": true,
+  "acceptanceNotFlipped": {
+    "items": [
+      "AC-22.1",
+      "AC-40",
+      "AC-45",
+      "AC-03",
+      "AC-38"
+    ],
+    "status": "⏸ 外部依赖，一字未改",
+    "releaseWording": "内测 / 演示版"
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "path": "/trial/inspect",
+      "purpose": "确认「新增」是否打开 .el-dialog/.el-drawer（决定排除是否损失 overlay 覆盖）",
+      "triggerText": "新增",
+      "before": {
+        "dialogs": 0,
+        "buttons": 2
+      },
+      "after": {
+        "dialogs": 0,
+        "inlineForm": true,
+        "collectInAvailable": true
+      },
+      "writeTriggerConfirmed": true,
+      "writeChain": "InspectView.vue:31 → wfNew():197 → createSampleReviewTemplate():214 → store.persist() → PUT /api/state + POST /api/audit",
+      "opensOverlay": false,
+      "exclusionLossless": true
+    },
+    {
+      "id": "S2",
+      "path": "/basic/naming",
+      "purpose": "编码模板展开态（A11Y-D3）：真实交互展开 form.segments 后按同源判定采集，取证后再决定是否需要补 aria-label",
+      "opened": true,
+      "expanded": {
+        "ok": true,
+        "radioFound": true
+      },
+      "added": true,
+      "collectIn": {
+        "sampledElements": 21,
+        "labelViolations": [],
+        "keyboardViolations": [],
+        "violationDetail": [],
+        "segRows": 1,
+        "snapshotsCount": 21,
+        "phases": [
+          {
+            "type": "literal",
+            "label": "常量",
+            "sampledElements": 21,
+            "labelViolations": [],
+            "keyboardViolations": [],
+            "violationDetail": [],
+            "segRows": 1,
+            "snapshotsCount": 21
+          },
+          {
+            "type": "variable",
+            "label": "变量",
+            "switched": true,
+            "phaseError": "",
+            "sampledElements": 21,
+            "labelViolations": [],
+            "keyboardViolations": [],
+            "violationDetail": [],
+            "segRows": 1,
+            "snapshotsCount": 21
+          },
+          {
+            "type": "sequence",
+            "label": "流水号",
+            "switched": true,
+            "phaseError": "",
+            "sampledElements": 21,
+            "labelViolations": [],
+            "keyboardViolations": [],
+            "violationDetail": [],
+            "segRows": 1,
+            "snapshotsCount": 21
+          }
+        ]
+      },
+      "mutation": {
+        "available": true,
+        "beforeCount": 0,
+        "labelDetected": true,
+        "labelRecovered": true,
+        "baseUnchanged": true,
+        "emptySample": {
+          "snapshots": 0,
+          "sampledElements": 0,
+          "failClosed": true
+        },
+        "residue": false
+      }
+    },
+    {
+      "id": "S3",
+      "path": "/supply/purchase-plan",
+      "triggerText": "新增采购计划",
+      "stepperCount": 4,
+      "steppers": [
+        {
+          "cls": "el-input-number__decrease is-disabled",
+          "role": "button",
+          "tabindex": null,
+          "ariaLabel": "减少数值",
+          "html": "<span role=\"button\" aria-label=\"减少数值\" class=\"el-input-number__decrease is-disabled\"><i class=\"el-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\"><path fill=\"currentColor\" d=\"M128 544h768a32 32 0 1 0"
+        },
+        {
+          "cls": "el-input-number__increase",
+          "role": "button",
+          "tabindex": null,
+          "ariaLabel": "增加数值",
+          "html": "<span role=\"button\" aria-label=\"增加数值\" class=\"el-input-number__increase\"><i class=\"el-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\"><path fill=\"currentColor\" d=\"M480 480V128a32 32 0 0 1 64 0v352h35"
+        },
+        {
+          "cls": "el-input-number__decrease is-disabled",
+          "role": "button",
+          "tabindex": null,
+          "ariaLabel": "减少数值",
+          "html": "<span role=\"button\" aria-label=\"减少数值\" class=\"el-input-number__decrease is-disabled\"><i class=\"el-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\"><path fill=\"currentColor\" d=\"M128 544h768a32 32 0 1 0"
+        },
+        {
+          "cls": "el-input-number__increase",
+          "role": "button",
+          "tabindex": null,
+          "ariaLabel": "增加数值",
+          "html": "<span role=\"button\" aria-label=\"增加数值\" class=\"el-input-number__increase\"><i class=\"el-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\"><path fill=\"currentColor\" d=\"M480 480V128a32 32 0 0 1 64 0v352h35"
+        }
+      ],
+      "dynamics": [
+        {
+          "index": 0,
+          "value": "1",
+          "outline": "solid/2px",
+          "active": true,
+          "afterArrowUp": "2",
+          "afterArrowDown": "1",
+          "arrowUpIncremented": true,
+          "arrowDownRestored": true
+        },
+        {
+          "index": 1,
+          "value": "0.00",
+          "outline": "solid/2px",
+          "active": true,
+          "afterArrowUp": "1.00",
+          "afterArrowDown": "0.00",
+          "arrowUpIncremented": true,
+          "arrowDownRestored": true
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "path": "/supply/sample-purchase",
+      "triggerText": "新增样件采购",
+      "stepperCount": 2,
+      "steppers": [
+        {
+          "cls": "el-input-number__decrease is-disabled",
+          "role": "button",
+          "tabindex": null,
+          "ariaLabel": "减少数值",
+          "html": "<span role=\"button\" aria-label=\"减少数值\" class=\"el-input-number__decrease is-disabled\"><i class=\"el-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\"><path fill=\"currentColor\" d=\"M128 544h768a32 32 0 1 0"
+        },
+        {
+          "cls": "el-input-number__increase",
+          "role": "button",
+          "tabindex": null,
+          "ariaLabel": "增加数值",
+          "html": "<span role=\"button\" aria-label=\"增加数值\" class=\"el-input-number__increase\"><i class=\"el-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\"><path fill=\"currentColor\" d=\"M480 480V128a32 32 0 0 1 64 0v352h35"
+        }
+      ],
+      "dynamics": [
+        {
+          "index": 0,
+          "value": "1",
+          "outline": "solid/2px",
+          "active": true,
+          "afterArrowUp": "2",
+          "afterArrowDown": "1",
+          "arrowUpIncremented": true,
+          "arrowDownRestored": true
+        }
+      ]
+    }
+  ]
+}

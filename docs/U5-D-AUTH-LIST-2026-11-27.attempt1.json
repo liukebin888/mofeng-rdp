@@ -1,0 +1,269 @@
+{
+  "verdict": "U5_D_AUTH_LIST_VERIFICATION_FAILED",
+  "nature": "逐项授权清单（纯只读）；不是口径统一、不是改数、不是验收判定、不是实施",
+  "generatedAt": "2026-11-27T23:30:30.225Z",
+  "sourceMeasurement": {
+    "menuGroups": 18,
+    "menuItems": 104,
+    "pathLiterals": 110,
+    "identity": "110 = 104 + 5 + 1"
+  },
+  "checks": [
+    {
+      "id": "R1",
+      "name": "源码精确实测 18 组 / 104 菜单项 / 110 path 字面量",
+      "ok": true,
+      "detail": "实测 18 / 104 / 110（恒等式 110 = 104 + 5 + 1）"
+    },
+    {
+      "id": "R2",
+      "name": "11-25 报告 16 / 107 与 11-14 报告 20 / 110 真实存在",
+      "ok": true,
+      "detail": "四处关键原文逐字命中"
+    },
+    {
+      "id": "R3",
+      "name": "PRD 16 个一级菜单 / README 18 个一级菜单 均为真实原文",
+      "ok": true,
+      "detail": "两处原文命中"
+    },
+    {
+      "id": "R4",
+      "name": "U5-D3（router 注释 16→18）已完成，本轮不重做",
+      "ok": true,
+      "detail": "注释已为 18"
+    },
+    {
+      "id": "R5",
+      "name": "U5-D1/D2/D4 三项齐全且全部待授权（本轮零实施）",
+      "ok": true,
+      "detail": "3/3 待授权，零实施"
+    },
+    {
+      "id": "R6",
+      "name": "每项清单均含 targets / changeShape / risk / conflictsWith / 建议",
+      "ok": true,
+      "detail": "字段齐全 3/3"
+    },
+    {
+      "id": "R7",
+      "name": "DECISION-LIST §11.5「以源码为准、不替报告改数」仍在",
+      "ok": true,
+      "detail": "既有裁决逐字命中"
+    },
+    {
+      "id": "R8",
+      "name": "品牌名「魔程化解」与菜单文案未被改动",
+      "ok": true,
+      "detail": "品牌名在 locale / PRD 均存在"
+    },
+    {
+      "id": "R9",
+      "name": "AC 验收矩阵 ⏸ 未被改写",
+      "ok": true,
+      "detail": "⏸ 数量 ≥ 11"
+    },
+    {
+      "id": "R10",
+      "name": "9 份受监视资产写前/写后 sha256 逐字一致（零改写）",
+      "ok": true,
+      "detail": "9 份资产全部不变"
+    }
+  ],
+  "passedChecks": "10/10",
+  "list": [
+    {
+      "id": "U5-D1",
+      "title": "把 BUSINESS-CLOSURE-REVIEW-2026-11-25.md 的 16 组 / 107 二级菜单改为 18 / 104",
+      "category": "改历史数字",
+      "targets": [
+        "docs/BUSINESS-CLOSURE-REVIEW-2026-11-25.md:31",
+        ":32",
+        ":158"
+      ],
+      "changeShape": "3 处数字替换（16→18、107→104），历史报告正文被改写",
+      "risk": "高：11-25 是当时时点快照（16 组 / 107 页面），改后等于篡改历史快照；107 是「页面数」口径、104 是「菜单 path 数」，不同源，直接替换会制造新的口径错误",
+      "conflictsWith": [
+        "DECISION-LIST §11.5「以源码为准、不替报告改数」",
+        "append-only 历史文字零改写",
+        "严禁擅自增删改名称/标题/菜单/文案"
+      ],
+      "needsAuthorization": true,
+      "defaultDisposition": "⏸ 维持原数，以源码为准",
+      "assistantRecommendation": "不实施；若确需澄清，优先走 D2（追加口径说明）而非改数"
+    },
+    {
+      "id": "U5-D2",
+      "title": "在 11-25 报告内追加「口径说明 + 时点」而不改任何既有数字",
+      "category": "新增文字（不改数字）",
+      "targets": [
+        "docs/BUSINESS-CLOSURE-REVIEW-2026-11-25.md（末尾 append 一节）"
+      ],
+      "changeShape": "纯 append 新增一节，既有正文与数字逐字不改",
+      "risk": "中：仍属对历史报告新增文字；需明确说明「18 组 / 104 菜单项为 11-27 之后源码实测，与本报告 11-25 快照时点不同、口径不同源」",
+      "conflictsWith": [
+        "append-only 原则允许追加，但「是否追加口径说明」历史上仍标 needsAuthorization=true / decided=false"
+      ],
+      "needsAuthorization": true,
+      "defaultDisposition": "⏸ 本轮不追加",
+      "assistantRecommendation": "若用户要求澄清口径，这是三项中风险最低、最可验证的一项（纯 append、零改写、可 sha256 证明）"
+    },
+    {
+      "id": "U5-D4",
+      "title": "统一 PRD / README / 11-14 / 11-25 报告全套口径",
+      "category": "跨资产大范围文案变更",
+      "targets": [
+        "docs/PRD.md:8/32（16 组 / 100 个二级页面）",
+        "docs/README.md:119/120（18 个一级菜单分目录 / 83 条路由）",
+        "docs/BUSINESS-CLOSURE-REVIEW-2026-11-14.md:40/169（20 组 / 110 个二级页面）",
+        "docs/BUSINESS-CLOSURE-REVIEW-2026-11-25.md:31/32/158（16 / 107）"
+      ],
+      "changeShape": "4 份资产多处数字与文案改动，涉及规格基线与目录说明",
+      "risk": "高：各资产分属不同时点（11-14 / 11-25 / 规格基线 / 目录说明）与不同计数对象（菜单组 / 菜单项 / 页面 / 路由 / 视图），强行统一等于篡改多份历史快照；且 PRD 属规格基线，改动影响验收口径",
+      "conflictsWith": [
+        "DECISION-LIST §11.5",
+        "严禁擅自增删改名称/标题/菜单/文案",
+        "U5-CALIBER-DIFF-2026-11-27.md §二/§八 结论（差异非报告写错）"
+      ],
+      "needsAuthorization": true,
+      "defaultDisposition": "⏸ 不改",
+      "assistantRecommendation": "不实施；建议改为在新增的「口径矩阵」文档中集中登记各资产时点与计数对象，历史资产零改写"
+    }
+  ],
+  "zeroRewrite": {
+    "watched": 9,
+    "before": [
+      {
+        "file": "docs/BUSINESS-CLOSURE-REVIEW-2026-11-14.md",
+        "sha256": "a157d68570a9b86a3a9eabd4552687cbf6e6acc8d73daca1802448cff06f4eb8"
+      },
+      {
+        "file": "docs/BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+        "sha256": "d000db547d165c3d551b649a7c9515f4af22451f0a0866b58f2b81466d02a7bf"
+      },
+      {
+        "file": "docs/EXPERT-REVIEW-RECHECK-2026-11-23.md",
+        "sha256": "cafe5dfb48124dcb61f2a8ef4e42ce069e195a43bf9b534bc05332225cd585c4"
+      },
+      {
+        "file": "docs/PRD.md",
+        "sha256": "458e64ee3bc63b7bcaf9d27ac22f012ae5190f32d36e16b863fe271d3767f3af"
+      },
+      {
+        "file": "docs/README.md",
+        "sha256": "1a42f41f3ca74e421d1157eadd1992aad022948dbef978deaa0a8d3d35b6f068"
+      },
+      {
+        "file": "app/src/router/index.ts",
+        "sha256": "7ac28ca803a449a398b1fc00dacc10821ea911dfbbdf7ef77331927d3f599650"
+      },
+      {
+        "file": "app/src/domain/locale.ts",
+        "sha256": "6db8a3c123a723893d4884e1bf7775f644994791868c88835acff7524083648d"
+      },
+      {
+        "file": "docs/DECISION-LIST.md",
+        "sha256": "af0adf8ecb0cc0306b65147a4f45c0ef0ccdceaad9c6191569f74af40b2f70c4"
+      },
+      {
+        "file": "docs/ACCEPTANCE-MATRIX.md",
+        "sha256": "0cf244acb73e33695f561c0beddb19d038dd7bb02f5d27c79f81b5bbbdb0e9e3"
+      }
+    ],
+    "after": [
+      {
+        "file": "docs/BUSINESS-CLOSURE-REVIEW-2026-11-14.md",
+        "sha256": "a157d68570a9b86a3a9eabd4552687cbf6e6acc8d73daca1802448cff06f4eb8"
+      },
+      {
+        "file": "docs/BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+        "sha256": "d000db547d165c3d551b649a7c9515f4af22451f0a0866b58f2b81466d02a7bf"
+      },
+      {
+        "file": "docs/EXPERT-REVIEW-RECHECK-2026-11-23.md",
+        "sha256": "cafe5dfb48124dcb61f2a8ef4e42ce069e195a43bf9b534bc05332225cd585c4"
+      },
+      {
+        "file": "docs/PRD.md",
+        "sha256": "458e64ee3bc63b7bcaf9d27ac22f012ae5190f32d36e16b863fe271d3767f3af"
+      },
+      {
+        "file": "docs/README.md",
+        "sha256": "1a42f41f3ca74e421d1157eadd1992aad022948dbef978deaa0a8d3d35b6f068"
+      },
+      {
+        "file": "app/src/router/index.ts",
+        "sha256": "7ac28ca803a449a398b1fc00dacc10821ea911dfbbdf7ef77331927d3f599650"
+      },
+      {
+        "file": "app/src/domain/locale.ts",
+        "sha256": "6db8a3c123a723893d4884e1bf7775f644994791868c88835acff7524083648d"
+      },
+      {
+        "file": "docs/DECISION-LIST.md",
+        "sha256": "af0adf8ecb0cc0306b65147a4f45c0ef0ccdceaad9c6191569f74af40b2f70c4"
+      },
+      {
+        "file": "docs/ACCEPTANCE-MATRIX.md",
+        "sha256": "0cf244acb73e33695f561c0beddb19d038dd7bb02f5d27c79f81b5bbbdb0e9e3"
+      }
+    ],
+    "unchanged": true
+  },
+  "mutationSelfTest": {
+    "total": 6,
+    "passed": 5,
+    "allPass": false,
+    "mutations": [
+      {
+        "name": "死样本：把 D1 改成「已实施/无需授权」",
+        "mustFail": true,
+        "detected": true,
+        "pass": true
+      },
+      {
+        "name": "死样本：清空 D4 风险说明",
+        "mustFail": true,
+        "detected": true,
+        "pass": true
+      },
+      {
+        "name": "死样本：删除一项（清单不完整）",
+        "mustFail": true,
+        "detected": true,
+        "pass": true
+      },
+      {
+        "name": "死样本：清单为空",
+        "mustFail": true,
+        "detected": false,
+        "pass": false
+      },
+      {
+        "name": "活样本：仅补充建议文案（结论不变）",
+        "mustFail": false,
+        "detected": true,
+        "pass": true
+      },
+      {
+        "name": "活样本：仅补充一个 target（结论不变）",
+        "mustFail": false,
+        "detected": true,
+        "pass": true
+      }
+    ]
+  },
+  "acceptanceNotFlipped": {
+    "items": [
+      "AC-22.1",
+      "AC-40",
+      "AC-45",
+      "AC-03",
+      "AC-38"
+    ],
+    "status": "⏸ 外部依赖，一字未改",
+    "releaseWording": "内测 / 演示版"
+  },
+  "pendingUserDecision": "U5-D1 / D2 / D4 均需逐项书面授权；本轮零实施，等待用户逐项点单",
+  "note": "D3 已于第 3 轮复查改进批次2 完成（router 注释 16→18），本轮不重做。清单只描述「若实施会改什么」，不代表已授权或已实施"
+}

@@ -45,6 +45,19 @@ const OVERLAY_WAIT = Number(process.env.A11Y_OVERLAY_WAIT || 1200)
 const PER_PAGE = Number(process.env.A11Y_OVERLAY_PER_PAGE || 3)
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
+/**
+ * 已知「点击即触发业务写入」的触发按钮 —— 数据定义（与求值逻辑分离，两段同源）。
+ * 依据 2026-11-27 真实探针（正式 8787 与隔离 8790 两段后端均复现 2 次写入）：
+ *   app/src/views/trial/InspectView.vue:31 「新增」→ wfNew():197 → createSampleReviewTemplate():214
+ *   → store.persist() → PUT /api/state + POST /api/audit（各 1 次）。
+ * 处置：**从全量只读取证候选中精确排除**（收紧，非放宽），该弹窗交由
+ *   app/scripts/a11y-overlay-remediation.cjs（page.route 主动 abort 所有非 GET）独立零写入覆盖。
+ * 红线 writeAttempts > 0 → exit(1) 一字不改；不删已采集样本、不改违规计数、不翻盘达标。
+ */
+const WRITE_TRIGGER_EXCLUSIONS = [
+  { path: '/trial/inspect', text: '新增', reason: 'WF-001 wfNew → createSampleReviewTemplate → persist（PUT /api/state + POST /api/audit）' }
+]
+
 /** 路由来源：与 a11y-evidence.cjs 的 readRoutes() 同款正则，不硬编码清单 */
 function readRoutes() {
   const env = process.env.A11Y_OVERLAY_ROUTES
@@ -126,15 +139,16 @@ async function waitForBackendStable() {
   return await readBackendMarkers()
 }
 
-/** 查找本页可安全点击的「只读触发按钮」（白名单命中、黑名单排除、可见、非禁用） */
-async function findCandidates(page) {
-  return page.evaluate((limit) => {
+/** 查找本页可安全点击的「只读触发按钮」（白名单命中、黑名单排除、写入型触发精确排除、可见、非禁用） */
+async function findCandidates(page, routePath) {
+  return page.evaluate(({ limit, exclusions, route }) => {
     const WHITE = /新增|添加|编辑|查看|详情|配置|导入|设置|选择|分配|维护|预览/
     const BLACK = /提交|保存|删除|下达|审批|通过|驳回|发布|关闭|确定|导出|清空|重置|执行|运行|生成|下发|发送|取消/
     // 清理上一页遗留的临时定位标记（纯定位夹具，不含业务数据）
     document.querySelectorAll('[data-a11y-ovl]').forEach((n) => n.removeAttribute('data-a11y-ovl'))
     const nodes = Array.from(document.querySelectorAll('button, [role="button"], .el-button'))
     const out = []
+    const excluded = []
     nodes.forEach((el) => {
       if (out.length >= limit) return
       if (el.closest('.el-dialog, .el-drawer')) return
@@ -143,12 +157,15 @@ async function findCandidates(page) {
       if (el.disabled || el.getAttribute('aria-disabled') === 'true') return
       const r = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : { width: 0, height: 0 }
       if (r.width <= 0 || r.height <= 0) return
+      // 写入型触发排除：按 (当前路由, 按钮文本) 精确匹配，逐条计入 excluded 如实披露
+      const hit = exclusions.find((x) => x.path === route && x.text === text)
+      if (hit) { excluded.push({ text, reason: hit.reason }); return }
       const idx = out.length
       el.setAttribute('data-a11y-ovl', String(idx))
       out.push({ index: idx, text: text.slice(0, 40), tag: el.tagName })
     })
-    return out
-  }, PER_PAGE)
+    return { candidates: out, excluded }
+  }, { limit: PER_PAGE, exclusions: WRITE_TRIGGER_EXCLUSIONS, route: routePath })
 }
 
 /** 等待 overlay 可见，返回命中的容器选择器；超时返回 ''（该按钮记 SKIP） */
@@ -341,6 +358,7 @@ async function mutationInSyntheticContainer(page) {
   const isApiWrite = (r) => WRITE_METHODS.has(r.method) && r.path.startsWith('/api/')
 
   const overlays = []
+  const excludedTriggers = []
   let visitedCount = 0
   let mutation = null
   let mutationSource = ''
@@ -365,8 +383,9 @@ async function mutationInSyntheticContainer(page) {
       if (await page.evaluate(() => !!document.querySelector('.el-dialog, .el-drawer'))) {
         await closeOverlay(page)
       }
-      const candidates = await findCandidates(page)
-      for (const btn of candidates) {
+      const found = await findCandidates(page, r)
+      found.excluded.forEach((x) => excludedTriggers.push({ path: r, ...x }))
+      for (const btn of found.candidates) {
         const probeStart = allNonGetRequests.length
         const rec = {
           path: r,
@@ -477,6 +496,7 @@ async function mutationInSyntheticContainer(page) {
     skipCount: skipRows.length,
     abortedWriteCount: abortedRows.length,
     apiMissingCount: apiMissingRows.length,
+    excludedWriteTriggerCount: excludedTriggers.length,
     totalElements: sum((o) => o.evidence.sampledElements),
     totalInteractive: sum((o) => o.evidence.interactiveCount),
     totalControls: sum((o) => o.evidence.controlCount),
@@ -513,8 +533,10 @@ async function mutationInSyntheticContainer(page) {
     readOnlyPolicy: {
       whitelist: '新增|添加|编辑|查看|详情|配置|导入|设置|选择|分配|维护|预览',
       blacklist: '提交|保存|删除|下达|审批|通过|驳回|发布|关闭|确定|导出|清空|重置|执行|运行|生成|下发|发送|取消',
-      note: '黑名单硬过滤，绝不点击写入类按钮；只采集不填表不提交；Escape/关闭按钮关闭并确认不可见；脚本仅在浏览器内临时打 data-a11y-ovl 定位标记，不写业务数据'
+      writeTriggerExclusions: WRITE_TRIGGER_EXCLUSIONS,
+      note: '黑名单硬过滤 + 已知写入型触发按 (路由,文本) 精确排除（收紧候选，非放宽红线）；绝不点击写入类按钮；只采集不填表不提交；Escape/关闭按钮关闭并确认不可见；脚本仅在浏览器内临时打 data-a11y-ovl 定位标记，不写业务数据。被排除的弹窗由零写入子集脚本 a11y-overlay-remediation.cjs 独立覆盖'
     },
+    excludedTriggers,
     metrics,
     backendMarkers: {
       before,
@@ -568,6 +590,7 @@ async function mutationInSyntheticContainer(page) {
     `| 标签违规数 | ${metrics.labelViolationCount} |`,
     `| 焦点指示缺失数 | ${metrics.focusIndicatorMissing} |`,
     `| 排除的布局容器数 | ${metrics.excludedContainers} |`,
+    `| 写入型触发精确排除数（收紧候选，如实披露） | ${metrics.excludedWriteTriggerCount} |`,
     `| 全程非 GET 请求数 | ${metrics.nonGetRequestCount} |`,
     `| 取证窗口写尝试 writeAttempts | ${metrics.writeAttempts} |`,
     `| 初始化/路由阶段写请求数（如实披露） | ${metrics.initPhaseWriteCount} |`,
@@ -597,6 +620,15 @@ async function mutationInSyntheticContainer(page) {
       ? '| 路由 | 触发按钮 | 写请求 |' + '\n|---|---|---|\n' +
         abortedRows.map((o) => `| \`${o.path}\` | ${o.triggerText} | ${o.writeEvents.map((w) => `${w.method} ${w.path}`).join(', ')} |`).join('\n')
       : '无（writeAttempts = 0）。',
+    '',
+    '- **写入型触发精确排除（收紧候选，非放宽红线）**：以下按钮经真实探针证实「点击即写后端」，',
+    '  已从全量只读取证候选中按 `(路由, 文本)` 精确排除；红线 `writeAttempts > 0 → exit(1)` 一字未改，',
+    '  这些弹窗改由零写入子集脚本 `a11y-overlay-remediation.cjs`（abort 所有非 GET）独立覆盖，不删已采集样本、不改违规计数。',
+    '',
+    excludedTriggers.length
+      ? '| 路由 | 触发按钮 | 排除依据 |' + '\n|---|---|---|\n' +
+        excludedTriggers.map((x) => `| \`${x.path}\` | ${x.text} | ${x.reason} |`).join('\n')
+      : '无（本轮未命中任何写入型触发排除项）。',
     '',
     '## 三、变异验证（回退验证）',
     '',
@@ -680,7 +712,7 @@ async function mutationInSyntheticContainer(page) {
   console.log(`路由 ${metrics.routesTotal} / 访问页 ${metrics.pagesVisited} / 尝试 ${metrics.triggerAttempts} / 打开 ${metrics.overlayOpened} / SKIP ${metrics.skipCount}`)
   console.log(`采集元素 ${metrics.totalElements} / 交互 ${metrics.totalInteractive} / 控件 ${metrics.totalControls} / 内容变化 ${metrics.distinctSampleCounts}`)
   console.log(`键盘违规 ${metrics.keyboardViolationCount} / 标签违规 ${metrics.labelViolationCount} / 焦点缺失 ${metrics.focusIndicatorMissing}`)
-  console.log(`非 GET ${metrics.nonGetRequestCount} / writeAttempts ${metrics.writeAttempts} / pageerror ${metrics.pageErrorCount}`)
+  console.log(`非 GET ${metrics.nonGetRequestCount} / writeAttempts ${metrics.writeAttempts} / pageerror ${metrics.pageErrorCount} / 写入型触发排除 ${metrics.excludedWriteTriggerCount}`)
   console.log(`state rev ${metrics.stateRevBefore} → ${metrics.stateRevAfter} / audit count ${metrics.auditCountBefore} → ${metrics.auditCountAfter}`)
   console.log(`变异验证 ${mutationOk ? 'PASS' : 'FAIL'}（${mutationSource}）/ collectIn 可用 ${metrics.collectInAvailable}`)
   console.log(`证据：${OUT_JSON} / ${OUT_MD}`)
