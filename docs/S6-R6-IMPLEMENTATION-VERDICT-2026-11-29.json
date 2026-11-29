@@ -1,0 +1,262 @@
+{
+  "verdict": "S6_R6_IMPLEMENTATION_APPEND_ONLY_VERIFIED",
+  "verdictNature": "A11Y-R6 + JAVA-S6 逐项授权实施结果的可复现只读校验；非验收判定、非整改、非翻盘、非放行",
+  "implementationDate": "2026-11-29",
+  "generatedAt": "2026-11-29T16:07:03.101Z",
+  "authorizationChain": {
+    "rawBallot": {
+      "Q1_A11Y_1_2": [
+        "A11Y-R1",
+        "A11Y-R2",
+        "A11Y-R3",
+        "A11Y-R4"
+      ],
+      "Q2_A11Y_Java": [
+        "A11Y-R5",
+        "A11Y-R6",
+        "JAVA-S1",
+        "JAVA-S2"
+      ],
+      "Q3_Java_2_2": [
+        "JAVA-S3",
+        "JAVA-S4",
+        "JAVA-S5",
+        "JAVA-S6"
+      ],
+      "Q4_overall": "按 AI 建议 (Recommended)"
+    },
+    "conflictDeclared": true,
+    "conflictResolutionRule": "以 Q4 整体口径为准（用户在该问题中明确选定的优先级规则）",
+    "grantedScope": [
+      "A11Y-R6",
+      "JAVA-S6"
+    ],
+    "othersMaintained": 10,
+    "othersIds": [
+      "A11Y-R1",
+      "A11Y-R2",
+      "A11Y-R3",
+      "A11Y-R4",
+      "A11Y-R5",
+      "JAVA-S1",
+      "JAVA-S2",
+      "JAVA-S3",
+      "JAVA-S4",
+      "JAVA-S5"
+    ],
+    "userConfirmation": "用户回复「按建议继续」开始实施；未对上述冲突消解提出更正",
+    "aiDidNotDecide": true,
+    "disclosure": "原始点单结果与冲突消解依据逐项如实登记，不隐藏、不改写、不擅自扩大授权范围"
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "ok": true,
+      "detail": "scope=[\"A11Y-R6\",\"JAVA-S6\"] others=10 conflict=true"
+    },
+    {
+      "id": "R2",
+      "ok": true,
+      "detail": "routes=104/104 elements=20560 belowAA=773 writes=0 rules=8/8"
+    },
+    {
+      "id": "R3",
+      "ok": true,
+      "detail": "formula=true sameOrigin=true pageChannel=true pairs=6 restore=true"
+    },
+    {
+      "id": "R4",
+      "ok": true,
+      "detail": "digest=a61dd9308c10… recomputed=a61dd9308c10… count=20560"
+    },
+    {
+      "id": "R5",
+      "ok": true,
+      "detail": "caliber=10 none=10 zeros=9/9"
+    },
+    {
+      "id": "R6",
+      "ok": true,
+      "detail": "watchedZeroRewrite=9/9"
+    },
+    {
+      "id": "R7",
+      "ok": true,
+      "detail": "a11yEvidenceZeroRewrite=6/6"
+    },
+    {
+      "id": "R8",
+      "ok": true,
+      "detail": "demoAndChainZeroRewrite=4/4"
+    },
+    {
+      "id": "R9",
+      "ok": true,
+      "detail": "newAssetZeroRewrite=11/11 frozenIntact=true"
+    },
+    {
+      "id": "R10",
+      "ok": true,
+      "detail": "historySha=167f401efe09… len=61005/57787 has12.20=true"
+    },
+    {
+      "id": "R11",
+      "ok": true,
+      "detail": "noDeployPrefix=true jsonCount=17/17"
+    },
+    {
+      "id": "R12",
+      "ok": true,
+      "detail": "acceptanceHold=true release=内测 / 演示版 pending10=true"
+    }
+  ],
+  "passedRules": 12,
+  "totalRules": 12,
+  "metrics": {
+    "grantedScope": 2,
+    "othersMaintained": 10,
+    "r6Routes": 104,
+    "r6Elements": 20560,
+    "r6BelowAA": 773,
+    "r6WriteAttempts": 0,
+    "r6Rules": "8/8",
+    "r6Mutation": "9/9",
+    "s6CaliberEntries": 10,
+    "s6RewriteNone": 10,
+    "watchedZeroRewrite": 9,
+    "a11yEvidenceZeroRewrite": 6,
+    "demoAndChainZeroRewrite": 4,
+    "newAssetZeroRewrite": 11,
+    "elementDigestMatch": true,
+    "decisionListHistoryPrefixSha": "167f401efe0959a10b702d682adaa49cbe3cfa011c920384abc5bfd21e42bc4f",
+    "decisionListCurrentSha": "adf0e9ac5df55b9ba77cc2514500da103c82391a694ccc4d5b534eea32e227d3",
+    "jsonCount": 17
+  },
+  "mutationSelfTest": {
+    "total": 9,
+    "passed": 9,
+    "allPass": true,
+    "samples": [
+      {
+        "name": "D1 死样本：writeAttempts 改 1（零写入红线破）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R2"
+        ]
+      },
+      {
+        "name": "D2 死样本：elementDigest 被篡改（明细与主证据失配）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R4"
+        ]
+      },
+      {
+        "name": "D3 死样本：授权范围偷偷加入 JAVA-S5（越权改变生产拓扑）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1"
+        ]
+      },
+      {
+        "name": "D4 死样本：历史 A11Y 证据 sha256 被改写",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R7"
+        ]
+      },
+      {
+        "name": "D5 死样本：DECISION-LIST.md 定稿时点漂移（模拟再追加新节）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R6"
+        ]
+      },
+      {
+        "name": "D6 空样本：R6 主证据置空对象（fail-closed）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R2",
+          "R3",
+          "R4",
+          "R12"
+        ]
+      },
+      {
+        "name": "L1 活样本：原样副本",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L2 活样本：追加无关字段",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L3 活样本：口径矩阵重排（按 id 集合判定，不依赖顺序）",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      }
+    ]
+  },
+  "appendOnlyEvidence": {
+    "mechanism": "硬编码 §12.19 版全文 sha256 + 当前全文 sha256 双基线，不读取 git 工作区状态",
+    "historySha256": "167f401efe0959a10b702d682adaa49cbe3cfa011c920384abc5bfd21e42bc4f",
+    "historyLength": 57787,
+    "currentSha256": "adf0e9ac5df55b9ba77cc2514500da103c82391a694ccc4d5b534eea32e227d3",
+    "currentLength": 61005,
+    "addedChars": 3218,
+    "startsWithHistoryPrefix": true,
+    "gitDiffNumstatAtCapture": "22 / 0",
+    "gitDiffNote": "采集时点 git diff --numstat -- docs/DECISION-LIST.md = 22/0（仅新增行、零删除行）；此为时点事实登记，采集器不依赖它。提交后该 diff 归零，但历史前缀 sha256 与当前全文 sha256 两条硬基线仍成立，故 --check-only 判定不变。",
+    "sections": [
+      "§12.19 两份只读可行性清单汇编（已在 9bc655b 提交）",
+      "§12.20 A11Y-R6 + JAVA-S6 逐项授权实施（本轮纯 append）"
+    ]
+  },
+  "frozenCollectorNote": {
+    "file": "deploy/feasibility-list-verdict.cjs",
+    "sha256": "ac46b9965fbe29d4ed6585b7ee1acb14d1261178f8e88b6ebbb134e8d2ec3c7c",
+    "baselineRegistered": "167f401efe0959a10b702d682adaa49cbe3cfa011c920384abc5bfd21e42bc4f",
+    "intact": true,
+    "disposition": "因 §12.20 纯 append 使 DECISION-LIST.md 由 167f401e… 变为 adf0e9ac…，按 §12.18 先例冻结为「授权前时点基线采集器」：不重跑 / 不改写判定 / 不以其判定当前状态。本采集器 R9 额外证明其字节与基线登记值均未被改写（防止偷偷把基线改成当前时点来制造「翻盘」）。"
+  },
+  "zeroChange": {
+    "implementationBeyondGrantedScope": 0,
+    "historicalEvidenceRewritten": 0,
+    "historicalNumbersRewritten": 0,
+    "staticBaselineRewritten": 0,
+    "serverDataTouched": false,
+    "appSrcChanged": false,
+    "ciConfigChanged": false,
+    "backendTopologyChanged": false,
+    "acceptanceConclusionFlipped": 0,
+    "runtimeV1Requests": 0
+  },
+  "caliberNotes": [
+    "R4 明细指纹按 R6 脚本原算法 sha256(JSON.stringify(JSON.parse(明细))) 复核；明细文件字节 sha256 为 bc858cfb…，与 elementDigest 不同属正常（序列化口径不同），不得误判为失配。",
+    "R9 的 11 份新增资产不含本采集器 / 判定 JSON / 实施主报告 / 记忆文件，避免自指；本采集器只写 docs/S6-R6-IMPLEMENTATION-VERDICT-2026-11-29.json。",
+    "新增文件均不带 DEPLOY- 前缀，evidence-chain-probe.cjs R3 扫描域 jsonCount 维持 17；deploy/*.cjs 由 26→27→28，evidence-chain-verdict.cjs 为下界断言不受影响；本轮不重跑 evidence-chain-probe.cjs / 三件套 / 六门禁。",
+    "DECISION-LIST.md §12.20 表格已预告本采集器与判定证据；本采集器 R10 用硬编码历史前缀 sha256 证明 append-only，比 git diff --numstat 更抗提交后漂移。"
+  ],
+  "reproductionNote": "复跑会因 generatedAt 产生不同字节，但 R1~R12 判定字段、2 项授权范围、104/104 路由 / 20560 元素 / 773 低于 AA 的指标、9+6+4+11 份资产 sha256 活比对与 9/9 变异自证结果保持不变。全部基线为硬编码定稿时点值，不读取 git 状态，故提交前后 --check-only 判定一致。--check-only 模式完全不写文件。",
+  "pendingUserDecision": "其余 10 项（A11Y-R1~R5、JAVA-S1~S5）维持 needsAuthorization=true / decided=false；A11Y-D4、EVM-D4-A/B/C、Java 历史未决快照、5 项外部依赖、#121 均维持原状。AI 未代替项目方拍板，未把 (b)/(c) 类动作包装成可实施项。"
+}

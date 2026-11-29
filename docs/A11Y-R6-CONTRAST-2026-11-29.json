@@ -1,0 +1,795 @@
+{
+  "verdict": "A11Y_R6_CONTRAST_REAL_DOM_VERIFIED",
+  "verdictNature": "A11Y-R6 授权实施：对比度逐元素真实 DOM 取证（另存新证据 / 零改写 / 不翻盘）；非验收判定、不判无障碍 100% 达标",
+  "generatedAt": "2026-11-29T15:36:49.014Z",
+  "fatal": null,
+  "steps": {
+    "injection": {
+      "injectedBase": "http://127.0.0.1:8793",
+      "asset": "assets/index-DUs3xrpK.js",
+      "bytes": 1796636,
+      "port8793Count": 1,
+      "port8787Count": 0
+    },
+    "services": {
+      "backendOk": true,
+      "previewOk": true,
+      "backendPort": 8793,
+      "previewPort": 4185,
+      "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-a11y-r6-1795966576219\\data",
+      "routesTotal": 104
+    },
+    "warmup": {
+      "done": true,
+      "note": "真实浏览器预热隔离态，避免冷启动 404 噪声；不触碰正式 server/data"
+    },
+    "collection": {
+      "pagesVisited": 104,
+      "failedRoutes": 0,
+      "elementsCollected": 20560
+    }
+  },
+  "sameOriginEvidence": {
+    "formulaGuard": true,
+    "formulaAssertions": [
+      "0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)",
+      "s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)",
+      "Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100",
+      "export const WCAG_AA_MIN = 4.5"
+    ],
+    "pageChannelAvailable": true,
+    "pageRatios": [
+      16.82,
+      9.28,
+      4.75,
+      13.98,
+      7.69,
+      5.44
+    ],
+    "nodePairRatios": [
+      16.82,
+      9.28,
+      4.75,
+      13.98,
+      7.69,
+      5.44
+    ],
+    "pairs": [
+      {
+        "fg": "#e8eefb",
+        "bg": "#070c16"
+      },
+      {
+        "fg": "#a9bad4",
+        "bg": "#0d1523"
+      },
+      {
+        "fg": "#6f83a3",
+        "bg": "#0d1523"
+      },
+      {
+        "fg": "#1b2735",
+        "bg": "#f4f6fa"
+      },
+      {
+        "fg": "#45546a",
+        "bg": "#ffffff"
+      },
+      {
+        "fg": "#5b6b80",
+        "bg": "#ffffff"
+      }
+    ],
+    "sameOrigin": true,
+    "note": "Node 侧 luminance/contrastRatio 与 app/src/domain/accessibility.ts:18-49 逐行对应；源码公式关键字断言 + 页面 window.__MOFENG_A11Y__ 的 contrastChecks 6 组活比对双重自证，不另写一套判定公式。"
+  },
+  "metrics": {
+    "routesTotal": 104,
+    "pagesVisited": 104,
+    "failedRoutes": 0,
+    "routesCovered": 104,
+    "elementsCollected": 20560,
+    "contrastOk": 19787,
+    "contrastBelowAA": 773,
+    "minRatio": 1,
+    "maxRatio": 18.42,
+    "writeAttempts": 0,
+    "nonGetAborted": 0
+  },
+  "failedRoutes": [],
+  "belowAASample": [
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 4.23,
+      "fg": {
+        "r": 111,
+        "g": 131,
+        "b": 163
+      },
+      "bg": {
+        "r": 16,
+        "g": 32,
+        "b": 58
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.32,
+      "fg": {
+        "r": 52,
+        "g": 211,
+        "b": 153
+      },
+      "bg": {
+        "r": 16,
+        "g": 185,
+        "b": 129
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.45,
+      "fg": {
+        "r": 96,
+        "g": 165,
+        "b": 250
+      },
+      "bg": {
+        "r": 59,
+        "g": 130,
+        "b": 246
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.45,
+      "fg": {
+        "r": 96,
+        "g": 165,
+        "b": 250
+      },
+      "bg": {
+        "r": 59,
+        "g": 130,
+        "b": 246
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    },
+    {
+      "route": "/admin/org",
+      "tag": "span",
+      "ratio": 1.86,
+      "fg": {
+        "r": 148,
+        "g": 163,
+        "b": 184
+      },
+      "bg": {
+        "r": 100,
+        "g": 116,
+        "b": 139
+      }
+    }
+  ],
+  "staticBaselineCrossReference": {
+    "historical": {
+      "totalElements": 4867,
+      "keyboardViolationCount": 27,
+      "labelViolationCount": 0,
+      "focusIndicatorMissing": 4
+    },
+    "current": {
+      "totalElements": 4867,
+      "keyboardViolationCount": 27,
+      "labelViolationCount": 0,
+      "focusIndicatorMissing": 4
+    },
+    "unchanged": true,
+    "disposition": "仅在本新证据中做「另存新证据的逐项对照登记」；A11Y-EVIDENCE.json 一行未改、不合并、不抵消、不把任何静态违规计数改成 0、不据此宣称达标或不达标。"
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "ok": true,
+      "detail": "formulaGuard=true（domain 源码公式断言）"
+    },
+    {
+      "id": "R2",
+      "ok": true,
+      "detail": "sameOrigin=true pageRatios=6 nodeRatios=6"
+    },
+    {
+      "id": "R3",
+      "ok": true,
+      "detail": "elements=20560（空样本 fail-closed）"
+    },
+    {
+      "id": "R4",
+      "ok": true,
+      "detail": "ratio 均落在 [1,21] 合法域"
+    },
+    {
+      "id": "R5",
+      "ok": true,
+      "detail": "restore=true demo=true chain=true static=true"
+    },
+    {
+      "id": "R6",
+      "ok": true,
+      "detail": "writeAttempts=0 nonGetAborted=0"
+    },
+    {
+      "id": "R7",
+      "ok": true,
+      "detail": "静态基线另存对照、历史计数零改写"
+    },
+    {
+      "id": "R8",
+      "ok": true,
+      "detail": "不翻盘验收判定 / 不判无障碍 100% 达标"
+    }
+  ],
+  "passedRules": 8,
+  "totalRules": 8,
+  "mutationSelfTest": {
+    "total": 9,
+    "passed": 9,
+    "allPass": true,
+    "samples": [
+      {
+        "name": "D1 死样本：公式断言被破坏",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1"
+        ]
+      },
+      {
+        "name": "D2 死样本：同源自证失配",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R2"
+        ]
+      },
+      {
+        "name": "D3 空样本：elements 置空（fail-closed）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R3"
+        ]
+      },
+      {
+        "name": "D4 死样本：ratio 越出合法域",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R4"
+        ]
+      },
+      {
+        "name": "D5 死样本：writeAttempts>0（零写入红线破）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R6"
+        ]
+      },
+      {
+        "name": "D6 死样本：静态计数被回写",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R7"
+        ]
+      },
+      {
+        "name": "L1 活样本：原样副本",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L2 活样本：追加无关字段",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L3 活样本：元素顺序重排",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      }
+    ]
+  },
+  "zeroRewrite": {
+    "historyBefore": [
+      {
+        "file": "A11Y-EVIDENCE.json",
+        "sha256": "342903f3066285ee217ee31cdb833401df5cb88853c5ece8a63f995eed1c1c59"
+      },
+      {
+        "file": "A11Y-EVIDENCE.md",
+        "sha256": "b2d9059ad8e522ed0cade738df56351c88f3d72fa4c18f4be622ce6a60dde69c"
+      },
+      {
+        "file": "A11Y-KEYBOARD.json",
+        "sha256": "332bc29ca042b79cf0fea91dafce99a0ad36837c3f3286b7a307daa6dbc236f6"
+      },
+      {
+        "file": "A11Y-KEYBOARD.md",
+        "sha256": "e6699978aedb68fe1bde55f881121e74bb38f758a4122965d0563a5bbd11a7b0"
+      },
+      {
+        "file": "A11Y-OVERLAY.json",
+        "sha256": "725224752ec01d83b477b045920128e322a253d9e717fa91fbf8677ec70e778a"
+      },
+      {
+        "file": "A11Y-OVERLAY.md",
+        "sha256": "c344985ff5426b40b493496cf43817f401c73f616f2d8e72745d42f227e78ecb"
+      }
+    ],
+    "historyAfter": [
+      {
+        "file": "A11Y-EVIDENCE.json",
+        "sha256": "342903f3066285ee217ee31cdb833401df5cb88853c5ece8a63f995eed1c1c59"
+      },
+      {
+        "file": "A11Y-EVIDENCE.md",
+        "sha256": "b2d9059ad8e522ed0cade738df56351c88f3d72fa4c18f4be622ce6a60dde69c"
+      },
+      {
+        "file": "A11Y-KEYBOARD.json",
+        "sha256": "332bc29ca042b79cf0fea91dafce99a0ad36837c3f3286b7a307daa6dbc236f6"
+      },
+      {
+        "file": "A11Y-KEYBOARD.md",
+        "sha256": "e6699978aedb68fe1bde55f881121e74bb38f758a4122965d0563a5bbd11a7b0"
+      },
+      {
+        "file": "A11Y-OVERLAY.json",
+        "sha256": "725224752ec01d83b477b045920128e322a253d9e717fa91fbf8677ec70e778a"
+      },
+      {
+        "file": "A11Y-OVERLAY.md",
+        "sha256": "c344985ff5426b40b493496cf43817f401c73f616f2d8e72745d42f227e78ecb"
+      }
+    ],
+    "restoreAllMatch": true,
+    "demoBefore": [
+      {
+        "file": "state-T-1001.json",
+        "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+      },
+      {
+        "file": "audit-T-1001.json",
+        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+      }
+    ],
+    "demoAfter": [
+      {
+        "file": "state-T-1001.json",
+        "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+      },
+      {
+        "file": "audit-T-1001.json",
+        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+      }
+    ],
+    "demoUnchanged": true,
+    "chainBefore": {
+      "file": "DEPLOY-EVIDENCE-CHAIN-2026-11-27.json",
+      "sha256": "1ec190427f18a56818892a08508d5a658be163c7bf1f00ac01773bb0e7470544"
+    },
+    "chainAfter": {
+      "file": "DEPLOY-EVIDENCE-CHAIN-2026-11-27.json",
+      "sha256": "1ec190427f18a56818892a08508d5a658be163c7bf1f00ac01773bb0e7470544"
+    },
+    "chainUnchanged": true,
+    "staticCountsUnchanged": true
+  },
+  "elementCount": 20560,
+  "elementsFile": "docs/A11Y-R6-CONTRAST-ELEMENTS-2026-11-29.json",
+  "elementDigest": "a61dd9308c10f962956d11f552fd532e9ee822698b30ee3d6852118b39b4ce8d",
+  "acceptanceNotFlipped": {
+    "items": [
+      "AC-22.1",
+      "AC-40",
+      "AC-45",
+      "AC-03",
+      "AC-38"
+    ],
+    "status": "⏸ 外部依赖，一字未改",
+    "releaseWording": "内测 / 演示版",
+    "note": "本取证只补齐 §十 #4「对比度仍为 6 组令牌色值，未做逐元素实测」的取证空白；逐元素实测值不构成对静态基线的改写，不升级判定口径，不放宽任何验收结论。"
+  }
+}

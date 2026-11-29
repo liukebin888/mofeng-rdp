@@ -1,0 +1,172 @@
+{
+  "verdict": "JAVA_S6_CALIBER_MATRIX_APPEND_ONLY_NO_REWRITE",
+  "verdictNature": "JAVA-S6 授权实施：Java 历史快照口径矩阵（纯只读登记 + append 索引；非数字改写、非架构实施、非放行结论）",
+  "listId": "JAVA-SNAPSHOT-CALIBER-MATRIX-2026-11-29",
+  "assessmentDate": "2026-11-29",
+  "authorization": {
+    "source": "用户 2026-11-29 逐项书面点单 + 整体口径「按 AI 建议 (Recommended)」+ 用户「按建议继续」确认推进",
+    "rawBallot": {
+      "Q1_A11Y_1_2": ["A11Y-R1", "A11Y-R2", "A11Y-R3", "A11Y-R4"],
+      "Q2_A11Y_Java": ["A11Y-R5", "A11Y-R6", "JAVA-S1", "JAVA-S2"],
+      "Q3_Java_2_2": ["JAVA-S3", "JAVA-S4", "JAVA-S5", "JAVA-S6"],
+      "Q4_overall": "按 AI 建议 (Recommended)"
+    },
+    "conflictDeclared": true,
+    "conflictDetail": "Q1~Q3 逐项勾选了全部 12 项（含 A11Y-R1/R2 会翻盘达标结论、JAVA-S5 越权改变生产拓扑、JAVA-S1~S4 破 fail-closed）；Q4 整体口径却选「仅授权 2 项 (a) 类」。Q4 的问题定义为「与整体选择不一致时以哪项为准」，用户明确选择以整体选择为准，故按该规则消解。",
+    "conflictResolutionRule": "以 Q4 整体口径为准（用户在该问题中明确选定的优先级规则）",
+    "grantedScope": ["A11Y-R6", "JAVA-S6"],
+    "othersMaintained": 10,
+    "othersIds": ["A11Y-R1", "A11Y-R2", "A11Y-R3", "A11Y-R4", "A11Y-R5", "JAVA-S1", "JAVA-S2", "JAVA-S3", "JAVA-S4", "JAVA-S5"],
+    "undecidedMaintained": "10 项维持 needsAuthorization=true / decided=false，不实施",
+    "userConfirmation": "用户回复「按建议继续」开始实施；未对上述冲突消解提出更正",
+    "aiDidNotDecide": true,
+    "disclosure": "原始点单结果与冲突消解依据逐项如实登记，不隐藏、不改写、不擅自扩大授权范围"
+  },
+  "classificationLegend": {
+    "合法演进": "不同时点的真实演进或容器差异，§12.9 已定性；历史数字按 append-only 零改写保留",
+    "计数口径差": "同一源码因统计方法（wc -l vs split(/\\r?\\n/)）产生的数值差，非源码漂移",
+    "文档标注差异": "历史文档中的编号标注与代码实测不一致，只做口径注记、不勘误、不改历史快照",
+    "时点快照": "该证据文件产出时点的状态登记，不是待办缺陷，不因后续演进回写",
+    "权威裁决": "BACKEND-SELECTION.md 的项目级裁决，口径不变",
+    "冻结基线": "§12.18 明确冻结为授权前时点基线采集器，不重跑 / 不改写判定 / 不以其判定当前状态"
+  },
+  "caliberMatrix": [
+    {
+      "id": "CAL-01",
+      "subject": "vitest 用例数",
+      "historicalValue": "1796（114 文件）",
+      "currentObservation": "1862（117 文件），2026-11-25 实测",
+      "classification": "合法演进",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "docs/DECISION-LIST.md §12.9:351；历史 IMPACT / CLOSURE 报告数字一字未改",
+      "note": "§12.9 已定性为合法演进，不回写历史报告"
+    },
+    {
+      "id": "CAL-02",
+      "subject": "audit 链长度",
+      "historicalValue": "3（隔离卷）/ 18（正式后端）",
+      "currentObservation": "正式演示数据 audit-T-1001.json 仍 18 条 chainOk true",
+      "classification": "合法演进",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "docs/DECISION-LIST.md §12.9:351；DEPLOY-EVIDENCE-CHAIN-2026-11-27.md",
+      "note": "隔离卷空态与正式后端种子态的容器差异，非数据缺陷"
+    },
+    {
+      "id": "CAL-03",
+      "subject": "证据链 R3 扫描域 jsonCount",
+      "historicalValue": "14（DEPLOY-EVIDENCE-CHAIN-2026-11-27.json 内 2026-11-27 时点值）",
+      "currentObservation": "17（2026-11-29 实测 docs/DEPLOY-*.json 且排除 DEPLOY-EVIDENCE-CHAIN-*）",
+      "classification": "合法演进",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "docs/DECISION-LIST.md §12.9:351（14→17 合法演进）；deploy/evidence-chain-probe.cjs:78-80",
+      "note": "本轮 S6/R6 新增文件均不带 DEPLOY- 前缀，扫描域计数维持 17；本轮不重跑 evidence-chain-probe.cjs"
+    },
+    {
+      "id": "CAL-04",
+      "subject": "app/src/infra/apiV1.ts 行数",
+      "historicalValue": "549（impact JSON lineCount，split(/\\r?\\n/).length 口径）",
+      "currentObservation": "wc -l = 548；文件末尾有换行符，split 含末尾空串",
+      "classification": "计数口径差",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "deploy/java-api-v1-impact-probe.cjs；F11~F16 关键事实锚点行号逐字命中、零漂移",
+      "note": "非源码漂移，不做任何勘误或重采"
+    },
+    {
+      "id": "CAL-05",
+      "subject": "project-status-snapshot.cjs 守护编号",
+      "historicalValue": "点单描述 / DECISION-LIST §12.16:484 记为「R8 守护 Java D1~D8」；§12.18:530 又记「R8 断言 U5 全 undecided」",
+      "currentObservation": "代码实测 R7(:98-103) 才是 Java D1~D8 守卫；R8(:105-110) 守卫 U5-D1~D4 + A11Y-D1~D4 共 8 项；R10(:120 起) 守卫 6 份历史 A11Y 证据 sha256",
+      "classification": "文档标注差异",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "QA 与架构师交叉核验一致；真正 fail-closed 断点为 java-api-v1-impact-verdict.cjs R6 / selftest D20/D21 / java-d-closure-verdict.cjs R3",
+      "note": "只做口径注记、不勘误、不改历史快照；R7 不直读 decided，单独翻转未必令 R7 FAIL"
+    },
+    {
+      "id": "CAL-06",
+      "subject": "Java /api/v1 影响面评估历史证据",
+      "historicalValue": "44 事实 / 44 factChecks / 11 风险（P0 3 / P1 5 / P2 3）/ 8 pending / R1~R10 10/10 / selftest 41/41 / 17 端点 / verdict=ASSESSMENT_ONLY_READONLY",
+      "currentObservation": "reproductionNote 明载复跑只改时间戳、判定字段不变；被抽查的 F11~F16 关键事实锚点逐字命中、行号零漂移",
+      "classification": "时点快照",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "docs/DEPLOY-JAVA-API-V1-IMPACT-2026-11-27.json reproductionNote；docs/DECISION-LIST.md §12.10 / §12.16 / §12.18",
+      "note": "重采的唯一实质效果是覆写历史证据字节，与零改写纪律冲突且收益为零（JAVA-S3 已判建议仅登记不实施）"
+    },
+    {
+      "id": "CAL-07",
+      "subject": "JAVA-D-CLOSURE 收口结论",
+      "historicalValue": "verdict=JAVA_D_CLOSURE_DECIDED_MAINTAIN_READONLY / 12/12 + 变异 6/6 / boundary 全 0（含 historySnapshotRewritten=0）",
+      "currentObservation": "userMandate 未变，结论无变化",
+      "classification": "时点快照",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "docs/JAVA-D-CLOSURE-2026-11-27.json nature / note；deploy/java-d-closure-verdict.cjs:12-18 头部铁律",
+      "note": "登记收口不是纳入实施；D1 若被书面推翻则 8 项整体重开并先做隔离 PoC，不在本轮授权范围"
+    },
+    {
+      "id": "CAL-08",
+      "subject": "项目状态快照历史计数",
+      "historicalValue": "pendingDecisions.total=16 / taskBoard 578 / 8 vs 2（docs/PROJECT-STATUS-SNAPSHOT-2026-11-27.json）",
+      "currentObservation": "冻结为授权前时点基线，不重跑、不以其判定当前状态",
+      "classification": "冻结基线",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "docs/DECISION-LIST.md §12.18:530",
+      "note": "本轮不改写该证据，也不调用该采集器"
+    },
+    {
+      "id": "CAL-09",
+      "subject": "生产后端选型权威裁决",
+      "historicalValue": "BACKEND-SELECTION.md:12 生产对外唯一后端 = Node 8787；:13 Java 8088 /api/v1/* 仅内部联调；:15 两套契约不得同时对外宣称；:40 切换须走新选型裁决；:66 不提供给外部集成方",
+      "currentObservation": "口径不变，零改写",
+      "classification": "权威裁决",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "docs/BACKEND-SELECTION.md 全文 67 行 sha256 零改写；JAVA-D-CLOSURE D1/D5/D6=DECIDED_MAINTAIN，D2/D3/D4/D7/D8=DECIDED_NOT_APPLICABLE",
+      "note": "不宣称 Java 通道已打通 / 已纳入生产；切换生产后端不在本清单授权范围"
+    },
+    {
+      "id": "CAL-10",
+      "subject": "CI 与冻结采集器",
+      "historicalValue": ".github/workflows/ci.yml 零命中 java-api-v1* / java-d-closure* / project-status-snapshot* / u5-d-list* / evidence-chain-probe*；§12.18 冻结 3 个授权前时点基线采集器",
+      "currentObservation": "本轮 ci.yml 零改动；新增 S6/R6 采集器未挂进 CI",
+      "classification": "冻结基线",
+      "rewriteAction": "none",
+      "historicalValuePreserved": true,
+      "evidence": "docs/DECISION-LIST.md §12.18:530；.github/workflows/ci.yml 零 diff",
+      "note": "JAVA-S4 已判建议维持现状；本轮不解除任何冻结"
+    }
+  ],
+  "zeroRewriteDeclaration": {
+    "historicalReportsRewritten": 0,
+    "historicalNumbersRewritten": 0,
+    "historicalEvidenceJsonRewritten": 0,
+    "configChanges": 0,
+    "srcChanges": 0,
+    "composeChanges": 0,
+    "openapiChanges": 0,
+    "gateReruns": 0,
+    "runtimeV1Requests": 0,
+    "note": "本节为纯 append-only 只读登记：新增 1 份带 verdict 的口径矩阵资产 + DECISION-LIST.md 追加 §12.20 索引；不改任何既有历史文字 / 数字 / 断言 / 配置。9 份受监视资产 sha256 活比对由 deploy/s6-r6-implementation-verdict.cjs 独立证明。"
+  },
+  "standingRulings": {
+    "productionBackend": "Node.js 零依赖服务 server/index.js，8787（生产对外唯一后端）",
+    "javaPositioning": "mofeng-boot / mofeng-application，8088，/api/v1/* 仅内部领域计算联调契约，不对外宣称",
+    "releaseWording": "内测 / 演示版",
+    "acceptanceHold": "AC-22.1 / AC-40 / AC-45 / AC-03 / AC-38 及 11 项 ⏸ 一字未改",
+    "javaDClosure": "JAVA_D_CLOSURE_DECIDED_MAINTAIN_READONLY（登记收口非纳入实施）",
+    "d1ToD8HistorySnapshot": "needsAuthorization=true / decided=false 零改写",
+    "noClaim": "不宣称 Java 通道已打通 / 已纳入生产"
+  },
+  "distinctionFromPriorRound": {
+    "priorRound": "docs/JAVA-SNAPSHOT-FEASIBILITY-2026-11-29.json 是「出清单」交付物（12 项候选项 + 风险 + 建议 + 全部 undecided）",
+    "thisRound": "本资产是 JAVA-S6 授权实施产物（授权链登记 + 10 条口径矩阵 + 分类图例 + 零改写声明），与上一轮严格区分、不重复计入"
+  },
+  "pendingUserDecision": "其余 10 项（A11Y-R1~R5、JAVA-S1~S5）维持 needsAuthorization=true / decided=false；A11Y-D4、EVM-D4-A/B/C、Java 历史未决快照、5 项外部依赖、#121 均维持原状。",
+  "note": "本资产为只读登记，不构成架构实施、不构成放行结论、不翻盘任何验收判定；口径矩阵中「当前观察」仅为只读事实登记，不触发任何历史证据回写。"
+}

@@ -557,3 +557,25 @@
 | **待拍板（维持 `decided=false`）** | `A11Y-R1~R6` 6 项、`JAVA-S1~S6` 6 项共 **12 项全部待用户逐项书面授权**；另有 `A11Y-D4`、`EVM-D4-A/B/C`、Java 历史未决快照、5 项外部依赖、`#121` 均维持原状。未授权前 AI 不实施任何一项；若后续 `A11Y-R6` / `JAVA-S6` 获授权，须另起一轮按 U5 §12.18 先例执行（逐字可逆 + 品牌守卫 + 9 份 sha256 + 死活空变异 + 冻结采集器 + append-only + 门禁复核） |
 
 新增证据：主报告 `docs/FEASIBILITY-LISTS-2026-11-29.md`；两份清单机器证据 `docs/A11Y-REMAINING-FEASIBILITY-2026-11-29.json`（`verdict=A11Y_REMAINING_FEASIBILITY_READONLY_NO_CHANGE`）、`docs/JAVA-SNAPSHOT-FEASIBILITY-2026-11-29.json`（`verdict=JAVA_SNAPSHOT_FEASIBILITY_READONLY_NO_CHANGE`）；判定证据 `docs/FEASIBILITY-LIST-VERDICT-2026-11-29.json`（`verdict=FEASIBILITY_LISTS_READONLY_NO_CHANGE`）；可复现只读采集器 `deploy/feasibility-list-verdict.cjs`（`--check-only` 不写文件）；当日记忆 `.workbuddy/memory/2026-11-29.md`。**本节纯 append，上文历史文字与数字零改写。**
+
+---
+
+### 12.20 A11Y-R6 + JAVA-S6 逐项授权实施（2026-11-29，用户「按 AI 建议」+「按建议继续」）
+
+| 项 | 内容 |
+|---|---|
+| **授权来源** | 用户 2026-11-29 逐项书面点单 + Q4 整体口径「按 AI 建议 (Recommended)」+ 用户「按建议继续」确认推进 |
+| **原始点单（如实留痕）** | Q1 `A11Y-R1~R4` 全勾、Q2 `A11Y-R5/R6` + `JAVA-S1/S2` 全勾、Q3 `JAVA-S3~S6` 全勾（即逐项共勾 12 项）；Q4 选「按 AI 建议」（仅授权 2 项 (a) 类） |
+| **冲突与消解** | Q1~Q3 全勾含 `A11Y-R1/R2`（会翻盘达标结论）、`JAVA-S5`（越权改变生产拓扑）、`JAVA-S1~S4`（破 fail-closed），与 Q4 直接冲突。Q4 问题定义为「与整体选择不一致时以哪项为准」，用户选定**以整体选择为准**；主理人实施前已醒目披露冲突与更正通道，用户以「按建议继续」确认、未提更正。原始结果与消解依据在 `docs/JAVA-SNAPSHOT-CALIBER-MATRIX-2026-11-29.json → authorization` 逐字段留痕 |
+| **最终授权范围** | **`A11Y-R6` + `JAVA-S6` 共 2 项**；其余 10 项（`A11Y-R1~R5`、`JAVA-S1~S5`）维持 `needsAuthorization=true / decided=false`、不实施。`JAVA-S5` 与「Java 纳入生产对外链路」仍是越权红线，不因全勾进入授权范围 |
+| **`A11Y-R6` 实施** | 新增 `deploy/a11y-r6-contrast-verify.cjs` 隔离取证（8793 后端 / 4185 preview / TMP 注入版 / `page.route` abort 所有非 GET）+ 另存新证据 `docs/A11Y-R6-CONTRAST-2026-11-29.{json,md}` 与逐元素明细 `docs/A11Y-R6-CONTRAST-ELEMENTS-2026-11-29.json`。**全量 104/104 路由 / 20,560 元素 / 773 个低于 4.5:1 / `writeAttempts=0` / R1~R8 8/8 / 死活空变异 9/9**；同源双证 `formulaGuard=true`（`domain/accessibility.ts:18-49` 公式关键字断言）+ `sameOrigin=true`（6 组 `DEFAULT_CONTRAST_PAIRS` 与页面 `window.__MOFENG_A11Y__.contrastChecks` 逐项活比对）。**先以 3 路由子集预跑 8/8 + 9/9 验证链路，再全量取证，不冒充一次通过** |
+| **`A11Y-R6` 边界** | 只另存新证据；对静态 `27 键盘 / 4 焦点缺失` 仅做「另存新证据的逐项对照登记」；`A11Y-EVIDENCE.json` / `DEFAULT_CONTRAST_PAIRS` / `auditFromSnapshots` 一行未改，不新增任何把违规改成 0 的字段、不合并抵消、不据此宣称达标或不达标；只补齐 `A11Y-D2-EXTEND §十 #4` 取证空白 |
+| **`JAVA-S6` 实施** | 新增 `docs/JAVA-SNAPSHOT-CALIBER-MATRIX-2026-11-29.{json,md}`（授权链 + `CAL-01~CAL-10` 10 条口径矩阵 + 6 类分类图例 + 零改写声明，全部 `rewriteAction=none`）+ 本节索引。**纯 append-only 只读登记，历史报告文字 / 数字 / 断言 / 配置零改写**；与上一轮「出清单」资产严格区分、不重复计入 |
+| **零改写 / 零污染** | 6 份历史 A11Y 证据 `restoreAllMatch=true`（运行后备份还原兜底）、正式演示数据 `85af15a8…b4f` / `3727251b…8c5` 未变、证据链基线 `1ec19042…0544` 与 `7745733d…a003` 未变、`A11Y-EVIDENCE.json` 静态计数 `4867/27/0/4` 未变；`BACKEND-SELECTION.md` / `ci.yml` / OpenAPI / 任何 fail-closed 断言零改写 |
+| **冻结采集器** | `deploy/feasibility-list-verdict.cjs`（§12.19 授权前时点基线）因本节 §12.20 纯 append 产生 R9 时点漂移，按 §12.18 先例**冻结为授权前时点基线采集器**：不重跑 / 不改写判定 / 不以其判定当前状态；其 `scopeNote` 已预告该处置。本轮新状态由 `deploy/s6-r6-implementation-verdict.cjs` 与 `docs/S6-R6-IMPLEMENTATION-VERDICT-2026-11-29.json` 独立证明 |
+| **命名约束** | 全部新增文件不带 `DEPLOY-` 前缀，不进 `evidence-chain-probe.cjs R3` 扫描域；`jsonCount` 维持 **17**；本轮不重跑 `evidence-chain-probe.cjs` / 三件套 / 六门禁 |
+| **门禁** | 本轮零 `app/src` / 后端 / 路由 / seed 改动；R6 取证自带注入版构建（`VITE_API_BASE=8793` 只写 TMP、产物 8793 计数 ≥1 / 8787 计数 0），1/2/3 沿用既有同源码基线实测并如实披露，4/5/6 未重跑并沿用 `CLOSURE-GATE-456-2026-11-27.json`；新采集器以 `--check-only` 复跑判定不变 |
+| **不翻盘 / 口径不变** | `AC-22.1/40/45/03/38` 与 11 项 ⏸、发布口径「内测 / 演示版」、静态 `4867/27/0/4` 一字未改；**不判无障碍 100% 达标**；生产对外唯一后端仍 Node 8787，Java `/api/v1` 仅内部联调，不宣称已打通 / 已纳入生产；D1~D8 历史未决快照零改写；5 项外部依赖仍开放 |
+| **待拍板（维持 `decided=false`）** | 10 项未授权候选项 + `A11Y-D4`、`EVM-D4-A/B/C`、Java 历史未决快照、5 项外部依赖、`#121` 均维持原状；AI 未代替项目方拍板、未把 (b)/(c) 类动作包装成可实施项 |
+
+新增证据：`docs/S6-R6-IMPLEMENTATION-2026-11-29.md`（实施主报告）、`docs/S6-R6-IMPLEMENTATION-VERDICT-2026-11-29.json`（统一判定证据）、`deploy/s6-r6-implementation-verdict.cjs`（可复现只读采集器）；`A11Y-R6` 与 `JAVA-S6` 各自资产见上表。**本节纯 append，上文 §12.19 / §12.18 及更早章节历史文字与数字零改写。**
