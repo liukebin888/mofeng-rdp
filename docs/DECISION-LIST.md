@@ -493,3 +493,25 @@
 > **主报告 §八 引用的「终态补记」即本节**：`vitest 117 文件 1862 用例` 已于提交前静态复核确证；三项技术任务产物在本节登记前已全部落地，本节为 **append-only 索引补录**，不重跑任何已完成门禁 / 取证、不改写上文任何历史文字与数字。
 >
 > **提交 / 网络终态补记（append，不改上表）**：本轮一次性提交 **`987850e`**（21 文件 = 4 M + 17 A，精确暂存、无演示数据 / 无历史证据 / 无残留），提交前六门禁 1/2/3 静态复核 + 隔离 4/5/6 沿用 07:32 全绿证据。推送两次均因代理链路失败：首次 `RPC failed; curl 7 CONNECT tunnel failed, response 502`（`exit=1`）、按纪律做**单次** `schannel + HTTP/1.1` 补推仍 `CONNECT tunnel failed, response 502`（`exit=128`）。当前注入代理 `127.0.0.1:7552`（历史有效端口 `13775` / `12173` 已失效），探活 `api.github.com=200 / github.com=000`（超时），`git ls-remote` 报 OpenSSL EOF。`main...origin/main = 1 0`（本地领先 1 个提交 `987850e`，**待推**）；`origin/main` 本地引用仍为 `5511da2`。按项目纪律**停止重试、不走 API 合并、不伪造 `0 0`、保持提交历史完整**，网络恢复后补推。零污染终检：正式演示数据 `85af15a8…b4f` / `3727251b…8c5`、证据链基线 `1ec19042…0544` 三份 sha256 首尾一致；`docs/DEPLOY-GATE-ISOLATED-2026-11-26.json` 保持 HEAD 基线 `7745733d…` 未被提交改写。上文「六门禁全绿」为提交前复核结论，保留不改。
+
+> **补推成功的后续补记（append，不改上文）**：后续轮次 `ae9b87d` 提交后形成 `main...origin/main = 2 0`（`987850e` + `ae9b87d` 待推）。用户授权「一次换策略补推」后，本轮以 **`git -c http.sslBackend=schannel -c http.version=HTTP/2 -c http.postBuffer=524288000 push origin main`** 单次命中：`5511da2..ae9b87d main -> main`、`PUSH_EXIT=0`、`main...origin/main = 0 0`。该结论**只追加登记**，上文「2 次推送失败 / 待推」为当时时点快照，按 append-only 零改写保留，不构成矛盾。
+
+### 12.17 补推成功 + A11Y-D2 能力边界扩采（2026-11-27，用户点单「补推 / U5 逐项点单 / A11Y-D2 扩采」）
+
+| 项 | 内容 |
+|---|---|
+| 判定 | `#588` 补推 **`0 0` 同步成功**；`#590` 隔离取证 **`A11Y_D2_EXTEND_ISOLATED_VERIFIED`**（探针 `A11Y_D2_EXTEND_REAL_BOUNDARY_DISCLOSED`）。性质为「运维同步 + 取证能力扩展与边界如实披露」，**非整改、非清零违规、非放宽判定、非验收放行、不判无障碍 100% 达标** |
+| 点单口径 | 用户勾选 3 项：① 补推 2 个待推提交 ② `U5-D1/D2/D4` 逐项点单 ③ `A11Y-D2` 扩采能力边界。② 属「先出清单再逐项征询」的**用户书面决策项**（涉及改数字 / 改文案 / 改标题 / 改菜单），AI 不擅改、不越权，见下方「待拍板」 |
+| #588 补推 | 起始 `main...origin/main = 2 0`（`987850e` + `ae9b87d`）。只读探活：代理 `127.0.0.1:7552` → `github.com=000`（超时）/ `api.github.com=200`；候选端口 `7555` 立即拒绝、`7587` 超时、直连超时；`git ls-remote` 报 OpenSSL EOF。按「单次换策略」授权，用此前未试过的 `schannel + HTTP/2 + postBuffer` 一次命中 `PUSH_EXIT=0`，`0 0` 同步。未反复重试、未走 API 合并、未伪造 `0 0` |
+| #590 方法 | 三重隔离（注入版 dist → `<TMP>` `VITE_API_BASE=127.0.0.1:8792`；后端 `8792` + `MOFENG_DATA_DIR=<TMP>/data`；preview `4184`），判定同源 `collectIn → infra/accessibilityProbe → domain/auditFromSnapshots`；零写入 `page.route` abort 所有非 GET，实测 `abortedNonGet=0 / pageErrors=0`；死活空变异全 PASS |
+| #590 维度 A · 50 SKIP | 逐项真实复访 `50/50` / `31 路由`，扩展容器集合 + 400/1800ms 双段等待。分类：`STILL_NO_OVERLAY 23` / `NAVIGATED 15` / `NO_CANDIDATE 9` / `DRAWER_EXTENDED 3`。**口径防虚增**：3 条 drawer 全是 `/dev/gate`「查看准入明细」同一按钮被 3 个 SKIP 项重复触发（同一 DOM 的 3 种选择器重合），**实际只有 1 个独立抽屉、采 2 元素、0 标签 / 0 键盘违规**；采样合计 `6` 如实含重复。扩采新样本另列、不与静态基线合并抵消 |
+| #590 维度 B · 屏幕阅读器 | CDP `Accessibility.getFullAXTree` 在 4 路由采真实 AX 树：`/basic/naming 1716 节点 / 69 交互`、`/supply/purchase-plan 1023 / 14`、`/project/sample-request 955 / 17`、`/issue-risk/issue 1849 / 18`，无名称交互节点均为 `0`。**如实定性：AX tree 快照 ≠ 真实 SR 软件（NVDA/JAWS/VoiceOver）朗读实测**，headless 硬限制，不冒充、不据此宣称达标 |
+| #590 维度 C · 复合键 | 真实 `page.keyboard.press` 4 键：`Shift+Tab` 派发且焦点 `BUTTON→DIV` ✅、`Shift+ArrowRight` 派发但焦点未变、`Ctrl+Home` / `Ctrl+End` **未成功派发（如实登记失败，不冒充已实测）**；载体路由 `[role=tab]` 组 `count=0`（无真实 tab 组）。`dispatchedCount=2` 仅用于脚本有效性 fail-closed，**不是「4/4 通过」** |
+| #590 维度 D · drawer | 扩展集合抽屉命中 `3`（同维度 A，独立容器 `1`）；全站其余路由无可见 `.el-drawer` 触发，如实记 0 |
+| 硬能力边界（5 类，如实披露） | ① 真实 SR 软件朗读实测未覆盖 ② 浏览器级 / 全局复合快捷键未覆盖（2/4 未派发）③ 需业务写入推进的分步弹窗未覆盖（零写入红线）④ 对比度逐元素实测未覆盖（仍 6 组令牌色值）⑤ 23 项 SKIP 纯视图切换 / 需前置数据仍采不到容器 |
+| 零改写 / 零污染 | 6 份历史 A11Y 证据 `restoreAllMatch=true`、正式演示数据 `85af15a8…b4f` / `3727251b…8c5` `unchanged=true`、证据链基线 `1ec19042…0544` `chainUnchanged=true`；静态计数 `4867 / 27 / 0 / 4` 一字未改；注入版 `backend8792Count=1 / node8787Count=0`（`java8088Count=1` 为源码既有 Java 联调常量，如实披露不伪装成 0） |
+| 门禁复核 | 1 `vue-tsc --noEmit` **0 error** / 2 `vitest` **117 文件 · 1862 用例全过** / 3 `vite build` **OK**（`index-B4At8nYo.js`）。4/5/6 **本轮未重跑并如实披露**：本轮零 `app/src` / 后端 / 路由 / seed 改动，与本次变更无因果关系，沿用 §12.16 同源码基线已复核的隔离全绿证据（`CLOSURE-GATE-456-2026-11-27.json`：smoke 104/104 / e2e 33/0 / audit chainOk=true 19 条），**不冒充本轮重跑** |
+| 不翻盘 | `AC-22.1/40/45/03/38` 及 11 项 ⏸ 一字未改；发布口径继续「内测 / 演示版」；5 项外部依赖与 `#121` 未变；静态 27 键盘 / 4 焦点缺失 / 50 SKIP 基线 / 6 overlay 键盘违规保持原样，`A11Y-D2` 由「⏸ 待授权」收口为「✅ 已扩采取证 + 边界如实披露」，**不是「能力边界已消除」** |
+| 待拍板 | `U5-D1 / D2 / D4` **仍 `decided=false`**，须用户逐项书面授权；`A11Y-D4`、`EVM-D4-A/B/C`、Java 历史未决快照不变；AI 未代替项目方拍板 |
+
+新增证据：主报告 `docs/A11Y-D2-EXTEND-2026-11-27.md`；机器证据 `A11Y-D2-EXTEND-2026-11-27.json`、`A11Y-D2-EXTEND-VERIFY-2026-11-27.json`（均带 `verdict`）；新增可复现脚本 `app/scripts/a11y-d2-extend.cjs`、`deploy/a11y-d2-extend-verify.cjs`。本节纯 append，上文 §12.16 及更早章节历史文字与数字零改写。

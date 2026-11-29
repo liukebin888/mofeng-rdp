@@ -1,0 +1,172 @@
+{
+  "verdict": "A11Y_D2_EXTEND_ISOLATED_VERIFIED",
+  "nature": "A11Y-D2 能力边界扩采隔离编排；真实 Chromium 取证 + 零改写/零污染硬比对；不翻盘达标结论、不判无障碍 100% 达标",
+  "generatedAt": "2026-11-29T10:42:03.499Z",
+  "fatal": null,
+  "steps": {
+    "injection": {
+      "injectedBase": "http://127.0.0.1:8792",
+      "assetPath": "assets/index-DPLexOzL.js",
+      "bytes": 1796636,
+      "backend8792Count": 1,
+      "node8787Count": 0,
+      "java8088Count": 1
+    },
+    "services": {
+      "backendOk": true,
+      "previewOk": true,
+      "backendPort": 8792,
+      "previewPort": 4184,
+      "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-a11y-d2-1795948753234\\data"
+    },
+    "warmup": {
+      "done": true,
+      "note": "真实浏览器预热隔离态，避免冷启动噪声；不触碰正式 server/data"
+    },
+    "probe": {
+      "exit": 0,
+      "stdout": "SKIP 基线 50 / 探查 50 / 扩采采到容器 3 / drawer 3 | 分类={\"STILL_NO_OVERLAY\":23,\"NAVIGATED\":15,\"NO_CANDIDATE\":9,\"DRAWER_EXTENDED\":3} | AX tree 非空 4/4 / 复合键 dispatched 2 / 变异 PASS / abortedNonGet=0 pageErrors=0 | verdict=A11Y_D2_EXTEND_REAL_BOUNDARY_DISCLOSED | 证据：F:\\WorkBuddy\\2026-10-31-19-11-31\\docs\\A11Y-D2-EXTEND-2026-11-27.json",
+      "stderr": ""
+    }
+  },
+  "injection": {
+    "injectedBase": "http://127.0.0.1:8792",
+    "assetPath": "assets/index-DPLexOzL.js",
+    "bytes": 1796636,
+    "backend8792Count": 1,
+    "node8787Count": 0,
+    "java8088Count": 1
+  },
+  "probeVerdict": "A11Y_D2_EXTEND_REAL_BOUNDARY_DISCLOSED",
+  "probeSummary": {
+    "baselineSkipTotal": 50,
+    "probed": 50,
+    "classificationSummary": {
+      "STILL_NO_OVERLAY": 23,
+      "NAVIGATED": 15,
+      "NO_CANDIDATE": 9,
+      "DRAWER_EXTENDED": 3
+    },
+    "extendedCollectedCount": 3,
+    "extendedSampledElements": 6,
+    "drawerHits": 3,
+    "axRoutesWithNonEmptyTree": 4,
+    "compoundDispatched": 2,
+    "capabilityBoundaryDisclosure": [
+      "真实屏幕阅读器软件朗读实测 —— 未覆盖（headless 环境硬限制，AX tree 快照不等于 SR 实测）",
+      "浏览器级 / 全局复合快捷键 —— 未覆盖（headless 环境硬限制）",
+      "需业务写入才能推进的分步弹窗（下一步即 persist）—— 未覆盖（零写入红线约束，不点写入按钮）",
+      "对比度逐元素真实实测 —— 未覆盖（仍为 6 组令牌色值，历史口径不变）",
+      "50 SKIP 中点击后触发纯视图切换 / 需前置数据的项 —— 本轮扩采仍无法采到容器，如实逐项分类"
+    ]
+  },
+  "staticBaselineUnchanged": {
+    "totalElements": 4867,
+    "keyboardViolationCount": 27,
+    "labelViolationCount": 0,
+    "focusIndicatorMissing": 4,
+    "routesTotal": 104,
+    "note": "仅只读对照，本脚本从未写回 A11Y-EVIDENCE.json；静态计数保持 4867 / 27 / 0 / 4"
+  },
+  "zeroRewrite": {
+    "historyBefore": [
+      {
+        "file": "A11Y-EVIDENCE.json",
+        "sha256": "342903f3066285ee217ee31cdb833401df5cb88853c5ece8a63f995eed1c1c59"
+      },
+      {
+        "file": "A11Y-EVIDENCE.md",
+        "sha256": "b2d9059ad8e522ed0cade738df56351c88f3d72fa4c18f4be622ce6a60dde69c"
+      },
+      {
+        "file": "A11Y-KEYBOARD.json",
+        "sha256": "332bc29ca042b79cf0fea91dafce99a0ad36837c3f3286b7a307daa6dbc236f6"
+      },
+      {
+        "file": "A11Y-KEYBOARD.md",
+        "sha256": "e6699978aedb68fe1bde55f881121e74bb38f758a4122965d0563a5bbd11a7b0"
+      },
+      {
+        "file": "A11Y-OVERLAY.json",
+        "sha256": "725224752ec01d83b477b045920128e322a253d9e717fa91fbf8677ec70e778a"
+      },
+      {
+        "file": "A11Y-OVERLAY.md",
+        "sha256": "c344985ff5426b40b493496cf43817f401c73f616f2d8e72745d42f227e78ecb"
+      }
+    ],
+    "historyAfter": [
+      {
+        "file": "A11Y-EVIDENCE.json",
+        "sha256": "342903f3066285ee217ee31cdb833401df5cb88853c5ece8a63f995eed1c1c59"
+      },
+      {
+        "file": "A11Y-EVIDENCE.md",
+        "sha256": "b2d9059ad8e522ed0cade738df56351c88f3d72fa4c18f4be622ce6a60dde69c"
+      },
+      {
+        "file": "A11Y-KEYBOARD.json",
+        "sha256": "332bc29ca042b79cf0fea91dafce99a0ad36837c3f3286b7a307daa6dbc236f6"
+      },
+      {
+        "file": "A11Y-KEYBOARD.md",
+        "sha256": "e6699978aedb68fe1bde55f881121e74bb38f758a4122965d0563a5bbd11a7b0"
+      },
+      {
+        "file": "A11Y-OVERLAY.json",
+        "sha256": "725224752ec01d83b477b045920128e322a253d9e717fa91fbf8677ec70e778a"
+      },
+      {
+        "file": "A11Y-OVERLAY.md",
+        "sha256": "c344985ff5426b40b493496cf43817f401c73f616f2d8e72745d42f227e78ecb"
+      }
+    ],
+    "restoreAllMatch": true
+  },
+  "demoData": {
+    "before": [
+      {
+        "file": "state-T-1001.json",
+        "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+      },
+      {
+        "file": "audit-T-1001.json",
+        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+      }
+    ],
+    "after": [
+      {
+        "file": "state-T-1001.json",
+        "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+      },
+      {
+        "file": "audit-T-1001.json",
+        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+      }
+    ],
+    "unchanged": true
+  },
+  "evidenceChain": {
+    "before": {
+      "file": "DEPLOY-EVIDENCE-CHAIN-2026-11-27.json",
+      "sha256": "1ec190427f18a56818892a08508d5a658be163c7bf1f00ac01773bb0e7470544"
+    },
+    "after": {
+      "file": "DEPLOY-EVIDENCE-CHAIN-2026-11-27.json",
+      "sha256": "1ec190427f18a56818892a08508d5a658be163c7bf1f00ac01773bb0e7470544"
+    },
+    "unchanged": true
+  },
+  "acceptanceNotFlipped": {
+    "items": [
+      "AC-22.1",
+      "AC-40",
+      "AC-45",
+      "AC-03",
+      "AC-38"
+    ],
+    "status": "⏸ 外部依赖，一字未改",
+    "releaseWording": "内测 / 演示版"
+  },
+  "note": "扩采脚本只写 docs/A11Y-D2-EXTEND-2026-11-27.json 新证据；6 份历史 A11Y 证据 + 2 份演示数据 + 证据链基线前后 sha256 逐字一致。真实屏幕阅读器 / 浏览器级复合键 / 需写入推进的分步弹窗属硬能力边界，如实披露不冒充覆盖。"
+}

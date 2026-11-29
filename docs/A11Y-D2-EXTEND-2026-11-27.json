@@ -1,0 +1,1293 @@
+{
+  "verdict": "A11Y_D2_EXTEND_REAL_BOUNDARY_DISCLOSED",
+  "nature": "能力边界扩采取证（真实 Chromium + 同源 collectIn + CDP AX tree + 真实复合键）；非整改、非清零违规、非验收判定、不判无障碍 100% 达标",
+  "generatedAt": "2026-11-29T10:42:03.458Z",
+  "base": "http://127.0.0.1:4184",
+  "sameSource": "window.__MOFENG_A11Y__.collectIn → infra/accessibilityProbe → domain/auditFromSnapshots",
+  "userMandate": "扩采 50 SKIP / 屏幕阅读器 / 复合键 / .el-drawer 取证能力边界；历史静态计数不因实测通过而改写、6 份历史证据零改写、不放宽判定、不翻盘达标结论、做不到的如实披露",
+  "staticBaselineReadonly": {
+    "totalElements": 4867,
+    "keyboardViolationCount": 27,
+    "labelViolationCount": 0,
+    "focusIndicatorMissing": 4,
+    "routesTotal": 104,
+    "note": "仅只读对照，本脚本从未写回 A11Y-EVIDENCE.json；静态计数保持 4867 / 27 / 0 / 4"
+  },
+  "zeroWrite": {
+    "policy": "page.route 主动 abort 所有非 GET（含初始化 / 路由切换 / 所有点击）",
+    "abortedNonGet": 0,
+    "pageErrors": 0,
+    "businessWriteAllowed": false
+  },
+  "dimensions": {
+    "A_skipExtend": {
+      "baselineSkipTotal": 50,
+      "probed": 50,
+      "classificationSummary": {
+        "STILL_NO_OVERLAY": 23,
+        "NAVIGATED": 15,
+        "NO_CANDIDATE": 9,
+        "DRAWER_EXTENDED": 3
+      },
+      "distinctRoutes": 31,
+      "extendedCollectedCount": 3,
+      "extendedSampledElements": 6,
+      "drawerHits": 3,
+      "extendedContainerKeys": [
+        "el-dialog",
+        "el-drawer",
+        "el-message-box",
+        "el-popover",
+        "role-dialog",
+        "aria-modal",
+        "inline-workflow",
+        "el-collapse"
+      ],
+      "note": "扩采命中的违规另列于 skipProbe，不与静态基线合并、不抵消、不改写历史计数"
+    },
+    "B_screenReader": {
+      "axTrees": [
+        {
+          "path": "/basic/naming",
+          "totalNodes": 1716,
+          "nonIgnoredWithRole": 1040,
+          "namedNodes": 870,
+          "interactiveNodes": 69,
+          "unnamedInteractiveNodes": 0,
+          "unnamedInteractiveSample": [],
+          "note": "AX tree 为浏览器暴露给辅助技术的同源快照；真实 SR 软件朗读实测在 headless 环境无法驱动，属硬能力边界"
+        },
+        {
+          "path": "/supply/purchase-plan",
+          "totalNodes": 1023,
+          "nonIgnoredWithRole": 551,
+          "namedNodes": 427,
+          "interactiveNodes": 14,
+          "unnamedInteractiveNodes": 0,
+          "unnamedInteractiveSample": [],
+          "note": "AX tree 为浏览器暴露给辅助技术的同源快照；真实 SR 软件朗读实测在 headless 环境无法驱动，属硬能力边界"
+        },
+        {
+          "path": "/project/sample-request",
+          "totalNodes": 955,
+          "nonIgnoredWithRole": 499,
+          "namedNodes": 379,
+          "interactiveNodes": 17,
+          "unnamedInteractiveNodes": 0,
+          "unnamedInteractiveSample": [],
+          "note": "AX tree 为浏览器暴露给辅助技术的同源快照；真实 SR 软件朗读实测在 headless 环境无法驱动，属硬能力边界"
+        },
+        {
+          "path": "/issue-risk/issue",
+          "totalNodes": 1849,
+          "nonIgnoredWithRole": 1170,
+          "namedNodes": 1030,
+          "interactiveNodes": 18,
+          "unnamedInteractiveNodes": 0,
+          "unnamedInteractiveSample": [],
+          "note": "AX tree 为浏览器暴露给辅助技术的同源快照；真实 SR 软件朗读实测在 headless 环境无法驱动，属硬能力边界"
+        }
+      ],
+      "axRoutesWithNonEmptyTree": 4,
+      "capabilityBoundary": "真实屏幕阅读器软件（NVDA / JAWS / VoiceOver）朗读实测无法在 headless Chromium 环境驱动；本维度只采浏览器同源 AX tree 快照，不冒充真实 SR 实测，不据此宣称屏幕阅读器达标"
+    },
+    "C_compoundKeys": {
+      "compoundKeys": [
+        {
+          "combo": "Shift+Tab",
+          "dispatched": true,
+          "before": {
+            "tag": "BUTTON",
+            "role": null,
+            "id": ""
+          },
+          "after": {
+            "tag": "DIV",
+            "role": null,
+            "id": ""
+          },
+          "focusChanged": true,
+          "note": "真实 keyboard.press；浏览器级/全局快捷键（Ctrl+T、Alt+F4 等）在 headless 内无法可靠实测，属能力边界"
+        },
+        {
+          "combo": "Ctrl+Home",
+          "dispatched": false,
+          "before": {
+            "tag": "DIV",
+            "role": null,
+            "id": ""
+          },
+          "after": {
+            "tag": "DIV",
+            "role": null,
+            "id": ""
+          },
+          "focusChanged": false,
+          "note": "真实 keyboard.press；浏览器级/全局快捷键（Ctrl+T、Alt+F4 等）在 headless 内无法可靠实测，属能力边界"
+        },
+        {
+          "combo": "Ctrl+End",
+          "dispatched": false,
+          "before": {
+            "tag": "DIV",
+            "role": null,
+            "id": ""
+          },
+          "after": {
+            "tag": "DIV",
+            "role": null,
+            "id": ""
+          },
+          "focusChanged": false,
+          "note": "真实 keyboard.press；浏览器级/全局快捷键（Ctrl+T、Alt+F4 等）在 headless 内无法可靠实测，属能力边界"
+        },
+        {
+          "combo": "Shift+ArrowRight",
+          "dispatched": true,
+          "before": {
+            "tag": "DIV",
+            "role": null,
+            "id": ""
+          },
+          "after": {
+            "tag": "DIV",
+            "role": null,
+            "id": ""
+          },
+          "focusChanged": false,
+          "note": "真实 keyboard.press；浏览器级/全局快捷键（Ctrl+T、Alt+F4 等）在 headless 内无法可靠实测，属能力边界"
+        },
+        {
+          "tabGroup": {
+            "count": 0
+          }
+        }
+      ],
+      "dispatchedCount": 2,
+      "capabilityBoundary": "浏览器级 / 全局快捷键（Ctrl+T、Alt+F4、系统输入法切换等）在 headless 内无法可靠实测；本维度只覆盖页面内可观测键位"
+    },
+    "D_drawer": {
+      "hits": 3,
+      "note": "扩展容器集合中的抽屉命中数；若全站无可见 .el-drawer 触发，如实记 0，不伪造"
+    }
+  },
+  "mutation": [
+    {
+      "available": true,
+      "labelDetected": true,
+      "labelRecovered": true,
+      "baseSampled": 0,
+      "duringSampled": 1,
+      "afterSampled": 0,
+      "emptySample": {
+        "snapshots": 0,
+        "failClosed": true
+      },
+      "residue": false
+    }
+  ],
+  "skipProbe": [
+    {
+      "path": "/admin/org",
+      "triggerText": "导入",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/admin/org"
+    },
+    {
+      "path": "/admin/overload",
+      "triggerText": "供需与超分配",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/admin/overload"
+    },
+    {
+      "path": "/cost/deviation",
+      "triggerText": "供需与超分配",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/admin/overload"
+    },
+    {
+      "path": "/cost/evm",
+      "triggerText": "供需与超分配",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/admin/overload"
+    },
+    {
+      "path": "/cost/hours",
+      "triggerText": "供需与超分配",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/admin/overload"
+    },
+    {
+      "path": "/dev/ebom",
+      "triggerText": "尝试编辑已冻结结构",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/ebom"
+    },
+    {
+      "path": "/dev/ebom",
+      "triggerText": "查看齐套校验",
+      "triggerIndex": 1,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/trial/kitting"
+    },
+    {
+      "path": "/dev/external-part-approval",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/external-part-approval"
+    },
+    {
+      "path": "/dev/external-part-approval",
+      "triggerText": "新增外购外协件认可",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/external-part-approval"
+    },
+    {
+      "path": "/dev/gate",
+      "triggerText": "查看准入明细",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [
+        {
+          "key": "el-drawer",
+          "visible": true,
+          "controls": 3,
+          "text": "G1准入明细阻断无条件安全通过提交人周立群阻断G1-01项目等级已判定（L1~L4）且依据可回看控制点C-01不合格：等"
+        },
+        {
+          "key": "role-dialog",
+          "visible": true,
+          "controls": 3,
+          "text": "G1准入明细阻断无条件安全通过提交人周立群阻断G1-01项目等级已判定（L1~L4）且依据可回看控制点C-01不合格：等"
+        },
+        {
+          "key": "aria-modal",
+          "visible": true,
+          "controls": 3,
+          "text": "G1准入明细阻断无条件安全通过提交人周立群阻断G1-01项目等级已判定（L1~L4）且依据可回看控制点C-01不合格：等"
+        }
+      ],
+      "classification": "DRAWER_EXTENDED",
+      "sampledElements": 2,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 5,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [
+        "el-drawer",
+        "role-dialog",
+        "aria-modal"
+      ],
+      "hashAfterClick": "#/dev/gate",
+      "interactiveCount": 0,
+      "controlCount": 0,
+      "focusIndicatorMissing": 0,
+      "snapshots": 2
+    },
+    {
+      "path": "/dev/gate",
+      "triggerText": "查看准入明细",
+      "triggerIndex": 1,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [
+        {
+          "key": "el-drawer",
+          "visible": true,
+          "controls": 3,
+          "text": "G2准入明细阻断无条件安全通过提交人周立群通过G2-01WBS分解至可估算层级、依赖完整通过：缺逻辑活动0%，负浮时0%"
+        },
+        {
+          "key": "role-dialog",
+          "visible": true,
+          "controls": 3,
+          "text": "G2准入明细阻断无条件安全通过提交人周立群通过G2-01WBS分解至可估算层级、依赖完整通过：缺逻辑活动0%，负浮时0%"
+        },
+        {
+          "key": "aria-modal",
+          "visible": true,
+          "controls": 3,
+          "text": "G2准入明细阻断无条件安全通过提交人周立群通过G2-01WBS分解至可估算层级、依赖完整通过：缺逻辑活动0%，负浮时0%"
+        }
+      ],
+      "classification": "DRAWER_EXTENDED",
+      "sampledElements": 2,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 5,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [
+        "el-drawer",
+        "role-dialog",
+        "aria-modal"
+      ],
+      "hashAfterClick": "#/dev/gate",
+      "interactiveCount": 0,
+      "controlCount": 0,
+      "focusIndicatorMissing": 0,
+      "snapshots": 2
+    },
+    {
+      "path": "/dev/gate",
+      "triggerText": "查看准入明细",
+      "triggerIndex": 2,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [
+        {
+          "key": "el-drawer",
+          "visible": true,
+          "controls": 3,
+          "text": "G3准入明细阻断无条件安全通过提交人周立群通过G3-01安全链路追溯覆盖率≥98%、断链为空通过：安全链路覆盖率100%"
+        },
+        {
+          "key": "role-dialog",
+          "visible": true,
+          "controls": 3,
+          "text": "G3准入明细阻断无条件安全通过提交人周立群通过G3-01安全链路追溯覆盖率≥98%、断链为空通过：安全链路覆盖率100%"
+        },
+        {
+          "key": "aria-modal",
+          "visible": true,
+          "controls": 3,
+          "text": "G3准入明细阻断无条件安全通过提交人周立群通过G3-01安全链路追溯覆盖率≥98%、断链为空通过：安全链路覆盖率100%"
+        }
+      ],
+      "classification": "DRAWER_EXTENDED",
+      "sampledElements": 2,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 5,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [
+        "el-drawer",
+        "role-dialog",
+        "aria-modal"
+      ],
+      "hashAfterClick": "#/dev/gate",
+      "interactiveCount": 0,
+      "controlCount": 0,
+      "focusIndicatorMissing": 0,
+      "snapshots": 2
+    },
+    {
+      "path": "/dev/part-number-apply",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/part-number-apply"
+    },
+    {
+      "path": "/dev/part-number-apply",
+      "triggerText": "新增零件号申请",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/part-number-apply"
+    },
+    {
+      "path": "/dev/requirements",
+      "triggerText": "查看追溯与覆盖率",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/trace"
+    },
+    {
+      "path": "/dev/requirements",
+      "triggerText": "导入需求",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/requirements"
+    },
+    {
+      "path": "/dev/requirements",
+      "triggerText": "列配置",
+      "triggerIndex": 2,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/requirements"
+    },
+    {
+      "path": "/dev/software-release",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/software-release"
+    },
+    {
+      "path": "/flow/apqp",
+      "triggerText": "查看流程",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/flow/apqp"
+    },
+    {
+      "path": "/issue-risk/risk",
+      "triggerText": "+新增风险",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/issue-risk/risk"
+    },
+    {
+      "path": "/issue-risk/risk",
+      "triggerText": "查看受影响门禁",
+      "triggerIndex": 1,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/gate"
+    },
+    {
+      "path": "/plan/list",
+      "triggerText": "查看",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 5,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/gate"
+    },
+    {
+      "path": "/plan/list",
+      "triggerText": "查看",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 5,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/gate"
+    },
+    {
+      "path": "/plan/list",
+      "triggerText": "查看",
+      "triggerIndex": 2,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 5,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/gate"
+    },
+    {
+      "path": "/plan/resource",
+      "triggerText": "裁决超分配",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/plan/resource"
+    },
+    {
+      "path": "/presale/apply",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/presale/apply"
+    },
+    {
+      "path": "/presale/apply",
+      "triggerText": "新增立项",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/presale/apply"
+    },
+    {
+      "path": "/presale/presale-apply",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/presale/presale-apply"
+    },
+    {
+      "path": "/presale/presale-apply",
+      "triggerText": "新增前期交流",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/presale/presale-apply"
+    },
+    {
+      "path": "/presale/quote-apply",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/presale/quote-apply"
+    },
+    {
+      "path": "/presale/quote-apply",
+      "triggerText": "新增报价",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/presale/quote-apply"
+    },
+    {
+      "path": "/presale/scheme",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/presale/scheme"
+    },
+    {
+      "path": "/presale/scheme",
+      "triggerText": "新增技术方案",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/presale/scheme"
+    },
+    {
+      "path": "/project/ots",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/project/ots"
+    },
+    {
+      "path": "/project/ots",
+      "triggerText": "新增OTS认可",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/project/ots"
+    },
+    {
+      "path": "/project/plan",
+      "triggerText": "查看WBS与任务",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/plan/wbs"
+    },
+    {
+      "path": "/project/ppap",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/project/ppap"
+    },
+    {
+      "path": "/project/sop",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/project/sop"
+    },
+    {
+      "path": "/project/sop",
+      "triggerText": "新增SOP",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/project/sop"
+    },
+    {
+      "path": "/project/task",
+      "triggerText": "新增",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/project/task"
+    },
+    {
+      "path": "/project/task",
+      "triggerText": "新增任务书",
+      "triggerIndex": 1,
+      "baselineNote": "触发按钮点击失败（locator.click: Timeout 1500ms exceeded.）",
+      "matchedContainers": [],
+      "classification": "NO_CANDIDATE",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "本轮未找到与基线同文本且可见可点的触发按钮（页面结构/登录态差异），如实披露",
+      "error": "",
+      "click": {
+        "ok": false,
+        "found": 0
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/project/task"
+    },
+    {
+      "path": "/quality/risk",
+      "triggerText": "+新增风险",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/quality/risk"
+    },
+    {
+      "path": "/quality/risk",
+      "triggerText": "查看受影响门禁",
+      "triggerIndex": 1,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/gate"
+    },
+    {
+      "path": "/quality/vuln",
+      "triggerText": "+新增风险",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/quality/vuln"
+    },
+    {
+      "path": "/quality/vuln",
+      "triggerText": "查看受影响门禁",
+      "triggerIndex": 1,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/gate"
+    },
+    {
+      "path": "/supply/supplier",
+      "triggerText": "查看试制需求",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/trial/samples"
+    },
+    {
+      "path": "/system/data",
+      "triggerText": "导入",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/system/data"
+    },
+    {
+      "path": "/system/dict",
+      "triggerText": "新增码值",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "STILL_NO_OVERLAY",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "即使扩展容器 + 1800ms 等待仍无可见容器：点击的是纯视图切换 / 表格内行操作 / 需前置数据，属真实能力边界",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/system/dict"
+    },
+    {
+      "path": "/trial/kitting",
+      "triggerText": "查看门禁（Gate4）",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/gate"
+    },
+    {
+      "path": "/trial/samples",
+      "triggerText": "查看门禁（Gate4）",
+      "triggerIndex": 0,
+      "baselineNote": "点击后未出现可见 .el-dialog / .el-drawer（未打开 overlay）",
+      "matchedContainers": [],
+      "classification": "NAVIGATED",
+      "sampledElements": 0,
+      "labelViolations": [],
+      "keyboardViolations": [],
+      "collectInNote": "点击触发路由跳转而非 overlay，非取证容器",
+      "error": "",
+      "click": {
+        "ok": true,
+        "found": 1,
+        "tag": "BUTTON"
+      },
+      "shortVisible": [],
+      "hashAfterClick": "#/dev/gate"
+    }
+  ],
+  "capabilityBoundaryDisclosure": [
+    "真实屏幕阅读器软件朗读实测 —— 未覆盖（headless 环境硬限制，AX tree 快照不等于 SR 实测）",
+    "浏览器级 / 全局复合快捷键 —— 未覆盖（headless 环境硬限制）",
+    "需业务写入才能推进的分步弹窗（下一步即 persist）—— 未覆盖（零写入红线约束，不点写入按钮）",
+    "对比度逐元素真实实测 —— 未覆盖（仍为 6 组令牌色值，历史口径不变）",
+    "50 SKIP 中点击后触发纯视图切换 / 需前置数据的项 —— 本轮扩采仍无法采到容器，如实逐项分类"
+  ],
+  "acceptanceNotFlipped": {
+    "items": [
+      "AC-22.1",
+      "AC-40",
+      "AC-45",
+      "AC-03",
+      "AC-38"
+    ],
+    "status": "⏸ 外部依赖，一字未改",
+    "releaseWording": "内测 / 演示版",
+    "note": "静态违规计数（27 键盘 / 0 标签 / 4 焦点缺失 / 4867 采样）保持原样；本轮扩采不把任何违规翻盘为 0，不判无障碍 100% 达标"
+  },
+  "historyEvidenceZeroRewrite": {
+    "files": [
+      "A11Y-EVIDENCE.json",
+      "A11Y-EVIDENCE.md",
+      "A11Y-KEYBOARD.json",
+      "A11Y-KEYBOARD.md",
+      "A11Y-OVERLAY.json",
+      "A11Y-OVERLAY.md"
+    ],
+    "note": "本脚本只写 OUT 新文件，从不写上述 6 份；隔离编排另做 sha256 前后比对佐证"
+  }
+}
