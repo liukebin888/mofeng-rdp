@@ -11,7 +11,7 @@
 ## 路径与环境
 - `app/` 前端、`server/`（Node 8787，**生产对外唯一后端**）、`backend/`（Java 8088 `/api/v1` 仅内部联调）、`spec/`、`docs/`。dev 5178 / preview+e2e 4180（隔离 4181）/ 后端 8787（占用改 8788）。
 - Java：JDK21 `C:\jdk\jdk-21.0.2`、Maven `C:\maven\apache-maven-3.9.9`（未进 PATH）。`export JAVA_HOME="C:/jdk/jdk-21.0.2" && export PATH="$JAVA_HOME/bin:/c/Windows/System32:/c/maven/apache-maven-3.9.9/bin:$PATH"`（**PATH 必含 System32**）后 `mvn test -pl mofeng-application -am`（474/474）。
-- Git：main / origin=https://github.com/liukebin888/mofeng-rdp.git / 留总 <liuzong@mofeng.com>。网络不通先本地提交待推、恢复后补推；历史完整，不走 API 合并、`0 0` 不伪造。push 失败先探通 `curl https://api.github.com`；代理抖动优先 `-c http.version=HTTP/1.1`，仍失败切 `-c http.sslBackend=schannel`；大对象加 `-c http.postBuffer=524288000`。沙箱 `reg.exe` 黑名单，探测走 `tasklist`。
+- Git：main / origin=https://github.com/liukebin888/mofeng-rdp.git / 留总 <liuzong@mofeng.com>。网络不通先本地提交待推、恢复后补推；历史完整，不走 API 合并、`0 0` 不伪造。push 失败先探通 `curl https://api.github.com`；代理抖动优先 `-c http.version=HTTP/1.1`，仍失败切 `-c http.sslBackend=schannel`；若 `curl --noproxy '*' https://github.com` 返回 200 而走代理为 000，直接 `env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy git -c http.proxy= -c https.proxy= -c http.version=HTTP/1.1 push origin main` **直连补推**（2026-11-29 一次成功 `9bc655b..da861d5`）；大对象加 `-c http.postBuffer=524288000`。沙箱 `reg.exe` 黑名单，探测走 `tasklist`。
 - 部署：`server/Dockerfile` + `deploy/Dockerfile.web` + `docker-compose.yml`（前端 8080 + 后端内网 + 卷 mofeng-data），context=./server，`docs/DEPLOYMENT.md`。
 
 ## 六门禁（全过才闭环）
