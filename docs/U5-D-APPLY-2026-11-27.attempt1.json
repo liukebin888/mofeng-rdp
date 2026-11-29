@@ -1,0 +1,9 @@
+{
+  "verdict": "U5_D_APPLY_FAILED",
+  "nature": "首次 dry-run 失败留痕（采集器口径缺陷，非项目状态缺陷，按 append-only 惯例保留）",
+  "mode": "dry-run",
+  "observation": "8 条规则唯一命中 8/8、其余受监视资产零改写 true、变异自证 6/6，但 brandUnchanged=false / errors=1",
+  "rootCause": "品牌名守卫把 D2 追加节中「品牌名『魔程化解』一字未改」的说明性引用计入 after 计数，导致计数 +1 误判红线被破坏；实际 4 份既有文档的品牌名一字未改",
+  "disposition": "修正守卫口径为只覆盖 RULES 替换后的原文，D2 append 品牌名引用单独计数并如实披露；修正后重跑 dry-run 与 --apply",
+  "notAProjectDefect": true
+}

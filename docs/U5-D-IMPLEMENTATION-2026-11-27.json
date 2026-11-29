@@ -1,0 +1,283 @@
+{
+  "verdict": "U5_D_IMPLEMENTED_VERIFIED",
+  "nature": "U5-D1/D2/D4 逐项授权实施的可复现脚本；精确数字替换 + 逐字可逆校验 + 死活变异自证；非验收判定、不改品牌名/标题/菜单/文案",
+  "generatedAt": "2026-11-29T11:27:46.111Z",
+  "mode": "apply",
+  "applied": true,
+  "userMandate": "用户 2026-11-27 在逐项列明风险、与 §11.5 冲突、AI 建议的前提下，书面勾选 U5-D1 / D2 / D4 全部三项（知情授权）",
+  "targetCaliber": {
+    "menuGroups": 18,
+    "menuItems": 104,
+    "pathLiterals": 110,
+    "identity": "110 = 104 + 5 + 1",
+    "source": "app/src/router/index.ts 源码实测（2026-11-27 之后）",
+    "note": "各资产原数字为不同时点、不同计数对象（页面数 / 路由数 / 菜单项数），统一后数字一致但语义不等同，已在本报告 D2 补记与 §12.18 如实披露"
+  },
+  "rules": [
+    {
+      "id": "D1-1",
+      "tag": "D1",
+      "file": "BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+      "hits": 1,
+      "before": "| 一级菜单组 | 20 | 16 | -4（合并重组） |",
+      "after": "| 一级菜单组 | 20 | 18 | -2（合并重组） |",
+      "reason": "本轮(11-25)一级菜单组 16→18；变化列 -4→-2 为同一表格行算术自洽配套修正"
+    },
+    {
+      "id": "D1-2",
+      "tag": "D1",
+      "file": "BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+      "hits": 1,
+      "before": "| 二级菜单 | 110 | 107 | -3 |",
+      "after": "| 二级菜单 | 110 | 104 | -6 |",
+      "reason": "本轮(11-25)二级菜单 107→104；变化列 -3→-6 为同一表格行算术自洽配套修正"
+    },
+    {
+      "id": "D1-3",
+      "tag": "D1",
+      "file": "BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+      "hits": 1,
+      "before": "- 菜单/路由：`app/src/router/index.ts`（16 组一级菜单、107 二级菜单）",
+      "after": "- 菜单/路由：`app/src/router/index.ts`（18 组一级菜单、104 二级菜单）",
+      "reason": "附：评估依据索引中的口径数字同步校准"
+    },
+    {
+      "id": "D4-1",
+      "tag": "D4",
+      "file": "PRD.md",
+      "hits": 1,
+      "before": "交付可运行的 R1 平台原型：16 个一级菜单全部可见、核心二级页面可用",
+      "after": "交付可运行的 R1 平台原型：18 个一级菜单全部可见、核心二级页面可用",
+      "reason": "PRD「原始需求复述」16→18，标题名与其余文字零改动"
+    },
+    {
+      "id": "D4-2",
+      "tag": "D4",
+      "file": "PRD.md",
+      "hits": 1,
+      "before": "## 3. 功能范围（16 个一级菜单 / 100 个二级页面为骨架，按 SOLUTION 11.1 清单）",
+      "after": "## 3. 功能范围（18 个一级菜单 / 104 个二级页面为骨架，按 SOLUTION 11.1 清单）",
+      "reason": "PRD 章节标题括号内数字 16/100→18/104；标题名「功能范围」及结构一字未改"
+    },
+    {
+      "id": "D4-3",
+      "tag": "D4",
+      "file": "README.md",
+      "hits": 1,
+      "before": "│   ├── router/         # 18 组菜单 + 83 条路由（hash 模式）",
+      "after": "│   ├── router/         # 18 组菜单 + 104 条路由（hash 模式）",
+      "reason": "README 目录说明路由数 83→104；目录项名称与结构一字未改"
+    },
+    {
+      "id": "D4-4",
+      "tag": "D4",
+      "file": "BUSINESS-CLOSURE-REVIEW-2026-11-14.md",
+      "hits": 1,
+      "before": "- **展示层**：20 组一级菜单 / 110 个二级页面。",
+      "after": "- **展示层**：18 组一级菜单 / 104 个二级页面。",
+      "reason": "11-14 报告 §2.2 展示层数字 20/110→18/104"
+    },
+    {
+      "id": "D4-5",
+      "tag": "D4",
+      "file": "BUSINESS-CLOSURE-REVIEW-2026-11-14.md",
+      "hits": 1,
+      "before": "- 菜单/路由：`app/src/router/index.ts`（20 组一级菜单、110 二级菜单、组件复用关系）",
+      "after": "- 菜单/路由：`app/src/router/index.ts`（18 组一级菜单、104 二级菜单、组件复用关系）",
+      "reason": "11-14 报告附：评估依据索引数字同步校准"
+    }
+  ],
+  "verifiedNoChange": [
+    {
+      "file": "README.md",
+      "text": "│   ├── views/          # 55 个视图，按 18 个一级菜单分目录",
+      "hit": true,
+      "note": "一级菜单数已为 18，无需变更"
+    }
+  ],
+  "d2Append": {
+    "file": "BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+    "bytes": 2408,
+    "pureAppend": true,
+    "existingTextUntouched": true
+  },
+  "brandGuard": {
+    "brand": "魔程化解",
+    "before": {
+      "BUSINESS-CLOSURE-REVIEW-2026-11-25.md": 1,
+      "BUSINESS-CLOSURE-REVIEW-2026-11-14.md": 2,
+      "PRD.md": 1,
+      "README.md": 1
+    },
+    "after": {
+      "BUSINESS-CLOSURE-REVIEW-2026-11-25.md": 1,
+      "BUSINESS-CLOSURE-REVIEW-2026-11-14.md": 2,
+      "PRD.md": 1,
+      "README.md": 1
+    },
+    "unchanged": true,
+    "d2BrandReference": 1,
+    "note": "守卫只覆盖 RULES 替换后的原文；D2 追加节中「品牌名『魔程化解』一字未改」为说明性引用，单独计数如实披露，不计入红线守卫（首次 dry-run 因口径混淆误判，已修正，留痕见本轮记忆）"
+  },
+  "reversibleCheck": {
+    "passed": true,
+    "note": "after→before 逆替换逐字还原原文，机制上保证除 RULES 命中数字外全文零改动"
+  },
+  "mutationSelfTest": {
+    "total": 6,
+    "passed": 6,
+    "allPass": true,
+    "mutations": [
+      {
+        "name": "死样本：某条规则的 before 命中 0 次（数字已被改过）→ 必须判失败",
+        "mustFail": true,
+        "detected": true
+      },
+      {
+        "name": "死样本：把 after 写成与 before 相同（等价空改动）→ 必须被检出为「未改动」",
+        "mustFail": true,
+        "detected": true
+      },
+      {
+        "name": "死样本：品牌名被改动 → 必须判失败",
+        "mustFail": true,
+        "detected": true
+      },
+      {
+        "name": "活样本：全部真实规则唯一命中 → 必须判通过",
+        "mustFail": false,
+        "detected": true
+      },
+      {
+        "name": "活样本：D2 append 后既有正文仍逐字包含原 §二表头 → 必须判通过",
+        "mustFail": false,
+        "detected": true
+      },
+      {
+        "name": "活样本：可逆校验后原文 sha256 不变 → 必须判通过",
+        "mustFail": false,
+        "detected": true
+      }
+    ]
+  },
+  "watchedAssets": {
+    "total": 9,
+    "authorizedChanged": [
+      "BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+      "BUSINESS-CLOSURE-REVIEW-2026-11-14.md",
+      "PRD.md",
+      "README.md"
+    ],
+    "zeroRewriteOthers": true,
+    "before": [
+      {
+        "file": "BUSINESS-CLOSURE-REVIEW-2026-11-14.md",
+        "sha256": "a157d68570a9b86a3a9eabd4552687cbf6e6acc8d73daca1802448cff06f4eb8"
+      },
+      {
+        "file": "BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+        "sha256": "d000db547d165c3d551b649a7c9515f4af22451f0a0866b58f2b81466d02a7bf"
+      },
+      {
+        "file": "EXPERT-REVIEW-RECHECK-2026-11-23.md",
+        "sha256": "cafe5dfb48124dcb61f2a8ef4e42ce069e195a43bf9b534bc05332225cd585c4"
+      },
+      {
+        "file": "PRD.md",
+        "sha256": "458e64ee3bc63b7bcaf9d27ac22f012ae5190f32d36e16b863fe271d3767f3af"
+      },
+      {
+        "file": "README.md",
+        "sha256": "1a42f41f3ca74e421d1157eadd1992aad022948dbef978deaa0a8d3d35b6f068"
+      },
+      {
+        "file": "app/src/router/index.ts",
+        "sha256": "7ac28ca803a449a398b1fc00dacc10821ea911dfbbdf7ef77331927d3f599650"
+      },
+      {
+        "file": "app/src/domain/locale.ts",
+        "sha256": "6db8a3c123a723893d4884e1bf7775f644994791868c88835acff7524083648d"
+      },
+      {
+        "file": "DECISION-LIST.md",
+        "sha256": "b63836c73d203cf787b4c8acbc21669794099fc140b6ad121f6d5b032b65db7e"
+      },
+      {
+        "file": "ACCEPTANCE-MATRIX.md",
+        "sha256": "0cf244acb73e33695f561c0beddb19d038dd7bb02f5d27c79f81b5bbbdb0e9e3"
+      }
+    ],
+    "after": [
+      {
+        "file": "BUSINESS-CLOSURE-REVIEW-2026-11-14.md",
+        "sha256": "1b441ef0c52988b974c70002077128794bf0ac44f1f28aa1c7c6c8cb838f25b1"
+      },
+      {
+        "file": "BUSINESS-CLOSURE-REVIEW-2026-11-25.md",
+        "sha256": "421b49968788f156184053d987e20d19fe14e6d5a18d08f8fa3c8d8b3345da20"
+      },
+      {
+        "file": "EXPERT-REVIEW-RECHECK-2026-11-23.md",
+        "sha256": "cafe5dfb48124dcb61f2a8ef4e42ce069e195a43bf9b534bc05332225cd585c4"
+      },
+      {
+        "file": "PRD.md",
+        "sha256": "0c1a56da36970d6ce93472558221152b312172704381bec7a5530825c62985b2"
+      },
+      {
+        "file": "README.md",
+        "sha256": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2"
+      },
+      {
+        "file": "app/src/router/index.ts",
+        "sha256": "7ac28ca803a449a398b1fc00dacc10821ea911dfbbdf7ef77331927d3f599650"
+      },
+      {
+        "file": "app/src/domain/locale.ts",
+        "sha256": "6db8a3c123a723893d4884e1bf7775f644994791868c88835acff7524083648d"
+      },
+      {
+        "file": "DECISION-LIST.md",
+        "sha256": "b63836c73d203cf787b4c8acbc21669794099fc140b6ad121f6d5b032b65db7e"
+      },
+      {
+        "file": "ACCEPTANCE-MATRIX.md",
+        "sha256": "0cf244acb73e33695f561c0beddb19d038dd7bb02f5d27c79f81b5bbbdb0e9e3"
+      }
+    ],
+    "note": "apply 前 after==before（dry-run 不落盘）；apply 后仅 4 份被授权资产 sha256 变化，其余 5 份逐字一致"
+  },
+  "frozenCollectorsDisclosed": [
+    {
+      "file": "deploy/u5-d-list-verdict.cjs",
+      "reason": "R2/R3 断言报告写 16/107 等授权前原文，实施后不再成立",
+      "disposition": "冻结为授权前时点基线采集器，不重跑、不改写判定、不以其判定当前状态"
+    },
+    {
+      "file": "deploy/business-recheck-verify.cjs",
+      "reason": "R3 断言「报告写 107 二级菜单」，迁移前基线",
+      "disposition": "冻结，不重跑、不改写判定"
+    },
+    {
+      "file": "deploy/project-status-snapshot.cjs",
+      "reason": "R8 断言 U5-D1~D4 全 needsAuthorization/undecided（授权前状态）",
+      "disposition": "冻结为授权前时点状态快照，R8 依据历史证据 JSON 而非 md 正文，历史证据零改写"
+    }
+  ],
+  "ciNotAffected": {
+    "checked": ".github/workflows/ci.yml",
+    "result": "CI 不调用上述三个 deploy 取证采集器；六门禁 1/2/3 不读取这 4 份 md 的数字；改文档不会触发任何 CI 断言变红"
+  },
+  "acceptanceNotFlipped": {
+    "items": [
+      "AC-22.1",
+      "AC-40",
+      "AC-45",
+      "AC-03",
+      "AC-38"
+    ],
+    "status": "⏸ 外部依赖，一字未改",
+    "releaseWording": "内测 / 演示版"
+  },
+  "errors": []
+}

@@ -117,7 +117,7 @@ app/
 │   ├── store/app.ts    # Pinia：派生指标全部由 domain 复算，localStorage + REST 双写
 │   ├── components/     # PageHeader / KpiCard / DataTable / ControlPointPanel / Svg* 图
 │   ├── views/          # 55 个视图，按 18 个一级菜单分目录
-│   ├── router/         # 18 组菜单 + 83 条路由（hash 模式）
+│   ├── router/         # 18 组菜单 + 104 条路由（hash 模式）
 │   ├── layouts/        # AppLayout：左侧菜单 + 语言切换 + 响应式 + 缓存标识
 │   └── styles/         # tokens.css 深色企业风 + element-overrides.css
 ├── tests/*.spec.ts     # 40 个领域层单测文件（640 例）

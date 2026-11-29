@@ -37,7 +37,7 @@
 
 - **业务规则层**：116 个纯函数 domain 引擎（分级 grading、门禁 gate、追溯 trace、挣值 evm、变更 change、风险 risk、合规 compliance、审批绑定 approvalBinding 等），零框架依赖，判定逻辑单一权威。
 - **编排层**：全局 store（app.ts，4520 行）串联引擎，`runGate` 接收控制点结果 + 基线冻结 + 安全签署判定。
-- **展示层**：20 组一级菜单 / 110 个二级页面。
+- **展示层**：18 组一级菜单 / 104 个二级页面。
 
 ### 2.3 控制点判据真实取数（正向证据）
 
@@ -166,7 +166,7 @@
 
 ## 附：评估依据索引
 
-- 菜单/路由：`app/src/router/index.ts`（20 组一级菜单、110 二级菜单、组件复用关系）
+- 菜单/路由：`app/src/router/index.ts`（18 组一级菜单、104 二级菜单、组件复用关系）
 - 引擎清单：`app/src/domain/`（116 个引擎）
 - 门禁编排：`app/src/store/app.ts`（runGate/controlPoints 取数）
 - 产品核心：`docs/PRODUCT-CORE-DEFINITION.md`（六条原则、审批链、门禁机制）
