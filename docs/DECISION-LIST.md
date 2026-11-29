@@ -535,3 +535,25 @@
 新增证据：主报告 `docs/U5-D-IMPLEMENTATION-2026-11-27.md`；机器证据 `docs/U5-D-IMPLEMENTATION-2026-11-27.json`（`verdict=U5_D_IMPLEMENTED_VERIFIED`）；首次失败留痕 `docs/U5-D-APPLY-2026-11-27.attempt1.json`；可复现脚本 `deploy/u5-d-apply.cjs`（默认 dry-run / `--apply` 落盘）。本节纯 append，上文 §12.17 及更早章节历史文字与数字零改写。
 
 > **合并补推成功的后续补记（append，不改上表）**：本轮 `11acac9`（U5-D1/D2/D4 实施）与上一轮 `07b01a0`（A11Y-D2 扩采）合并补推，以 `git -c http.sslBackend=schannel -c http.version=HTTP/2 -c http.postBuffer=524288000 push origin main` **单次命中**：`ae9b87d..11acac9 main -> main`、`PUSH_EXIT=0`、`main...origin/main = 0 0`。只读探活 `api.github.com=200 / github.com=200`（较前轮 `github.com=000` 超时已恢复），代理 `7552 / 7555 / 7587` 均 OPEN。**未反复重试、未走 API 合并、未伪造 `0 0`、保持提交历史完整**。主报告 §十二「提交 / 补推终态」为提交时点预留钩子，现予兑现；上表「待拍板 / 门禁复核 / 零污染」等结论一字未改。本补记文件自身的工作区状态以 `git log` / `rev-list` 为准。
+
+---
+
+### 12.19 A11Y 剩余边界 & Java 历史快照 · 两份只读可行性清单汇编（2026-11-29，用户「按建议继续」）
+
+| 项 | 内容 |
+|---|---|
+| **判定** | `FEASIBILITY_LISTS_READONLY_NO_CHANGE`（采集器 R1~R12 **12/12** + 死/活/空变异 **9/9** + 9+6+4 份资产 sha256 零改写 + `jsonCount=17`）；**非验收判定、非整改、非翻盘、非放行** |
+| **点单口径** | 用户「按建议继续」= 先出两份只读可行性清单 → 再逐项征询书面授权；沿用 U5 §12.11→§12.16→§12.18 三步式之第一步与第二步前置。本轮汇编落盘的是**清单资产本身**（「出清单」交付形态，同构于 `U5-D-AUTH-LIST`），**不是** `JAVA-S6` 数字同步实施（同构于 `u5-d-apply.cjs --apply`），也**不是** `A11Y-R6` 隔离取证实施 |
+| **团队 / 来源** | 团队 `software-mofeng-feasibility`：QA 严过关 `L51588`（`A11Y-R1~R6`，15,315 字）、架构师 高见远 `L51572`（`JAVA-S1~S6`，23,247 字）单条完整正文原样重发；同结论版本 QA `L51479`/`L51547`/`L51560`、架构师 `L51512`/`L51531`。**此前把状态快照误作正式回传的表述全部作废、不采信、不落盘**；成员消息 / 后台通知 ≠ 用户授权 |
+| **12 项统一状态** | `A11Y-R1~R6` + `JAVA-S1~S6` 全 `needsAuthorization=true / decided=false`；本轮**实施 0 / 改写历史证据 0 / 污染 0**；AI 未代拍板任何一项 |
+| **三类分布** | A11Y：(a) 1 `R6` / (b) 3 `R3/R4/R5` / (c) 2 `R1/R2`；Java：(a) 1 `S6` / (b) 4 `S1~S4` / (c) 1 `S5`。建议分布 A11Y 授权 1 / 仅登记 3 / 维持不实施 2；Java 授权 1 / 维持现状 2 / 仅登记 3 |
+| **越权红线** | 把 Java `/api/v1` 纳入生产对外链路（D1/D3/D4/D7 的 `ADOPT/SWITCH/INCLUDE`）= 推翻 `BACKEND-SELECTION.md:12/13/15/40/66`，须走 `:40` 新选型裁决；**不列为可勾选候选动作** |
+| **口径注记（只登记、不勘误）** | ① `project-status-snapshot.cjs` **R7(:98-103) 才是 Java D1~D8 守卫**，R8(:105-110) 守卫 U5+A11Y 8 项 undecided，§12.16/§12.18 编号标注不一致；R7 不直读 `decided`，真正断点是 `java-api-v1-impact-verdict.cjs R6` / `selftest D20/D21` / `closure R3`（QA/架构师交叉核验一致）② `apiV1.ts` `wc -l=548` vs `lineCount=549` 是末尾换行 `split(/\r?\n/)` 计数口径差，非源码漂移 ③ `jsonCount` 14→17 为 §12.9 已定性的合法演进，本轮实测 17 为基线，不重跑 `evidence-chain-probe.cjs` ④ 新增 `deploy/*.cjs` 25→26，`evidence-chain-verdict.cjs` 下界断言不受影响 |
+| **零改写 / 零污染** | 9 份受监视资产 / 6 份历史 A11Y 证据 / 4 份演示与证据链基线 sha256 采集器运行时点全部一致；正式演示数据 `85af15a8…b4f` / `3727251b…8c5`、证据链 `1ec19042…0544` / `7745733d…a003` 首尾一致；`BACKEND-SELECTION.md` / `ci.yml` / OpenAPI / 任何 fail-closed 断言零改写 |
+| **append-only 口径** | `DECISION-LIST.md` 因本轮 §12.19 纯 append 从 `30d7d2c1…` 变为本轮最终时点值（登记于采集器 `WATCHED_BASELINE`），与 U5 §12.18 同口径：`git diff --numstat` = **`22 / 0`**（仅新增行、零删除行）；上文 §12.18 及更早章节历史文字与数字逐字保留。采集器 R9 取汇编最终时点基线（已含本节 append），`--check-only` 连续复跑判定不变；后续再追加新节则按冻结基线采集器惯例处置 |
+| **命名约束** | 全部新增文件不带 `DEPLOY-` 前缀，不进 `evidence-chain-probe.cjs R3` 扫描域；采集器 R12 断言 `jsonCount=17` 不变 |
+| **门禁** | 1/2/3 沿用本轮已实测（`TSC_EXIT=0` / vitest 117 文件 1862 用例 / build `10.40s`、`index-B4At8nYo.js`，首次 `emptyDir` 拦截后独立 `--outDir` 复跑通过、不冒充首次通过）；4/5/6 未重跑并如实披露，沿用 `CLOSURE-GATE-456-2026-11-27.json`（零 `app/src` / 后端 / 路由 / seed 改动） |
+| **不翻盘 / 口径不变** | `AC-22.1/40/45/03/38` 与 11 项 ⏸、发布口径「内测 / 演示版」、静态 `4867/27/0/4` 一字未改；**不判无障碍 100% 达标**；生产对外唯一后端仍 Node 8787，Java `/api/v1` 仅内部联调，不宣称已打通 / 已纳入生产；5 项外部依赖仍开放 |
+| **待拍板（维持 `decided=false`）** | `A11Y-R1~R6` 6 项、`JAVA-S1~S6` 6 项共 **12 项全部待用户逐项书面授权**；另有 `A11Y-D4`、`EVM-D4-A/B/C`、Java 历史未决快照、5 项外部依赖、`#121` 均维持原状。未授权前 AI 不实施任何一项；若后续 `A11Y-R6` / `JAVA-S6` 获授权，须另起一轮按 U5 §12.18 先例执行（逐字可逆 + 品牌守卫 + 9 份 sha256 + 死活空变异 + 冻结采集器 + append-only + 门禁复核） |
+
+新增证据：主报告 `docs/FEASIBILITY-LISTS-2026-11-29.md`；两份清单机器证据 `docs/A11Y-REMAINING-FEASIBILITY-2026-11-29.json`（`verdict=A11Y_REMAINING_FEASIBILITY_READONLY_NO_CHANGE`）、`docs/JAVA-SNAPSHOT-FEASIBILITY-2026-11-29.json`（`verdict=JAVA_SNAPSHOT_FEASIBILITY_READONLY_NO_CHANGE`）；判定证据 `docs/FEASIBILITY-LIST-VERDICT-2026-11-29.json`（`verdict=FEASIBILITY_LISTS_READONLY_NO_CHANGE`）；可复现只读采集器 `deploy/feasibility-list-verdict.cjs`（`--check-only` 不写文件）；当日记忆 `.workbuddy/memory/2026-11-29.md`。**本节纯 append，上文历史文字与数字零改写。**

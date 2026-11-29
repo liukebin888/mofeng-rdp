@@ -1,0 +1,192 @@
+{
+  "verdict": "FEASIBILITY_LISTS_READONLY_NO_CHANGE",
+  "verdictNature": "只读可行性清单汇编校验；非验收判定、非整改、非翻盘、非放行",
+  "listIds": [
+    "A11Y-REMAINING-FEASIBILITY-2026-11-29",
+    "JAVA-SNAPSHOT-FEASIBILITY-2026-11-29"
+  ],
+  "generatedAt": "2026-11-29T13:14:09.876Z",
+  "rules": [
+    {
+      "id": "R1",
+      "ok": true,
+      "detail": "a11y=A11Y_REMAINING_FEASIBILITY_READONLY_NO_CHANGE java=JAVA_SNAPSHOT_FEASIBILITY_READONLY_NO_CHANGE"
+    },
+    {
+      "id": "R2",
+      "ok": true,
+      "detail": "count=6 ids=A11Y-R1,A11Y-R2,A11Y-R3,A11Y-R4,A11Y-R5,A11Y-R6"
+    },
+    {
+      "id": "R3",
+      "ok": true,
+      "detail": "count=6 ids=JAVA-S1,JAVA-S2,JAVA-S3,JAVA-S4,JAVA-S5,JAVA-S6"
+    },
+    {
+      "id": "R4",
+      "ok": true,
+      "detail": "total=12 undecided=12 authorized=12"
+    },
+    {
+      "id": "R5",
+      "ok": true,
+      "detail": "a=1 b=3 c=2"
+    },
+    {
+      "id": "R6",
+      "ok": true,
+      "detail": "a=1 b=4 c=1"
+    },
+    {
+      "id": "R7",
+      "ok": true,
+      "detail": "a11ySurfaces=7/7 javaSurfaces=6/6"
+    },
+    {
+      "id": "R8",
+      "ok": true,
+      "detail": "a11yFields=13 javaFields=13"
+    },
+    {
+      "id": "R9",
+      "ok": true,
+      "detail": "zeroRewrite=9/9"
+    },
+    {
+      "id": "R10",
+      "ok": true,
+      "detail": "a11yEvidenceZeroRewrite=6/6"
+    },
+    {
+      "id": "R11",
+      "ok": true,
+      "detail": "demoAndChainZeroRewrite=4/4"
+    },
+    {
+      "id": "R12",
+      "ok": true,
+      "detail": "noDeployPrefix=true jsonCount=17/17"
+    }
+  ],
+  "passedRules": 12,
+  "totalRules": 12,
+  "metrics": {
+    "a11yActions": 6,
+    "javaActions": 6,
+    "totalCandidates": 12,
+    "undecided": 12,
+    "needsAuthorization": 12,
+    "watchedZeroRewrite": 9,
+    "a11yEvidenceZeroRewrite": 6,
+    "demoAndChainZeroRewrite": 4,
+    "jsonCount": 17
+  },
+  "mutationSelfTest": {
+    "total": 9,
+    "passed": 9,
+    "allPass": true,
+    "samples": [
+      {
+        "name": "D1 死样本：A11Y-R1.decided 翻 true（AI 越权决策）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R4"
+        ]
+      },
+      {
+        "name": "D2 死样本：JAVA-S1.needsAuthorization 翻 false",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R4"
+        ]
+      },
+      {
+        "name": "D3 死样本：删掉 A11Y-R6（候选动作缺项）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R2",
+          "R4"
+        ]
+      },
+      {
+        "name": "D4 死样本：Java verdict 被改写",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1"
+        ]
+      },
+      {
+        "name": "D5 空样本：A11Y 清单置空对象（fail-closed）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1",
+          "R2",
+          "R4",
+          "R5",
+          "R7"
+        ]
+      },
+      {
+        "name": "D6 死样本：PRD.md 被改写（资产非零改写）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R9"
+        ]
+      },
+      {
+        "name": "L1 活样本：原样副本",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L2 活样本：追加无关字段",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L3 活样本：候选动作重排（按 id 集合判定，不依赖顺序）",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      }
+    ]
+  },
+  "zeroChange": {
+    "implementation": 0,
+    "rewrite": 0,
+    "pollution": 0,
+    "candidateActionsDecided": 0,
+    "candidateActionsImplemented": 0,
+    "historicalEvidenceRewritten": 0,
+    "serverDataTouched": false,
+    "appSrcChanged": false,
+    "ciConfigChanged": false,
+    "backendTopologyChanged": false
+  },
+  "scopeNote": "R9 的 9 份资产 sha256 为「2026-11-29 汇编最终时点」基线，其中 DECISION-LIST.md 已含 §12.19 纯 append（append 前 30d7d2c1…，append 后见 WATCHED_BASELINE 当前值；git diff --numstat = 22/0 零删除行，历史文字与数字逐字保留）。.workbuddy/memory/2026-11-29.md 为新增当日记忆，不在 WATCHED 清单内。基线覆盖最终时点，故 --check-only 可复跑且判定不变；若后续再对 DECISION-LIST.md 追加新节，R9 会因时点漂移 FAIL，属预期，按 §12.18「冻结为授权前时点基线采集器：不重跑 / 不改写判定 / 不以其判定当前状态」惯例处置。",
+  "caliberNotes": [
+    "证据链 R3 扫描域本轮实测 jsonCount=17；历史 DEPLOY-EVIDENCE-CHAIN-2026-11-27.json 内记 14，§12.9 已把 14→17 定性为合法演进，历史数字零改写。",
+    "deploy/project-status-snapshot.cjs R7(:98-103) 才是 Java D1~D8 守卫，R8(:105-110) 守卫 U5-D1~D4 + A11Y-D1~D4；点单/§12.16 记为 R8，属编号标注差异，只做口径注记、不勘误历史快照。",
+    "app/src/infra/apiV1.ts wc -l=548 与采集器 lineCount=549 是文件末尾换行经 split(/\\r?\\n/) 产生末尾空串的计数口径差，非源码漂移。",
+    "本轮新增 deploy/feasibility-list-verdict.cjs 使 deploy/*.cjs 计数 +1；evidence-chain-verdict.cjs 对 deployScripts.length 为下界断言（>= MIN.deploy），不受影响；本轮不重跑 evidence-chain-probe.cjs。"
+  ],
+  "reproductionNote": "复跑本采集器会因 generatedAt 产生不同字节，但 R1~R12 判定字段、12 项候选动作状态、9+6+4 份资产 sha256 活比对与 9/9 变异自证结果保持不变（前提是 DECISION-LIST.md 不再追加新节；若追加，R9 按 §12.18 冻结基线采集器惯例判时点漂移，见 scopeNote）。--check-only 模式完全不写文件。本采集器不修改任何既有文件，且不重跑 evidence-chain-probe.cjs / 三件套 / 六门禁。",
+  "pendingUserDecision": "12 项候选动作全部 needsAuthorization=true / decided=false，须用户逐项书面勾选授权后方可推进；本轮 AI 不擅自实施任何一项。"
+}
