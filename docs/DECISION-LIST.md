@@ -533,3 +533,5 @@
 | 待拍板 | `A11Y-D4`（升级判定口径，⏸ 明确不实施）、`EVM-D4-A/B/C`、Java 历史未决快照、5 项外部依赖、`#121` 全部维持 `decided=false`；`U5-D1/D2/D4` 由「⏸ 待授权」收口为「✅ 已按授权实施」，AI 未代替项目方拍板、未翻盘任何验收判定 |
 
 新增证据：主报告 `docs/U5-D-IMPLEMENTATION-2026-11-27.md`；机器证据 `docs/U5-D-IMPLEMENTATION-2026-11-27.json`（`verdict=U5_D_IMPLEMENTED_VERIFIED`）；首次失败留痕 `docs/U5-D-APPLY-2026-11-27.attempt1.json`；可复现脚本 `deploy/u5-d-apply.cjs`（默认 dry-run / `--apply` 落盘）。本节纯 append，上文 §12.17 及更早章节历史文字与数字零改写。
+
+> **合并补推成功的后续补记（append，不改上表）**：本轮 `11acac9`（U5-D1/D2/D4 实施）与上一轮 `07b01a0`（A11Y-D2 扩采）合并补推，以 `git -c http.sslBackend=schannel -c http.version=HTTP/2 -c http.postBuffer=524288000 push origin main` **单次命中**：`ae9b87d..11acac9 main -> main`、`PUSH_EXIT=0`、`main...origin/main = 0 0`。只读探活 `api.github.com=200 / github.com=200`（较前轮 `github.com=000` 超时已恢复），代理 `7552 / 7555 / 7587` 均 OPEN。**未反复重试、未走 API 合并、未伪造 `0 0`、保持提交历史完整**。主报告 §十二「提交 / 补推终态」为提交时点预留钩子，现予兑现；上表「待拍板 / 门禁复核 / 零污染」等结论一字未改。本补记文件自身的工作区状态以 `git log` / `rev-list` 为准。
