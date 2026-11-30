@@ -1,0 +1,209 @@
+{
+  "verdict": "ASSESSMENT_GAP_APPEND_ONLY_VERIFIED",
+  "verdictNature": "双维度只读评估 append-only 索引登记的可复现校验；非验收判定、非整改、非翻盘、非放行",
+  "assessmentDate": "2026-12-01",
+  "generatedAt": "2026-11-30T17:18:56.904Z",
+  "rules": [
+    {
+      "id": "R1",
+      "ok": true,
+      "detail": "qa=17/5/6/6 pass=1 arch=28/6/2/9/11 pass=5"
+    },
+    {
+      "id": "R2",
+      "ok": true,
+      "detail": "ext=5 rl=2 extra=OPS-EXT-01"
+    },
+    {
+      "id": "R3",
+      "ok": true,
+      "detail": "techDebts=8 caliberBoundaries=11"
+    },
+    {
+      "id": "R4",
+      "ok": true,
+      "detail": "qaChanges=7 archIdempotent=true notAdditive=true"
+    },
+    {
+      "id": "R5",
+      "ok": true,
+      "detail": "zeroKeys=10/10 serverDataTouched=false"
+    },
+    {
+      "id": "R6",
+      "ok": true,
+      "detail": "watchedZeroRewrite=9/9"
+    },
+    {
+      "id": "R7",
+      "ok": true,
+      "detail": "a11yEvidenceZeroRewrite=6/6"
+    },
+    {
+      "id": "R8",
+      "ok": true,
+      "detail": "demoAndChainZeroRewrite=4/4"
+    },
+    {
+      "id": "R9",
+      "ok": true,
+      "detail": "priorZeroRewrite=14/14 ballot=true gap=true frozenIntact=true s6r6Intact=true"
+    },
+    {
+      "id": "R10",
+      "ok": true,
+      "detail": "fullSha=922b67ebf53b… len=64023/64023 has12.22=false noAppend=true"
+    },
+    {
+      "id": "R11",
+      "ok": true,
+      "detail": "noDeployPrefix=true jsonCount=17/17 deployLowerBound=true"
+    },
+    {
+      "id": "R12",
+      "ok": true,
+      "detail": "nonFlip=false authority=12/12 mutation=true"
+    }
+  ],
+  "passedRules": 12,
+  "totalRules": 12,
+  "metrics": {
+    "qaTotal": 17,
+    "archTotal": 28,
+    "externalDependencies": 5,
+    "redlines": 2,
+    "techDebts": 8,
+    "itemsImplemented": 0,
+    "watchedZeroRewrite": 9,
+    "a11yEvidenceZeroRewrite": 6,
+    "demoAndChainZeroRewrite": 4,
+    "priorZeroRewrite": 14,
+    "decisionListFullSha": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+    "decisionListUnappended": true,
+    "authorityVerdictPassed": 12,
+    "jsonCount": 17
+  },
+  "mutationSelfTest": {
+    "total": 9,
+    "passed": 9,
+    "allPass": true,
+    "samples": [
+      {
+        "name": "D1 死样本：偷偷删掉一项外部依赖",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R2"
+        ]
+      },
+      {
+        "name": "D2 死样本：把越权红线改成「可实施」",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R2"
+        ]
+      },
+      {
+        "name": "D3 死样本：QA 分组改回第一版 P1 7 / P2 5（模拟误用旧版）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1"
+        ]
+      },
+      {
+        "name": "D4 死样本：本轮实施数改 1（零实施红线破）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R5"
+        ]
+      },
+      {
+        "name": "D5 死样本：偷偷 append §12.22 主索引（模拟翻盘）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R10"
+        ]
+      },
+      {
+        "name": "D6 空样本：机器证据置空对象（fail-closed）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R10",
+          "R12"
+        ]
+      },
+      {
+        "name": "L1 活样本：原样副本",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L2 活样本：追加无关字段",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L3 活样本：8 项技术债矩阵重排（按 id 集合判定，不依赖顺序）",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      }
+    ]
+  },
+  "appendOnlyStrategy": {
+    "decision": "本轮不 append DECISION-LIST.md，改用独立索引资产 + 只读采集器 + 判定证据",
+    "reason": "当前唯一权威采集器 deploy/auth-ballot-verdict.cjs 的 WATCHED_BASELINE 硬编码 922b67eb…；append 将令其 R6/R10 时点漂移、--check-only 由 12/12 变 10/12 而失效",
+    "precedentDifference": "与 §12.19 / §12.20 / §12.21 的 append 主索引先例相反，属如实披露的口径差异，不是遗漏登记",
+    "proof": "R10 硬校验 DECISION-LIST.md 全文 sha256 仍为 922b67eb…、字符数 64023、不含 §12.22；R12 校验 auth-ballot-verdict.cjs 判定证据仍为 12/12 + 变异 9/9",
+    "futureRegistration": "如需登记进主索引，须另起一轮按 §12.18 / §12.20 先例冻结权威采集器、重定基线、新建下一代采集器并给出回退验证，且须用户单独书面授权"
+  },
+  "zeroChange": {
+    "itemsImplemented": 0,
+    "historicalEvidenceRewritten": 0,
+    "historicalNumbersRewritten": 0,
+    "failClosedAssertionsWeakened": 0,
+    "serverDataTouched": false,
+    "appSrcChanged": false,
+    "ciConfigChanged": false,
+    "backendTopologyChanged": false,
+    "acceptanceConclusionFlipped": 0,
+    "runtimeV1Requests": 0,
+    "gateReruns": 0,
+    "decisionListAppended": false
+  },
+  "caliberNotes": [
+    "QA 重发版为实质改写（分组 5/6/6、新增 P2-6、P0-5 范围扩大、两项状态归属对调），但顶层统计 17 / PASS 1 / 未闭环 11 / 外部依赖 5 不变；架构重发版为幂等副本，逐项核对未发现差异。两版差异均如实登记，不静默替换。",
+    "两维度清单不可相加成 45 项：视角不同且大量重合（5 项外部依赖、冻结采集器、A11Y-R6、9 项授权、Java 边界），且 PASS 定义不同。",
+    "5 项外部依赖 + 1 项额外运维外部条件 + 2 条越权红线 + 8 项技术债与缺口为合并去重后的实质答案；其余为治理口径 / 能力边界 / R2-R3 批次，不判为当前内测版缺陷。",
+    "发布口径仍「内测 / 演示版」；总裁决「有条件放行内测 / 演示版，未达正式生产发布门槛」继续有效；不宣称零缺陷、不判无障碍 100% 达标、不宣称 Java 通道已打通或已纳入生产。",
+    "新增文件不带 DEPLOY- 前缀，evidence-chain-probe.cjs R3 扫描域 jsonCount 维持 17；evidence-chain-verdict.cjs 对 deployScripts.length 为 >= 下界断言，新增脚本不令其 FAIL。",
+    "本轮不重跑六门禁 / 任何冻结采集器 / 任何写入型脚本；两位成员纯只读，主理人独立抽查 12 组关键数字全部命中原文。"
+  ],
+  "reproductionNote": "复跑会因 generatedAt 产生不同字节，但 R1~R12 判定字段、双维度统计、5+1+2+8 项集合、9+6+4+14+1+1 份资产 sha256 活比对与 9/9 变异自证结果保持不变。全部基线为硬编码定稿时点值，不读取 git 状态，故提交前后 --check-only 判定一致。--check-only 模式完全不写文件。",
+  "pendingDecisions": [
+    "5 项外部依赖中哪一项先启动（均需用户逐项书面授权 + 外部条件）",
+    "本地提交 660b236 与本次新增提交的远程同步：须用户在 Host 侧放行外部传输后，由主理人发起一次单独 git push，不重试不换路径",
+    "是否关闭团队 software-mofeng-feasibility（当前保持待命，未收到关闭指令，不擅自 TeamDelete）"
+  ]
+}

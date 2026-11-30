@@ -1,0 +1,255 @@
+{
+  "verdict": "ASSESSMENT_GAP_READONLY_NO_IMPLEMENTATION",
+  "verdictNature": "魔程化解剩余不足双维度只读评估的 append-only 索引登记；非验收判定、非整改、非翻盘、非放行、非架构实施",
+  "assessmentDate": "2026-12-01",
+  "trigger": {
+    "userInstruction": "按建议继续",
+    "interpretation": "执行上一轮建议第①项：把 2026-11-30 至 2026-12-01 的双维度评估固化为落盘 append-only 索引证据",
+    "boundary": "三件待决事项中唯一不触发外部传输、不需用户提供外部条件、不需关闭团队的可执行动作；git push 已两次被 Host 安全防护以「外部传输」拒绝，本轮不重试、不换路径"
+  },
+  "scope": "从「测试与质量保障」与「架构与生产就绪」两个角度，只读盘点魔程化解（MOFENG-RDP）还有哪些不足",
+  "team": {
+    "name": "software-mofeng-feasibility",
+    "qaProducer": "software-qa-engineer",
+    "archProducer": "software-architect",
+    "lead": "team-lead",
+    "workflow": "部分工作流（架构评审 + 测试评估），两人并行只读盘点，产出经主理人中转汇编",
+    "tasksAllCompleted": 4
+  },
+  "dimensions": {
+    "qa": {
+      "producer": "software-qa-engineer",
+      "finalVersion": "重发版（单条完整正文）",
+      "total": 17,
+      "p0": 5,
+      "p1": 6,
+      "p2": 6,
+      "pass": 1,
+      "notClosed": 11,
+      "externalDependencies": 5,
+      "statusDistribution": {
+        "已闭环": 1,
+        "部分闭环": 3,
+        "未闭环": 2,
+        "外部依赖": 5,
+        "口径或能力边界": 6
+      },
+      "readonlyDisclosure": "纯只读（Read/Grep/Glob），未跑任何脚本（含 --check-only 采集器）、未落盘、未 git 写操作"
+    },
+    "arch": {
+      "producer": "software-architect",
+      "finalVersion": "原版正文 + 幂等重发副本",
+      "total": 28,
+      "p0": 6,
+      "redlines": 2,
+      "p1": 9,
+      "p2": 11,
+      "pass": 5,
+      "notClosed": 9,
+      "externalDependencies": 5,
+      "extraExternalCondition": 1,
+      "redlineCount": 2,
+      "caliberBoundaries": 6,
+      "realDefectsOpen": 4,
+      "readonlyDisclosure": "纯只读（Read/Grep/Glob），未跑任何脚本、未落盘、未 git 写操作；application.yml 因敏感内容审批超时被拦截，未重试、未推断、未绕过，改用间接证据",
+      "verificationLimitDisclosure": "backend/mofeng-boot/src/main/resources/application.yml 直接读取受阻；相关事实改用 DEPLOY-JAVA-API-V1-IMPACT-2026-11-27.md F28/F30/F31/F32、BACKEND-SELECTION.md:38、DEPLOYMENT.md:224-237、REST-CONTRACT.md 间接证据，不臆造"
+    }
+  },
+  "resendDifference": {
+    "qa": {
+      "nature": "实质改写（非逐字原样重发）",
+      "selfClaim": "成员自称「结论/分布/数字一律不变」，实测仅顶层统计成立",
+      "topLevelUnchanged": true,
+      "changes": [
+        "分组由 P0 5 / P1 7 / P2 5 改为 P0 5 / P1 6 / P2 6（总数 17 不变）",
+        "P0 顺序对调：等保与灰度回滚互换编号",
+        "P0-5 范围由「AI Key / 短信网关凭据未注入」扩大为「真实 AI Key / 生产外部集成未接通」，纳入 GAP-ANALYSIS.md:78 INT-010 迁移演练、:84 外部对账",
+        "状态归属对调：A11Y-R6 773 项由「未闭环」改「口径或能力边界」，门禁 4/5/6 未重跑由「口径边界」改「未闭环」，故状态分布总数巧合不变",
+        "新增 P2-6「规格书内部口径冲突 + 方法论验证后置」，引用 SPEC-DISCREPANCIES.md 三处冲突与 METHODOLOGY-CORRECTION.md:19/28/52，第一版完全未提",
+        "覆盖率时点差由独立 P2-1 并入 P1-3",
+        "第一版 P2-3「16 个 P1 占位页」独立表述弱化，移入 §一 核查范围"
+      ],
+      "disposition": "以重发版为 QA 侧最终口径，第一版保留为历史索引、不删除不改写"
+    },
+    "arch": {
+      "nature": "幂等副本（逐项核对未发现差异）",
+      "selfClaim": "成员自称「原样重发、一字未改」，与实测一致",
+      "topLevelUnchanged": true,
+      "changes": [
+        "正文 P0-01~06 / RL-01~02 / P1-01~09 / P2-01~11 编号、统计、证据行号、一句话总结、水印逐项核对未发现差异",
+        "新增顶部元说明：重发理由（历史「收件箱缺完整正文」先例）与本轮纪律声明",
+        "修正一处状态不一致：上一轮仅文字声明「任务 #4 保持 completed」，本轮通过 TaskUpdate 正式收口；TaskList 实测 4/4 completed",
+        "成员为取回原文只读查阅 .workbuddy 会话压缩日志（非项目工作区），项目工作区零写入"
+      ],
+      "disposition": "以任一全文为准，无需比对差异；不产生新不足项"
+    }
+  },
+  "mergedFindings": {
+    "externalDependencies": [
+      {
+        "id": "EXT-01",
+        "title": "性能压测与可靠性演练缺失",
+        "evidence": "ACCEPTANCE-MATRIX.md:25-26,82-84,89 AC-03（5000 并发 / P95≤800ms / P99≤2s / 成功率≥99.9%）、AC-03.1、AC-38、AC-39、AC-40（RTO≤4h / RPO≤15min / 切换≤60s）、AC-45 全标 ⏸；EXPERT-REVIEW-RECHECK-2026-11-23.md:56,67「零压测资产、无 RTO/RPO 演练，11-10 结论维持」；GAP-ANALYSIS.md:89 NFR-007 无实测值、:97 OPS-006 未实现",
+        "status": "外部依赖",
+        "blocks": "AC-03/03.1/38/39/40 共 5 条 AC 不得判通过；ACCEPTANCE-MATRIX.md:15 明令不得以单测替代"
+      },
+      {
+        "id": "EXT-02",
+        "title": "等保三级 / 密评 / 国密网关实测未做",
+        "evidence": "ACCEPTANCE-MATRIX.md:68-69 AC-24（国密套件占比 100% / 库内密文）、AC-25（等保符合项≥90% / 密评四项全合规）⏸；GAP-ANALYSIS.md:32-34 NFR-009/010 测评未启动、SEC-012 网关未部署；EXPERT-REVIEW-RECHECK-2026-11-23.md:68「C-30 如实判 FAIL」；DEPLOYMENT.md:141-189,186-189 国密网关待办（外部依赖，非代码阻塞）",
+        "status": "外部依赖",
+        "blocks": "合规以有资质机构报告为证据，无报告即 FAIL；应用层合规配套已闭环，只缺外部验证"
+      },
+      {
+        "id": "EXT-03",
+        "title": "真实 UAT 签署与试点报告缺失",
+        "evidence": "ACCEPTANCE-MATRIX.md:3,10-13 85 条 AC = 36 通过 / 38 有条件通过 / 11 ⏸（61 主准则 + 24 子检查点）；:4「选通过必须上传证据物，只填结论不填证据视为无效」、:64 AC-21 ⏸；EXPERT-REVIEW-RECHECK-2026-11-23.md:54,69「85 条 AC 无真人签署」；TEST-REVIEW-EXPERT-TEAM-2026-11-10.md:34,90",
+        "status": "外部依赖",
+        "blocks": "38 条有条件通过无真人签署不得升级为通过；AI 不代签、不臆造试点结论"
+      },
+      {
+        "id": "EXT-04",
+        "title": "真实编排环境灰度 / 回滚 / 无状态演练记录缺失",
+        "evidence": "DEPLOY-ROLLBACK-DRILL-2026-11-25.md:4 判定 PASS_LOCAL_DRILL_ONLY「本地单机编排环境自证，AC-22.1/40/45 维持 ⏸」；:63-65 attempt1 FAIL（脚本把 201 Created 当失败）/ attempt2 判定无效（sampleCount=4、无失败样本却标 PASS）/ attempt3 有效（sampleCount=91 / failSampleCount=5 / outageMs=2749ms）三份留痕原样保留；ACCEPTANCE-MATRIX.md:65-66,89 AC-22 / AC-22.1 / AC-45 ⏸",
+        "status": "外部依赖",
+        "blocks": "机制层 approveChange 可回滚 ≠ 真实编排环境演练；本地演练不得冒充"
+      },
+      {
+        "id": "EXT-05",
+        "title": "AI 真实模型 Key / 短信网关凭据未注入",
+        "evidence": "AI-INTEGRATION.md:3-4「网关 / 越权过滤 / 水印 / 审计留痕 / SSE 全部就绪，唯一缺调用凭据」、:90-93 无 Key 时如实 exit 2「未接通」绝不报喜、:107 realModel:false 占位降级；CI-PIPELINE.md:34,115 verify-wma.js --self-test/--mock 三态自证 PASS 但真实 Key 仍 ⏸；GAP-ANALYSIS.md:55 AIA-008/009/015",
+        "status": "外部依赖",
+        "blocks": "AI 章准确率≥90%（AC-19 有条件通过）与真实短信链路不可验证；未取得 realModel:true 前不升级结论"
+      }
+    ],
+    "extraExternalCondition": {
+      "id": "OPS-EXT-01",
+      "title": "本地治理资产未推送",
+      "evidence": "HEAD 660b236，ahead 1，origin/main = df7cc30；git push 两次被 Host 安全防护以「外部传输」拒绝（2026-11-30 两轮）",
+      "status": "外部条件（运维）",
+      "blocks": "不改任何历史证据；推送通道由项目方决定，本轮不重试、不换路径、不走 API 合并"
+    },
+    "redlines": [
+      {
+        "id": "RL-01",
+        "title": "JAVA-S5：Java /api/v1 真实打通验证 / 生产注入 / 网关改造，及「把 Java 纳入生产对外链路」",
+        "evidence": "BACKEND-SELECTION.md:12/13/15/40/66（切换须走新选型裁决 + 重冻 OpenAPI + 重跑契约测试 + 重做安全硬化与六门禁）；AUTH-BALLOT-2026-11-30.md:38-39 不列为可勾选候选动作；FEASIBILITY-LISTS-2026-11-29.md:94",
+        "status": "越权红线",
+        "disposition": "不实施、明确越权；生产对外唯一后端仍是 Node 8787，Java 仅内部联调"
+      },
+      {
+        "id": "RL-02",
+        "title": "A11Y-R1/R2：翻盘达标结论 / 强行 DOM 补丁 = 篡改取证样本；A11Y-D4 判定口径变更",
+        "evidence": "AUTH-BALLOT-2026-11-30.md:47 CONF-01（#585 §九 ⏸ 明确不实施、#579 §五「强行 DOM 补丁＝篡改取证样本」）；A11Y-CLOSURE-2026-11-27.md:48,142 升级 hasKeyHandler 属判定口径变更会翻盘 6 项静态计数",
+        "status": "越权红线",
+        "disposition": "维持不实施；须用户另起一轮单独、显式书面确认推翻旧裁决并重定历史证据口径"
+      }
+    ],
+    "techDebtsAndGaps": [
+      {
+        "id": "TD-01",
+        "title": "Pinia store god object 未重构",
+        "evidence": "EXPERT-REVIEW-RECHECK-2026-11-23.md:59（store 5464 行）；BUSINESS-CLOSURE-REVIEW-2026-11-27.md:30（4520→6275，+1755，两个时点如实并列）；CI-PIPELINE.md:54 src/store/app.ts 单测覆盖 0%，由 smoke 104 + e2e 33 间接覆盖",
+        "status": "未闭环（真实技术债）"
+      },
+      {
+        "id": "TD-02",
+        "title": "ADR-002 规则 / 状态机配置驱动：版本化 + 快照已落地，实际判定逻辑迁库未做",
+        "evidence": "ARCHITECTURE-DECISIONS.md:23 部分完成（Partially Accepted）、:28 PMC-025 客户可调不改代码当前无法满足、:31-33 已落地 GATE_TEMPLATE_VERSION=GATE-2026.11 + templateHash() + V10 rule_definition DDL + RuleController、:34 未做（后置）：实际判定逻辑迁到数据库 JSON 驱动",
+        "status": "部分闭环（真实缺口）"
+      },
+      {
+        "id": "TD-03",
+        "title": "生产依赖 xlsx@0.18.5 1 个 high 漏洞（2 公告）以可验证豁免缓解",
+        "evidence": "CI-PIPELINE.md:67-76 GHSA-4r6h-8v6p-xvw6 原型污染 / GHSA-5pgg-2g8v-p4x9 ReDoS；豁免依据「仅导出、从不调用 XLSX.read/readFile」；:65 绝不 || true 吞错、:76 移除任一豁免条目即报 FAIL；npm 仓库无修复版（修复版仅 cdn.sheetjs.com）",
+        "status": "部分闭环（已缓解，引入读路径即失效）"
+      },
+      {
+        "id": "TD-04",
+        "title": "Java 侧覆盖率 jacoco 未配",
+        "evidence": "EXPERT-REVIEW-RECHECK-2026-11-23.md:70「474 例由 mvn test 保障，覆盖率暂缺如实标注」；.github/workflows/ci.yml java-tests 仅 mvn test -pl mofeng-application -am（JDK21）；CI-PIPELINE.md:15,17",
+        "status": "部分闭环（真实缺口）"
+      },
+      {
+        "id": "TD-05",
+        "title": "A11Y-R6 逐元素对比度 773 个 <4.5:1 仅取证未整改",
+        "evidence": "S6-R6-IMPLEMENTATION-2026-11-29.md:44-45 104/104 路由（失败 0）/ 20,560 元素 / ≥4.5:1 19,787 / <4.5:1 773 / ratio 域 [1,18.42] / writeAttempts=0；A11Y-R6-CONTRAST-2026-11-29.json:88-93,582 verdict=A11Y_R6_CONTRAST_REAL_DOM_VERIFIED、8/8 规则、变异 9/9、空样本 fail-closed；静态 A11Y-EVIDENCE.json 4867/27/0/4 一行未改",
+        "status": "未闭环（取证产出，非整改闭环、非验收判定）"
+      },
+      {
+        "id": "TD-06",
+        "title": "覆盖率统计范围受限（仅 domain/** + store/**）",
+        "evidence": "CI-PIPELINE.md:49-52 实测 84.52 / 84.52 / 94.72 / 85.02（阈值 84/84/84/80）；EXPERT-REVIEW-RECHECK-2026-11-23.md:52 另一时点 84.54 / 84.54 / 94.74 / 85.07；COVERAGE-MATRIX.md:13/16/17 515 条（R1 220 / R2 216 / R3 84）、47 文件 / 744 例、✅8 域 · 🟡23 域 · ❌0 域（阶段 A 时点）",
+        "status": "部分闭环（口径选择，两组时点数值并存不互改）"
+      },
+      {
+        "id": "TD-07",
+        "title": "跨浏览器 / 移动端 / 窄屏 / 大数据量渲染未验证",
+        "evidence": "TEST-REPORT.md:242 仅 chromium 1247 headless，未测 Firefox/WebKit/真机/窄屏(<1024px)、:243 未测 1000+ WBS 节点与 10 万条审计哈希链耗时、:286 该项继续有效；TEST-REVIEW-EXPERT-TEAM-2026-11-10.md:41 兼容性 🟡",
+        "status": "未闭环"
+      },
+      {
+        "id": "TD-08",
+        "title": "交互全链路点击级验证盲区 + 16 个 P1 占位页仅验证占位文案",
+        "evidence": "TEST-REPORT.md:237,239,324-332 ECR 流转 / Gate 提交放行 / 基线冻结校验 / 豁免申请 / 工时审核 / 导出 CSV / SvgLine·SvgBubble·SvgGantt 数值未做点击级验证；16 个 batch:'P1' 回落 views/Placeholder.vue；已新增 app/scripts/e2e-click.cjs 补齐部分；CLOSURE-GATE-456-2026-11-27.json gate5_e2e 33 PASS / 0 FAIL 为部分覆盖",
+        "status": "部分闭环"
+      }
+    ],
+    "caliberBoundaries": [
+      "六门禁工程层已闭环（vue-tsc 0 error / vitest 117 文件 1862 例 / vite build / 隔离 smoke 104/104 / 隔离 e2e 33/0 / 隔离 GET /api/audit chainOk=true count=19），但 CI-PIPELINE.md:117 明确 CI 全绿仅代表工程门禁自动化，不等于验收放行",
+      "门禁 4/5/6 本阶段未重跑，沿用 CLOSURE-GATE-456-2026-11-27.json 隔离时点证据（generatedAt=2026-11-27T23:32:35.431Z），DECISION-LIST.md 三处如实披露「不冒充本轮重跑」",
+      "两代采集器 feasibility-list-verdict.cjs 与 s6-r6-implementation-verdict.cjs 因 §12.20/§12.21 纯 append 时点漂移已冻结；后者 --check-only 由 12/12 变 10/12 + 变异 6/9（FAILED_RULES=R6/R10），属预期现象、非污染非翻盘；当前唯一权威为 deploy/auth-ballot-verdict.cjs 12/12 + 变异 9/9",
+      "A11Y 五类硬能力边界：真实 SR 软件朗读实测 / 浏览器级复合键（Ctrl+Home·Ctrl+End 2/4 未派发）/ 需业务写入推进的分步弹窗 / 对比度逐元素实测（R6 已补取证未整改）/ 50 SKIP 中 23 项纯视图切换；分类 23/15/9/3；静态 4867/27/0/4 一字未改、不判无障碍 100% 达标",
+      "9 项书面授权范围（A11Y-R1~R5 + JAVA-S1~S4）≠ 可立即实施：CONF-01~CONF-05 前置条件均未满足，实施数 0，AUTH-BALLOT-VERDICT-2026-11-30.json verdict=AUTH_BALLOT_RECORDED_NO_IMPLEMENTATION",
+      "Java /api/v1 未打通、D1~D8 全 needsAuthorization=true / decided=false、影响面评估 11 项风险全 ⏸，属未授权与既定边界，不判为当前交付缺陷",
+      "前端双通道解耦已闭环：VITE_API_BASE 仅管 Node 状态通道（生产镜像注入空字符串，切勿注入 /api 否则成 /api/api/state），VITE_API_V1_BASE 仅管 Java /api/v1（默认 8088，内部联调通道未打通属既定边界）",
+      "ARCHITECTURE.md 为 R1 历史快照（文件头自注不再反映当前实现）；apiV1.ts 548/549 为末尾换行计数口径差；jsonCount=17 为当前基线；覆盖率 84.52 vs 84.54 为合法时点演进，一律原样保留不互相改写",
+      "规格书内部口径冲突 3 处（SPEC-DISCREPANCIES.md:8/34/60，48 点强度摘要 28/13/6/1 vs 逐行 29/10/7/2、附录 C 第 13 行兜底 L3、冻结基线闭包传播语义）经 REQ-CONF-2026-1101-01 裁决收口，但 :30/:56/:79 复选框仍空；METHODOLOGY-CORRECTION.md:19/28/52 明确「验证后置」，测评/试点/合规结论属交付后验证环节，不构成开工卡点，但未闭环前不得宣称合规达标",
+      "CI 对 5 类冻结采集器零调用（.github/workflows/ci.yml 两作业 Grep 零命中），属刻意冻结、非缺陷；纳入 CI 须 CONF-05 单独书面确认，优先走只读哈希巡检",
+      "UI-数据一致性探针 40/40（requests=16 / totalsGt0=32 / contentChanged=37、篡改 weightedPercent 68.96→99.99 捕获 3 处失败后恢复 40/40）不在六门禁步骤表；fail-closed 仅约束取证/探针有效性，不等于业务无缺陷或验收达标"
+    ],
+    "statisticsNotAdditive": {
+      "statement": "两份清单不可简单相加成 45 项",
+      "reason": "视角不同且大量重合（5 项外部依赖、冻结采集器、A11Y-R6、9 项授权、Java 边界等），且「PASS」定义不同（QA 只算工程门禁 1 项；架构把 5 项治理口径固化算已闭环）；主理人不做合并去重后的伪精确总数"
+    }
+  },
+  "standingRulings": {
+    "productionBackend": "Node.js 零依赖服务 server/index.js 8787 为生产对外唯一后端；Java /api/v1 仅内部联调、不对外宣称（BACKEND-SELECTION.md）",
+    "releaseWording": "内测 / 演示版",
+    "grandVerdict": "EXPERT-REVIEW-RECHECK-2026-11-23.md:80「有条件放行内测 / 演示版，未达正式生产发布门槛」继续有效",
+    "staticA11yBaseline": "4867/27/0/4 保持原样不改为 0，不判无障碍 100% 达标",
+    "unchangedAcceptance": "AC-22.1 / AC-40 / AC-45 / AC-03 / AC-38 及 11 项 ⏸ 一字未改；85 条 AC 36/38/11 分布不变",
+    "noClaim": "不宣称零缺陷、不宣称已正式生产发布、不宣称 Java 通道已打通或已纳入生产"
+  },
+  "zeroImplementation": {
+    "itemsImplemented": 0,
+    "historicalEvidenceRewritten": 0,
+    "historicalNumbersRewritten": 0,
+    "failClosedAssertionsWeakened": 0,
+    "srcChanges": 0,
+    "configChanges": 0,
+    "ciConfigChanges": 0,
+    "runtimeV1Requests": 0,
+    "gateReruns": 0,
+    "acceptanceConclusionFlipped": 0,
+    "serverDataTouched": false,
+    "appSrcChanged": false,
+    "ciConfigChanged": false,
+    "backendTopologyChanged": false,
+    "note": "零实施 / 零改写 / 零污染 / 不翻盘；两位成员纯只读，主理人独立抽查 12 组关键数字全部命中原文"
+  },
+  "appendOnlyStrategy": {
+    "decision": "本轮不 append docs/DECISION-LIST.md，改用独立索引资产 docs/ASSESSMENT-GAP-2026-12-01.{json,md} + deploy/assessment-gap-verdict.cjs + 判定证据",
+    "reason": "当前唯一权威采集器 deploy/auth-ballot-verdict.cjs 的 WATCHED_BASELINE['docs/DECISION-LIST.md'] 硬编码 922b67eb…（§12.21 版全文）。若 append §12.22，该采集器 R6/R10 将产生时点漂移、--check-only 由 12/12 变 10/12 而失效，重演 feasibility-list-verdict.cjs 与 s6-r6-implementation-verdict.cjs 两代冻结命运",
+    "precedentDifference": "§12.19 / §12.20 / §12.21 均 append 主索引并冻结上一代采集器；本轮为保护唯一权威采集器而主动不 append，属如实披露的口径差异，不是遗漏登记",
+    "namingConstraint": "新增文件名不带 DEPLOY- 前缀，evidence-chain-probe.cjs R3 扫描域 jsonCount 维持 17",
+    "deployScriptConstraint": "evidence-chain-verdict.cjs 对 deployScripts.length 为 >= 下界断言，新增 deploy/assessment-gap-verdict.cjs 不会令其 FAIL",
+    "futureRegistration": "如需把本轮索引登记进 DECISION-LIST.md，须另起一轮按 §12.18 / §12.20 先例：先冻结 auth-ballot-verdict.cjs、重定基线口径、新建下一代采集器并给出回退验证，须用户单独书面授权"
+  },
+  "pendingDecisions": [
+    "5 项外部依赖中哪一项先启动（均需用户逐项书面授权 + 外部条件）",
+    "本地提交 660b236 与本次新增提交的远程同步：须用户在 Host 侧放行外部传输后，由主理人发起一次单独 git push，不重试不换路径",
+    "是否关闭团队 software-mofeng-feasibility（当前保持待命，未收到关闭指令，不擅自 TeamDelete）"
+  ],
+  "watermark": "供参考 · 不替代人工放行 / 确认"
+}
