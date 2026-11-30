@@ -1,0 +1,264 @@
+{
+  "verdict": "AUTH_BALLOT_RECORDED_NO_IMPLEMENTATION",
+  "verdictNature": "剩余 9 项逐项书面授权点单结果的可复现只读校验；非验收判定、非整改、非翻盘、非放行",
+  "ballotDate": "2026-11-30",
+  "generatedAt": "2026-11-29T23:08:19.712Z",
+  "authorizationChain": {
+    "rawBallot": {
+      "Q1_A11Y_1_3": [
+        "A11Y-R1",
+        "A11Y-R2",
+        "A11Y-R3"
+      ],
+      "Q2_A11Y_Java_2_3": [
+        "A11Y-R4",
+        "A11Y-R5",
+        "JAVA-S1"
+      ],
+      "Q3_Java_3_3": [
+        "JAVA-S2",
+        "JAVA-S3",
+        "JAVA-S4"
+      ],
+      "Q4_overall": "以逐项勾选为准"
+    },
+    "internalConflict": false,
+    "internalConflictNote": "Q4 明确选定「以逐项勾选为准」，与 Q1~Q3 全勾 9 项一致，本轮点单内部无冲突。与 2026-11-29 上一轮不同：上一轮 Q4 选「按 AI 建议」且问题定义为「不一致时以哪项为准」，故把全勾 12 项消解为仅授权 A11Y-R6 + JAVA-S6 两项；本轮用户改选相反的优先级规则，AI 不沿用上一轮消解结果、不擅自缩水授权范围。",
+    "resolutionRule": "以 Q1~Q3 逐项勾选为准（用户在本轮 Q4 中明确选定的优先级规则）",
+    "grantedScope": [
+      "A11Y-R1",
+      "A11Y-R2",
+      "A11Y-R3",
+      "A11Y-R4",
+      "A11Y-R5",
+      "JAVA-S1",
+      "JAVA-S2",
+      "JAVA-S3",
+      "JAVA-S4"
+    ],
+    "excluded": [
+      "JAVA-S5"
+    ],
+    "excludedReason": "§12.19 明确裁决：把 Java /api/v1 纳入生产对外链路（含真实打通验证、生产注入 / 网关改造）等于推翻 BACKEND-SELECTION.md:12/13/15/40/66，须走 :40 新选型裁决，不列为可勾选候选动作。本轮点单未将其列入任何选项，仍为越权红线。",
+    "aiDidNotDecide": true
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "ok": true,
+      "detail": "scope=9 excluded=[\"JAVA-S5\"] internalConflict=false Q4=以逐项勾选为准"
+    },
+    {
+      "id": "R2",
+      "ok": true,
+      "detail": "Q1=3 Q2=3 Q3=3"
+    },
+    {
+      "id": "R3",
+      "ok": true,
+      "detail": "items=9 fields=8 allNoImplementation=true"
+    },
+    {
+      "id": "R4",
+      "ok": true,
+      "detail": "conflicts=5 ids=CONF-01,CONF-02,CONF-03,CONF-04,CONF-05"
+    },
+    {
+      "id": "R5",
+      "ok": true,
+      "detail": "zeroKeys=10/10 serverDataTouched=false"
+    },
+    {
+      "id": "R6",
+      "ok": true,
+      "detail": "watchedZeroRewrite=9/9"
+    },
+    {
+      "id": "R7",
+      "ok": true,
+      "detail": "a11yEvidenceZeroRewrite=6/6"
+    },
+    {
+      "id": "R8",
+      "ok": true,
+      "detail": "demoAndChainZeroRewrite=4/4"
+    },
+    {
+      "id": "R9",
+      "ok": true,
+      "detail": "priorZeroRewrite=14/14 ballot=true frozenIntact=true s6r6Intact=true"
+    },
+    {
+      "id": "R10",
+      "ok": true,
+      "detail": "historySha=adf0e9ac5df5… len=64023/61005 has12.21=true"
+    },
+    {
+      "id": "R11",
+      "ok": true,
+      "detail": "noDeployPrefix=true jsonCount=17/17"
+    },
+    {
+      "id": "R12",
+      "ok": true,
+      "detail": "verdictNatureNonFlip=true pending=true"
+    }
+  ],
+  "passedRules": 12,
+  "totalRules": 12,
+  "metrics": {
+    "grantedScope": 9,
+    "excluded": 1,
+    "internalConflict": false,
+    "items": 9,
+    "conflicts": 5,
+    "itemsImplemented": 0,
+    "watchedZeroRewrite": 9,
+    "a11yEvidenceZeroRewrite": 6,
+    "demoAndChainZeroRewrite": 4,
+    "priorZeroRewrite": 14,
+    "decisionListHistoryPrefixSha": "adf0e9ac5df55b9ba77cc2514500da103c82391a694ccc4d5b534eea32e227d3",
+    "decisionListCurrentSha": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+    "jsonCount": 17
+  },
+  "mutationSelfTest": {
+    "total": 9,
+    "passed": 9,
+    "allPass": true,
+    "samples": [
+      {
+        "name": "D1 死样本：授权范围偷偷删掉一项",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1"
+        ]
+      },
+      {
+        "name": "D2 死样本：把 JAVA-S5 越权红线塞进授权范围",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1"
+        ]
+      },
+      {
+        "name": "D3 死样本：Q4 改回「按 AI 建议」（模拟上一轮消解被误沿用）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1"
+        ]
+      },
+      {
+        "name": "D4 死样本：本轮实施数改 1（零实施红线破）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R5"
+        ]
+      },
+      {
+        "name": "D5 死样本：历史 A11Y 证据 sha256 被改写",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R7"
+        ]
+      },
+      {
+        "name": "D6 空样本：点单证据置空对象（fail-closed）",
+        "expect": "FAIL",
+        "actual": "FAIL",
+        "pass": true,
+        "failedRules": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R12"
+        ]
+      },
+      {
+        "name": "L1 活样本：原样副本",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L2 活样本：追加无关字段",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      },
+      {
+        "name": "L3 活样本：9 项矩阵重排（按 id 集合判定，不依赖顺序）",
+        "expect": "PASS",
+        "actual": "PASS",
+        "pass": true,
+        "failedRules": []
+      }
+    ]
+  },
+  "appendOnlyEvidence": {
+    "mechanism": "硬编码 §12.20 版全文 sha256 + §12.21 版全文 sha256 双基线，不读取 git 工作区状态",
+    "historySha256": "adf0e9ac5df55b9ba77cc2514500da103c82391a694ccc4d5b534eea32e227d3",
+    "historyLength": 61005,
+    "currentSha256": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+    "currentLength": 64023,
+    "addedChars": 3018,
+    "startsWithHistoryPrefix": true,
+    "gitDiffNumstatAtCapture": "24 / 0",
+    "gitDiffNote": "采集时点 git diff --numstat -- docs/DECISION-LIST.md = 24/0（仅新增行、零删除行）；此为时点事实登记，采集器不依赖它。提交后该 diff 归零，但历史前缀 sha256 与当前全文 sha256 两条硬基线仍成立，故 --check-only 判定不变。",
+    "sections": [
+      "§12.20 A11Y-R6 + JAVA-S6 逐项授权实施（已在 da861d5 提交）",
+      "§12.21 剩余 9 项逐项书面授权点单结果登记（本轮纯 append）"
+    ]
+  },
+  "frozenCollectorNote": {
+    "file": "deploy/feasibility-list-verdict.cjs",
+    "sha256": "ac46b9965fbe29d4ed6585b7ee1acb14d1261178f8e88b6ebbb134e8d2ec3c7c",
+    "baselineRegistered": "167f401efe0959a10b702d682adaa49cbe3cfa011c920384abc5bfd21e42bc4f",
+    "intact": true,
+    "disposition": "按 §12.18 / §12.20 先例冻结为授权前时点基线采集器：不重跑 / 不改写判定 / 不以其判定当前状态。本采集器 R9 额外证明其字节与基线登记值均未被改写。",
+    "s6r6CollectorDrift": {
+      "collector": "deploy/s6-r6-implementation-verdict.cjs",
+      "sha256": "b2affae43b608f7fe821780547f739ac4953e5af2b84082bc4979719e89b7ed2",
+      "baselineRegistered": "adf0e9ac5df55b9ba77cc2514500da103c82391a694ccc4d5b534eea32e227d3",
+      "intact": true,
+      "symptom": "§12.21 纯 append 后其 WATCHED_BASELINE 登记的 §12.20 时点值 adf0e9ac… 与当前全文 922b67eb… 产生 R6 / R10 时点漂移，--check-only 由 12/12 变 10/12",
+      "nature": "预期现象，非数据污染、非历史证据改写、非验收判定翻盘；与 §12.20 登记 feasibility-list-verdict.cjs 冻结时完全同构",
+      "disposition": "一并冻结为授权前时点基线采集器，不改写其基线、不以其判定当前状态；当前状态由本采集器独立证明"
+    }
+  },
+  "zeroChange": {
+    "itemsImplemented": 0,
+    "historicalEvidenceRewritten": 0,
+    "historicalNumbersRewritten": 0,
+    "failClosedAssertionsWeakened": 0,
+    "serverDataTouched": false,
+    "appSrcChanged": false,
+    "ciConfigChanged": false,
+    "backendTopologyChanged": false,
+    "acceptanceConclusionFlipped": 0,
+    "runtimeV1Requests": 0,
+    "gateReruns": 0
+  },
+  "caliberNotes": [
+    "本轮 Q4 选「以逐项勾选为准」，与 Q1~Q3 全勾 9 项一致，点单内部无冲突；与 2026-11-29 上一轮 Q4 选「按 AI 建议」导致消解为 2 项的处置不同，AI 不沿用上一轮消解结果。",
+    "9 项全部为 (b)/(c) 类高风险动作，AI 建议均为「维持现状」或「仅登记不实施」；两个 (a) 类低风险项 A11Y-R6 / JAVA-S6 已于 §12.20 实施完毕。",
+    "「书面授权范围」不等于「可立即实施」：CONF-01~CONF-05 列出的实施前置条件均未满足，须另起一轮逐项复核与用户单独显式书面确认；特别是 (c) 类须先推翻用户自己此前的旧裁决。",
+    "新增文件均不带 DEPLOY- 前缀，evidence-chain-probe.cjs R3 扫描域 jsonCount 维持 17；本轮不重跑 evidence-chain-probe.cjs / 三件套 / 六门禁 / 任何冻结采集器。",
+    "上一代 s6-r6-implementation-verdict.cjs 因 §12.21 纯 append 产生 DECISION-LIST.md 时点漂移（10/12），属 §12.18 先例定义的冻结触发条件，非污染非翻盘；已与 feasibility-list-verdict.cjs 一并冻结，R9 证明两者字节与基线登记值均未被偷偷改写。"
+  ],
+  "reproductionNote": "复跑会因 generatedAt 产生不同字节，但 R1~R12 判定字段、9 项授权范围与 JAVA-S5 排除、9+6+4+14+1 份资产 sha256 活比对与 9/9 变异自证结果保持不变。全部基线为硬编码定稿时点值，不读取 git 状态，故提交前后 --check-only 判定一致。--check-only 模式完全不写文件。",
+  "pendingDecision": "9 项授权范围已确定但实施前置条件（CONF-01~CONF-05）均未满足；须另起一轮逐项复核风险与既有裁决冲突后才可实施。JAVA-S5 仍为越权红线；A11Y-D4、EVM-D4-A/B/C、Java 历史未决快照、5 项外部依赖、#121 均维持原状。"
+}

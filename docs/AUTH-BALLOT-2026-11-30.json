@@ -1,0 +1,196 @@
+{
+  "verdict": "AUTH_BALLOT_RECORDED_NO_IMPLEMENTATION",
+  "verdictNature": "剩余 9 项候选项逐项书面授权点单结果的只读登记（授权范围确定 / 实施前置条件矩阵 / 零实施 / 零改写 / 不翻盘）；非验收判定、非整改、非放行、非架构实施",
+  "ballotDate": "2026-11-30",
+  "generatedFrom": "AskUserQuestion Q1~Q4（用户逐项书面点单）",
+  "authorization": {
+    "source": "用户 2026-11-30 逐项书面点单 + Q4 整体口径「以逐项勾选为准」",
+    "rawBallot": {
+      "Q1_A11Y_1_3": ["A11Y-R1", "A11Y-R2", "A11Y-R3"],
+      "Q2_A11Y_Java_2_3": ["A11Y-R4", "A11Y-R5", "JAVA-S1"],
+      "Q3_Java_3_3": ["JAVA-S2", "JAVA-S3", "JAVA-S4"],
+      "Q4_overall": "以逐项勾选为准"
+    },
+    "internalConflict": false,
+    "internalConflictNote": "Q4 明确选定「以逐项勾选为准」，与 Q1~Q3 全勾 9 项一致，本轮点单内部无冲突。与 2026-11-29 上一轮不同：上一轮 Q4 选「按 AI 建议」且问题定义为「不一致时以哪项为准」，故把全勾 12 项消解为仅授权 A11Y-R6 + JAVA-S6 两项；本轮用户改选相反的优先级规则，AI 不沿用上一轮消解结果、不擅自缩水授权范围。",
+    "resolutionRule": "以 Q1~Q3 逐项勾选为准（用户在本轮 Q4 中明确选定的优先级规则）",
+    "grantedScope": [
+      "A11Y-R1", "A11Y-R2", "A11Y-R3", "A11Y-R4", "A11Y-R5",
+      "JAVA-S1", "JAVA-S2", "JAVA-S3", "JAVA-S4"
+    ],
+    "grantedScopeCount": 9,
+    "excluded": ["JAVA-S5"],
+    "excludedReason": "§12.19 明确裁决：把 Java /api/v1 纳入生产对外链路（含真实打通验证、生产注入 / 网关改造）等于推翻 BACKEND-SELECTION.md:12/13/15/40/66，须走 :40 新选型裁决，不列为可勾选候选动作。本轮点单未将其列入任何选项，仍为越权红线。",
+    "aiDidNotDecide": true,
+    "disclosure": "原始点单结果、Q4 优先级规则、授权范围、与既有裁决的冲突逐项如实留痕；AI 未代拍板、未隐藏冲突、未擅自扩大或缩小授权范围。"
+  },
+  "grantedScopeNature": "本轮确定的是「书面授权范围」，不等于「可立即实施」。9 项全部为清单中的 (b)/(c) 类高风险动作，AI 建议均为「维持现状」或「仅登记不实施」；两个低风险 (a) 类 A11Y-R6 / JAVA-S6 已于 §12.20 实施完毕，本轮无 (a) 类待实施项。",
+  "conflictWithStandingRulings": [
+    {
+      "id": "CONF-01",
+      "scope": "A11Y-R1, A11Y-R2",
+      "standingRuling": "#585 §九 已裁决「⏸ 明确不实施」；用户「不翻盘达标结论」；#579 §五 定性强行 DOM 补丁＝篡改取证样本；AC-22.1/AC-40/AC-45/AC-03/AC-38 与 11 项 ⏸ 一字未改",
+      "nature": "用户本轮书面授权与用户自己此前的既有裁决冲突",
+      "requiredBeforeImplementation": "须用户另起一轮单独、显式书面确认推翻上述旧裁决并重定 6 份历史 A11Y 证据口径；不得由 AI 以「已授权」为由隐含翻盘"
+    },
+    {
+      "id": "CONF-02",
+      "scope": "A11Y-R3, A11Y-R5",
+      "standingRuling": "writeAttempts=0 零写入红线（page.route abort 所有非 GET）；§12.17「A11Y-D2 收口 ≠ 能力边界已消除」；#590 50 SKIP 四分类历史证据零改写",
+      "nature": "实施路径与取证铁律 / 零污染铁律冲突",
+      "requiredBeforeImplementation": "须先给出不触碰零写入红线、不回写 skipClassification、不把已如实登记的失败改判为通过的具体方案，并经用户逐项书面确认"
+    },
+    {
+      "id": "CONF-03",
+      "scope": "A11Y-R4",
+      "standingRuling": "headless Chromium 属硬限制；capabilityBoundaryDisclosure[0] 与 §十 #1 如实披露；不得新增「SR 达标」字段",
+      "nature": "需外部软件 / OS / 音频驱动 / 人工听测，超出本项目隔离编排能力",
+      "requiredBeforeImplementation": "须由用户或外部方提供真实 SR 实测环境与人工听测结论，且结论不得宣称 SR 达标"
+    },
+    {
+      "id": "CONF-04",
+      "scope": "JAVA-S1, JAVA-S2, JAVA-S3, JAVA-S4",
+      "standingRuling": "§12.16 批次2「零改写」纪律；java-d-closure-verdict.cjs:16 头部铁律「不重跑」；java-api-v1-impact-verdict.cjs R6 / selftest D20/D21 / java-d-closure-verdict.cjs R3 / project-status-snapshot.cjs R1·R10 等 fail-closed 断言；ci.yml 零改动",
+      "nature": "实施会破坏既有 fail-closed 断言并覆写历史证据字节，与 append-only 零改写纪律根本冲突",
+      "requiredBeforeImplementation": "须另起一轮按 U5 §12.18 先例走正式裁决：逐项书面确认推翻对应铁律、重定冻结基线口径、给出新的可复现采集器与回退验证；不得偷偷改写历史快照或断言"
+    },
+    {
+      "id": "CONF-05",
+      "scope": "JAVA-S4 附加",
+      "standingRuling": "BACKEND-SELECTION.md:13/15「Java /api/v1 仅内部联调、不对外宣称」；§12.18 刻意把采集器冻结在授权前时点且 CI 零调用",
+      "nature": "把仅内部联调的采集器挂进生产质量门禁存在口径外溢，易被误读为纳入生产链路",
+      "requiredBeforeImplementation": "若仅需防漂移，优先另做「只读哈希巡检」（不调用采集器、不落盘）；纳入 CI 须单独书面确认"
+    }
+  ],
+  "items": [
+    {
+      "id": "A11Y-R1",
+      "title": "升级 hasKeyHandler / keyboardActivatable 判定口径（即 A11Y-D4）",
+      "category": "(c) 明确会翻盘达标结论",
+      "riskFromList": "把 overlay 6 条、静态 27 键盘、焦点缺失 4 翻盘为 0；与 6 份历史证据及 a11y-keyboard.cjs --strict 固化计数冲突；project-status-snapshot.cjs R8 直读 decided===false，翻 true 立即令 R8 FAIL；可能触发 AC 达标结论翻盘",
+      "aiRecommendation": "维持不实施",
+      "standingRulingConflict": "CONF-01",
+      "implementationPrerequisite": "用户另起一轮单独显式书面确认推翻 #585 §九 与「不翻盘达标结论」裁决，并重定历史证据口径",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    },
+    {
+      "id": "A11Y-R2",
+      "title": "6 条 el-input-number 键盘违规的业务模板 / DOM 侧处置",
+      "category": "(c) 明确会翻盘达标结论",
+      "riskFromList": "等同篡改取证样本（#579 §五 定性）；把 6 项翻盘为 0、掩盖框架边界；破坏 6 份历史证据与 writeAttempts 红线自证链",
+      "aiRecommendation": "维持不实施",
+      "standingRulingConflict": "CONF-01",
+      "implementationPrerequisite": "用户另起一轮单独显式书面确认推翻 #579 §五 定性，且实施不得改写 6 份历史证据",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    },
+    {
+      "id": "A11Y-R3",
+      "title": "23 项 STILL_NO_OVERLAY SKIP 的前置数据播种 / 再扩采",
+      "category": "(b) 硬能力边界 / 需外部条件",
+      "riskFromList": "纯视图切换本就无 overlay 可采，再扩采易被误读为已覆盖；需前置数据项须业务写入，直接触碰 writeAttempts>0 与 page.route abort 非 GET；回写 skipClassification 即改写 #590 历史证据",
+      "aiRecommendation": "仅登记不实施",
+      "standingRulingConflict": "CONF-02",
+      "implementationPrerequisite": "给出不触碰零写入红线、不回写 #590、不被误读为边界已消除的方案并经逐项书面确认",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    },
+    {
+      "id": "A11Y-R4",
+      "title": "真实屏幕阅读器软件（NVDA / JAWS / VoiceOver）朗读实测",
+      "category": "(b) 硬能力边界 / 需外部条件",
+      "riskFromList": "AX tree 快照 ≠ 真实 SR 实测，若以 4 路由「无名称交互节点=0」宣称 SR 达标即构成虚增覆盖；需外部软件 / OS / 音频驱动 / 人工听测",
+      "aiRecommendation": "仅登记不实施",
+      "standingRulingConflict": "CONF-03",
+      "implementationPrerequisite": "由用户或外部方提供真实 SR 实测环境与人工听测结论，且不得新增 SR 达标字段",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    },
+    {
+      "id": "A11Y-R5",
+      "title": "浏览器级复合键 + 需业务写入推进的分步弹窗取证",
+      "category": "(b) 硬能力边界 / 需外部条件",
+      "riskFromList": "Ctrl+Home/Ctrl+End 已如实登记未成功派发；分步弹窗「下一步即 persist」直接违反零写入红线；把失败改判为通过＝放宽判定 + 翻盘",
+      "aiRecommendation": "仅登记不实施",
+      "standingRulingConflict": "CONF-02",
+      "implementationPrerequisite": "给出不 persist 的取证方案，且不得把已如实登记的失败改判为通过",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    },
+    {
+      "id": "JAVA-S1",
+      "title": "D1~D8 历史 decided=false 快照是否改为 decided",
+      "category": "(b) 会改写历史快照或破坏 fail-closed 断言",
+      "riskFromList": "破坏 R6（10/10→FAIL）、selftest D20/D21 与 L1 活样本（41/41 破）、java-d-closure-verdict.cjs R3（12/12 破）；与 §12.16 零改写纪律及 boundary.historySnapshotRewritten=0 正面冲突",
+      "aiRecommendation": "仅登记不实施",
+      "standingRulingConflict": "CONF-04",
+      "implementationPrerequisite": "按 U5 §12.18 先例另起正式裁决，重定冻结基线口径与 fail-closed 断言，附回退验证",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    },
+    {
+      "id": "JAVA-S2",
+      "title": "JAVA-D-CLOSURE 的 DECIDED_MAINTAIN / DECIDED_NOT_APPLICABLE 是否重跑 / 刷新",
+      "category": "(b) 会改写历史快照或破坏 fail-closed 断言",
+      "riskFromList": "违反 java-d-closure-verdict.cjs:16「不重跑」铁律；重跑会改写历史证据字节并连带 impact / selftest JSON；改 outcome 直接破 R6 + 6/6 变异 + BACKEND-SELECTION.md:12/13/15",
+      "aiRecommendation": "维持现状",
+      "standingRulingConflict": "CONF-04",
+      "implementationPrerequisite": "用户书面推翻 :16 铁律并接受历史证据字节改写；须给出新旧证据差异盘点与零信息增益说明",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    },
+    {
+      "id": "JAVA-S3",
+      "title": "影响面评估 ASSESSMENT_ONLY_READONLY 是否需重采（源码已变）",
+      "category": "(b) 会改写历史快照或破坏 fail-closed 断言",
+      "riskFromList": "违反 :16 与历史证据零改写；重跑让 jsonCount=14 引用扫描口径、project-status-snapshot.cjs R3 基线 sha、41/41 自证 liveSample.metrics 基线全部需重新对齐",
+      "aiRecommendation": "仅登记不实施",
+      "standingRulingConflict": "CONF-04",
+      "implementationPrerequisite": "先走 U5 式「只读差异盘点 → 再逐项授权」；若重采须重新对齐全部受影响基线并留痕",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    },
+    {
+      "id": "JAVA-S4",
+      "title": "是否把 Java /api/v1 相关采集器纳入 CI",
+      "category": "(b) 会改写历史快照或破坏 fail-closed 断言",
+      "riskFromList": "改 ci.yml 破 R10（configChanges=0）与 project-status-snapshot.cjs R1（trackedDiff===''）；每次 push/PR 触发即周期性覆写历史证据；「仅内部联调」却挂进生产门禁存在口径外溢",
+      "aiRecommendation": "维持现状（防漂移优先另做只读哈希巡检）",
+      "standingRulingConflict": "CONF-04, CONF-05",
+      "implementationPrerequisite": "用户单独书面确认改 ci.yml 并接受周期性覆写风险；或改走只读哈希巡检替代方案",
+      "dispositionThisRound": "仅登记授权范围，不实施"
+    }
+  ],
+  "zeroImplementation": {
+    "itemsImplemented": 0,
+    "historicalEvidenceRewritten": 0,
+    "historicalNumbersRewritten": 0,
+    "failClosedAssertionsWeakened": 0,
+    "srcChanges": 0,
+    "configChanges": 0,
+    "ciConfigChanges": 0,
+    "serverDataTouched": false,
+    "runtimeV1Requests": 0,
+    "gateReruns": 0,
+    "acceptanceConclusionFlipped": 0,
+    "note": "本轮唯一动作是把点单结果另存为新证据 + DECISION-LIST.md 纯 append 索引；两份可行性清单的历史 decided=false / needsAuthorization=true 字段零改写。"
+  },
+  "frozenCollectorDrift": {
+    "observedAt": "2026-11-30 提交前只读核验",
+    "collector": "deploy/s6-r6-implementation-verdict.cjs",
+    "symptom": "§12.21 纯 append 后其 WATCHED_BASELINE['docs/DECISION-LIST.md'] 仍登记 §12.20 定稿时点值 adf0e9ac…，而当前全文为 922b67eb…、长度 61005→64023，故 R6 / R10 时点漂移，--check-only 由 12/12 变为 10/12（FAILED_RULES=R6 / R10）",
+    "nature": "预期现象，非数据污染、非历史证据改写、非验收判定翻盘；与 §12.20 登记 deploy/feasibility-list-verdict.cjs 冻结时完全同构",
+    "disposition": "按 §12.18 / §12.20 先例冻结为「授权前时点基线采集器」：不重跑 / 不改写判定 / 不以其判定当前状态；严禁把其基线偷偷改成当前时点值来制造翻盘。其字节 b2affae4… 与基线登记值 167f401e… 由本轮 R9 证明均未被改写",
+    "currentAuthority": "deploy/auth-ballot-verdict.cjs = 12/12 + 9/9（本轮当前状态唯一权威判定）；deploy/feasibility-list-verdict.cjs 与 s6-r6-implementation-verdict.cjs 均冻结"
+  },
+  "standingRulings": {
+    "productionBackend": "Node.js 零依赖服务 server/index.js，8787（生产对外唯一后端）",
+    "javaPositioning": "mofeng-boot / mofeng-application，8088，/api/v1/* 仅内部领域计算联调契约，不对外宣称",
+    "releaseWording": "内测 / 演示版",
+    "acceptanceHold": "AC-22.1 / AC-40 / AC-45 / AC-03 / AC-38 及 11 项 ⏸ 一字未改",
+    "staticA11yBaseline": "4867 / 27 / 0 / 4 一字未改，不判无障碍 100% 达标",
+    "javaDClosure": "JAVA_D_CLOSURE_DECIDED_MAINTAIN_READONLY（登记收口非纳入实施）",
+    "javaS5": "越权红线，不进入授权范围；切换生产后端须走 BACKEND-SELECTION.md:40 新选型裁决",
+    "noClaim": "不宣称 Java 通道已打通 / 已纳入生产"
+  },
+  "distinctionFromPriorRounds": {
+    "priorRound_12_19": "两份只读可行性清单汇编：12 项候选动作全部 needsAuthorization=true / decided=false，属「出清单」",
+    "priorRound_12_20": "A11Y-R6 + JAVA-S6 两项 (a) 类逐项授权实施，已完成、零改写、不翻盘",
+    "thisRound": "剩余 9 项 (b)/(c) 类逐项书面授权点单结果登记 + 实施前置条件矩阵；只确定授权范围，零实施"
+  },
+  "pendingDecision": "9 项授权范围已确定但实施前置条件（CONF-01~CONF-05）均未满足；须另起一轮逐项复核风险与既有裁决冲突后才可实施。JAVA-S5 仍为越权红线；A11Y-D4、EVM-D4-A/B/C、Java 历史未决快照、5 项外部依赖、#121 均维持原状。",
+  "note": "本资产为只读登记，不构成架构实施、不构成放行结论、不翻盘任何验收判定；「授权范围」不等于「可立即实施」，AI 未代替项目方判断任何一项的实施可行性。"
+}
