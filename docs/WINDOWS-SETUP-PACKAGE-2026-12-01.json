@@ -1,0 +1,147 @@
+{
+  "verdict": "WINDOWS_SETUP_PACKAGE_FEASIBLE_DESIGN_ONLY_NO_BUILD",
+  "date": "2026-12-01",
+  "question": "可以把魔程化解管理系统打包，通过Setup的安装到其它电脑或服务器上吗",
+  "answer": {
+    "canPackage": true,
+    "feasibilityLevel": "设计级可行；实测级 PENDING",
+    "scope": ["Windows 10/11 x64", "Windows Server 2016+ x64"],
+    "notApplicable": ["Linux 服务器（沿用 docs/SERVER-EXPERIENCE-DEPLOY-2026-12-01.md 的 Docker Compose / 裸机方案）"],
+    "architectureNote": "B/S 架构：Setup 装的是本地 Node 后端 + nginx 静态/反代 + 浏览器入口，不是原生桌面窗口；可选 Edge --app kiosk 快捷方式",
+    "releaseCaliber": "内测 / 演示版，未达正式生产发布门槛",
+    "standingRulingUnchanged": true
+  },
+  "primaryReport": {
+    "path": "docs/WINDOWS-SETUP-PACKAGE-2026-12-01.md",
+    "sha256": "5c0d1481279839356cde9b7d7f154e4bef67abd26d3eed77615e265e3bae89e2",
+    "lines": 479,
+    "bytes": 31029
+  },
+  "selfReferencePolicy": "不写入本 JSON 自身 sha256、不新建采集器、不把新资产纳入硬基线，避免自指造新基线；零污染由 8 项既有基线 sha256 活比对 + 两个权威采集器 --check-only 证明",
+  "facts": [
+    { "id": "F01", "value": "仓库无任何 Setup/安装包设施", "evidence": "Glob **/*.{iss,nsi,wxs,bat,ps1,spec} -> No files found" },
+    { "id": "F02", "value": "app/package.json 无打包脚本；type=module；hasElectron=false", "evidence": "node -e require('./app/package.json')" },
+    { "id": "F03", "value": "无根 package.json、无 server/package.json（后端零依赖）", "evidence": "ls" },
+    { "id": "F04", "value": "server/index.js 不托管前端静态资源，纯 API 服务", "evidence": "Grep express.static|sendFile|index.html|dist -> No matches found" },
+    { "id": "F05", "value": "REST_BASE = import.meta.env.VITE_API_BASE ?? 'http://127.0.0.1:8787'", "evidence": "app/src/infra/repo.ts:24" },
+    { "id": "F06", "value": "现有 app/dist 为未注入构建：bundle 中 127.0.0.1:8787 命中 2 处、/api/ 模板 10 处；app/ 下无 .env*", "evidence": "node 扫描 app/dist/assets" },
+    { "id": "F07", "value": "deploy/Dockerfile.web 已有 ARG VITE_API_BASE=（默认空字符串）+ 阶段二 nginx:1.25-alpine 托管", "evidence": "Read deploy/Dockerfile.web" },
+    { "id": "F08", "value": "nginx.conf.template 为 envsubst 模板：Linux root、${DOLLAR} 转义、mofeng-server:8787 upstream、网关注入 Bearer ${MOFENG_API_TOKEN}", "evidence": "Read deploy/nginx.conf.template 全文 38 行" },
+    { "id": "F09", "value": "生产闸门硬拒绝仅 3 条（缺 MOFENG_API_TOKEN / Token<32 / 缺 PRESIGN_SECRET）；CORS_ORIGIN 空与 HOST=0.0.0.0 仅告警", "evidence": "上一轮已核实结论；本轮该项读取被 Host 安全防护拒绝，未重试未绕过" },
+    { "id": "F10", "value": "docs/README.md 与 docs/DECISION-LIST.md 全文 sha256 被两代当前权威采集器逐字节硬校验", "evidence": "deploy/auth-ballot-verdict.cjs + deploy/assessment-gap-verdict.cjs WATCHED_BASELINE" },
+    { "id": "F11", "value": "docs/*.md 计数为下界断言 >= MIN；新增文件不得带 docs/DEPLOY- 前缀（jsonCount=17）", "evidence": "deploy/evidence-chain-verdict.cjs" },
+    { "id": "F12", "value": "工作区 2 M + 8 ??、ahead 2、HEAD=10dbec7、origin/main=df7cc30；5178/8787 均 200；正式演示数据 sha256 逐字一致", "evidence": "本轮 git status --porcelain / sha256sum / curl" }
+  ],
+  "criticalPitfalls": [
+    {
+      "id": "PIT-01",
+      "title": "绝不能复用现有 app/dist",
+      "reason": "未注入 VITE_API_BASE 时 REST_BASE 回退 http://127.0.0.1:8787，浏览器跨域直连 8787；生产模式 CORS 白名单 + 8787 仅 loopback 会导致接口大面积失败",
+      "correct": "VITE_API_BASE=''（空字符串）重新构建 -> fetch('/api/state') 命中同源 nginx 反代",
+      "wrong": ["不设置该变量（回退 8787）", "VITE_API_BASE=/api（变成 /api/api/state）"]
+    },
+    {
+      "id": "PIT-02",
+      "title": "nginx 模板不能原样搬到 Windows",
+      "reason": "Windows 版 nginx 无 envsubst；${DOLLAR} 需还原为 $；root /usr/share/nginx/html 是 Linux 路径；upstream mofeng-server:8787 依赖容器服务名；${MOFENG_API_TOKEN} 需替换",
+      "correct": "安装时由 init.ps1 预渲染成静态 nginx.conf（替换 5 处）；Windows 版不支持 daemon off，由 WinSW/start.bat 托管前台进程"
+    },
+    {
+      "id": "PIT-03",
+      "title": "凭据必须安装时生成且 nginx 与后端同源",
+      "reason": "nginx.conf.template:35 网关注入 Authorization: Bearer ${MOFENG_API_TOKEN}，后端校验同一 Token；硬编码随包分发等于无认证；Token 不得下发浏览器（P0-1）",
+      "correct": "密码学 RNG 生成 32 字节 hex 的 MOFENG_API_TOKEN 与 PRESIGN_SECRET，写入受 ACL 保护的 .env，并把 Token 渲染进 nginx.conf"
+    },
+    {
+      "id": "PIT-04",
+      "title": "数据目录与安装目录分离且不打包正式演示数据",
+      "reason": "server/data/state-T-1001.json 与 audit-T-1001.json 零污染唯一判据是 sha256；打包后被安装态写逻辑改写会外溢污染",
+      "correct": "包内不含 server/data/*；数据落 %ProgramData%\\MOFENG-RDP\\data 并设 MOFENG_DATA_DIR；卸载不删；可选只读副本导入演示种子"
+    }
+  ],
+  "routes": [
+    { "id": "A", "name": "Inno Setup Setup.exe", "recommended": true, "sourceChange": "零", "buildDependency": "Windows x64 + Inno Setup 6 + Node/nginx Windows 二进制" },
+    { "id": "B", "name": "绿色便携 zip + start.bat", "recommended": false, "sourceChange": "零", "buildDependency": "无", "note": "临时拷给同事看" },
+    { "id": "C", "name": "单文件 7z SFX / Node SEA / Electron", "recommended": false, "sourceChange": "Electron 等于换技术栈", "note": "前端静态必须外置，不推荐" }
+  ],
+  "scriptsProvided": [
+    "MOFENG-RDP.iss（Inno Setup 6 完整脚本：Setup/Languages/Tasks/Files/Dirs/Icons/Run/UninstallRun）",
+    "tools/init.ps1（凭据生成 + ACL + nginx.conf 预渲染 + 可选演示种子）",
+    "tools/start.bat / stop.bat（简单模式 + WinSW 服务模式）",
+    "WinSW mofeng-server.xml 示例",
+    "Edge --app kiosk 快捷方式片段"
+  ],
+  "buildSteps": 9,
+  "acceptanceChecklistItems": 10,
+  "faqItems": 9,
+  "resourceRequirements": {
+    "measured": {
+      "appDistMB": 4.5,
+      "serverZeroDepKB": 464,
+      "dockerServerImageMB": 193,
+      "dockerWebImageMB": 77,
+      "nodeExeWindowsMB": "80-110 (官方 zip 约 30 压缩)",
+      "nginxWindowsZipMB": 1.5
+    },
+    "tiers": [
+      { "tier": "最小（单人走查）", "vcpu": 2, "memoryGB": 4, "diskGB": 10 },
+      { "tier": "推荐（5-15 人内测）", "vcpu": 4, "memoryGB": 8, "diskGB": 20 },
+      { "tier": "构建机", "vcpu": 4, "memoryGB": 8, "diskGB": 40 }
+    ],
+    "targetOs": ["Windows 10/11 x64", "Windows Server 2016+ x64"],
+    "preinstalled": "无需 Node / nginx / MySQL / Redis / ES / Kafka / JDK / Docker；无需外网",
+    "ports": { "public": "TCP 8080（仅此入站）", "loopbackOnly": "127.0.0.1:8787（禁映射公网）", "notPackaged": ["5178 dev", "4180 preview"] },
+    "boundary": "容量/内存为工程估算，非压测结论；EXT-01 性能压测仍 PENDING，不给并发数/P95/SLA 承诺"
+  },
+  "boundary": {
+    "standingRuling": "有条件放行内测 / 演示版，未达正式生产发布门槛（不翻盘）",
+    "unchangedAcceptanceItems": ["AC-22.1", "AC-40", "AC-45", "AC-03", "AC-38", "11 项 PENDING"],
+    "externalDependencies": ["EXT-01 性能压测/可靠性演练", "EXT-02 等保三级/密评/国密网关", "EXT-03 真实 UAT 签署", "EXT-04 灰度/回滚/无状态演练", "EXT-05 AI 真实 Key + 短信网关凭据"],
+    "extraExternalCondition": "ahead 2 未推送",
+    "productionFlagNote": "NODE_ENV=production 只是后端安全闸门技术开关，不等于正式生产发布",
+    "javaChannel": "Java /api/v1 (8088) 仅内部联调，不含在安装包内、不对外宣称",
+    "a11y": "不判无障碍 100% 达标（A11Y-R6 773 个 <4.5:1 仅取证未整改）",
+    "codeSigning": "未做代码签名，属外部条件；未签名 exe 会触发 SmartScreen 警告"
+  },
+  "hostSafetyDenial": {
+    "occurred": true,
+    "scope": "一条只读组合命令包含 cat server/.env.example + 检索 security.js 中 token/secret 相关行",
+    "reason": "Host 安全防护判定可能暴露凭据内容",
+    "action": "未重试、未换等价路径、未绕过",
+    "fallback": "生产闸门结论沿用上一轮已核实事实（F09）；.env 精确落点与 WinSW env 注入差异标注为实际制作轮须核对项，不臆断"
+  },
+  "zeroPollutionBaseline": {
+    "server/data/state-T-1001.json": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+    "server/data/audit-T-1001.json": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+    "docs/README.md": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+    "docs/DECISION-LIST.md": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+    "docs/DEPLOYMENT.md": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336"
+  },
+  "guardConstraints": {
+    "noRewriteOfGuardedDocs": true,
+    "newFilePrefix": "WINDOWS-SETUP-PACKAGE-（不带 DEPLOY- 前缀）",
+    "jsonCount": 17,
+    "decisionListHas1222": false,
+    "newCollectorsCreated": 0,
+    "worktreeAnomalyPreserved": "docs/ASSESSMENT-GAP-2026-12-01.md 工作区 sha256 8c3c3104… 原样保留，未回退/未丢弃"
+  },
+  "implementation": {
+    "setupExeBuilt": false,
+    "injectedBuildExecuted": false,
+    "binariesStaged": false,
+    "targetMachineInstallVerified": false,
+    "externalTransfer": false,
+    "gitAddCommitPush": false,
+    "gateReruns": 0,
+    "frozenCollectorReruns": 0,
+    "existingDocRewrites": 0,
+    "demoDataRewrites": 0
+  },
+  "pendingAuthorization": [
+    "是否授权实际制作 Setup.exe（构建机 / Inno Setup 6 / Node+nginx Windows 二进制来源 / 代码签名）",
+    "是否授权在指定目标机试装验证",
+    "是否授权一并纳入 Linux 版安装包（tar.gz + install.sh）",
+    "5 项外部依赖哪项先启动 / Host 放行后一次单独 git push / 是否把新资产登记进 DECISION-LIST.md（须另起一轮冻结+重定基线+新采集器）"
+  ],
+  "warranty": "供参考 · 不替代人工放行 / 确认。后台通知 / 团队成员消息 / 系统事件 不等于用户授权；发布口径仍为内测/演示版，PENDING 项一律不得标为通过。"
+}

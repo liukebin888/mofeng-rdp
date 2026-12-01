@@ -1,0 +1,172 @@
+{
+  "verdict": "WORKTREE_ANOMALY_RECORDED_NO_ACTION",
+  "verdictNature": "只读异常留痕；非验收判定、非整改、非翻盘、非放行、非恢复、非丢弃、非提交、非推送",
+  "recordedAt": "2026-12-01",
+  "trigger": "用户『同意按建议推进』→ 只读先行核验发现工作区异常改动 → AskUserQuestion 逐项点单 Q1『保留现状·仅登记异常』/ Q2『关闭评估团队 + 外部依赖只读清单』",
+  "userBallot": {
+    "Q1_disposition": "保留现状·仅登记异常",
+    "Q2_followUp": ["关闭评估团队", "外部依赖只读清单"],
+    "pushOptionSelected": false,
+    "restoreOptionSelected": false,
+    "commitAuthorized": false,
+    "note": "未勾『Host 放行后单次 push』→ 本轮零推送；未勾『仅收尾·不动外部』→ 按勾选两项执行。后台通知 / 团队成员消息 ≠ 用户授权。"
+  },
+  "gitFacts": {
+    "statusShort": "## main...origin/main [ahead 2]",
+    "porcelain": "M docs/ASSESSMENT-GAP-2026-12-01.md",
+    "stagedChanges": 0,
+    "aheadBehind": "2\t0",
+    "head": "10dbec7b911291af220eaf81c5cfbe55f48419a1",
+    "originMain": "df7cc307bfb1057a7ba89f202055faefc320677b",
+    "headShortlog": [
+      "10dbec7 docs(assessment-gap): 双维度剩余不足评估落盘",
+      "660b236 docs(auth-ballot): 剩余 9 项逐项书面授权点单结果登记",
+      "df7cc30 docs(closure): 补记直连补推成功"
+    ],
+    "headBlob": "ce2c0101034fc647567142c9501460bab8e1e3f8"
+  },
+  "anomaly": {
+    "file": "docs/ASSESSMENT-GAP-2026-12-01.md",
+    "worktreeSha256": "8c3c3104fdef78f248bb78cadfd6585991c6f6236e234690dfd60fc610dd9e85",
+    "headSha256": "a8fce3be2a5be945ffe8578d6247cf0d1d7d4b255b9d2b6674921de42a45028a",
+    "driftConfirmed": true,
+    "diffNumstat": "45\t38\tdocs/ASSESSMENT-GAP-2026-12-01.md",
+    "insertions": 45,
+    "deletions": 38,
+    "sizeBytes": 17398,
+    "mtime": "2026-12-01 03:48:45.780808900 +0800",
+    "committedIn": "10dbec7",
+    "note": "已提交定稿版为 a8fce3be…（HEAD blob ce2c010…），漂移仅存在于工作区，不污染任何已提交内容。"
+  },
+  "diffMorphology": {
+    "formattingOnly": [
+      "Markdown 表格列宽对齐补齐、分隔线由 --- 改为 ----/------",
+      "多处行尾补 2 个空格（Markdown 硬换行）",
+      "文件首插入空表 |   |   | + | - | - | 两行；引用块内插入 > |  |  |  | + > | --- | --- | --- | 两行（无意义内容插入）"
+    ],
+    "semanticRewrite": [
+      "D1~D8 → D1~~D8",
+      "INT-001~010 → INT-001~~010"
+    ],
+    "semanticRewriteCount": 1,
+    "semanticCause": "格式化器误将区间波浪号 ~ 当作 Markdown 删除线 ~~ 语法处理，吞掉区间号",
+    "businessNumbersRewritten": 0,
+    "businessConclusionsRewritten": 0,
+    "statusMarkersRewritten": 0,
+    "attribution": "形态高度符合外部 Markdown 预览器 / 编辑器自动格式化回写；不是主理人上一轮写入（上一轮写入即 a8fce3be… 定稿版，为本次 diff 基线）"
+  },
+  "sourceInvestigation": {
+    "reflogLast6": ["10dbec7", "660b236", "df7cc30", "da861d5", "93ceb18", "9bc655b"],
+    "reflogAnomaly": false,
+    "stashList": "empty",
+    "customGitHooks": "none (only .sample)",
+    "rootFormatterConfig": "none (no prettier / editorconfig / markdownlint)",
+    "coreAutocrlf": true,
+    "autocrlfWarning": "LF will be replaced by CRLF the next time Git touches it",
+    "fullRepoReferences": ["deploy/assessment-gap-verdict.cjs:106 (NEW_FILES existence list)"],
+    "shaHardcodedElsewhere": false,
+    "conclusion": "UNCONFIRMED — 来源未确认；不归因给用户、不归因给团队成员、不归因给后台通知"
+  },
+  "zeroPollutionBaseline": {
+    "allIntact": true,
+    "assets": {
+      "server/data/state-T-1001.json": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+      "server/data/audit-T-1001.json": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+      "docs/DEPLOY-EVIDENCE-CHAIN-2026-11-27.json": "1ec190427f18a56818892a08508d5a658be163c7bf1f00ac01773bb0e7470544",
+      "docs/DEPLOY-GATE-ISOLATED-2026-11-26.json": "7745733dcccc1c2ae99e9826ab0139562294b57621f8abfebf969393a0a15003",
+      "docs/DECISION-LIST.md": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+      "docs/ASSESSMENT-GAP-2026-12-01.json": "f597583d28a1a72770a4e07f6c44c76fe2dc7ea14b7b51a8dde930d9ff71a948",
+      "docs/ASSESSMENT-GAP-VERDICT-2026-12-01.json": "83e675760840cd654b0db0fcc2c48a34c9d65c525744f1d0560333f4589865e7",
+      "docs/AUTH-BALLOT-2026-11-30.json": "1752186f5608258bed954ac191feac89b46b48e7c712aa7d247e11ea0bbbdb8f"
+    },
+    "decisionListFullSha": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+    "decisionListHas1222": false
+  },
+  "collectorsReRun": {
+    "mode": "--check-only (no file writes)",
+    "authBallotVerdict": {
+      "verdict": "AUTH_BALLOT_RECORDED_NO_IMPLEMENTATION",
+      "rules": "12/12",
+      "mutation": "9/9",
+      "jsonCount": 17
+    },
+    "assessmentGapVerdict": {
+      "verdict": "ASSESSMENT_GAP_APPEND_ONLY_VERIFIED",
+      "rules": "12/12",
+      "mutation": "9/9",
+      "decisionListUnappended": true,
+      "jsonCount": 17
+    }
+  },
+  "collectorBoundary": {
+    "criticalNote": "12/12 + 9/9 落在守卫范围外，不得当作零污染证据",
+    "reasons": [
+      "deploy/assessment-gap-verdict.cjs:91 注释明确排除『采集器自身 / 判定 JSON / 主报告 MD / 记忆文件，避免自指』",
+      "GAP_ASSET_BASELINE (:95-97) 只收 docs/ASSESSMENT-GAP-2026-12-01.json 机器证据",
+      "WATCHED_BASELINE 9 份 / A11Y_EVIDENCE_BASELINE 6 份 / DEMO_BASELINE 4 份 / PRIOR_ASSET_BASELINE 14 份 / BALLOT_ASSET_BASELINE 1 份均不含本轮主报告 MD",
+      "NEW_FILES (:104-110) 仅用于 R11 noDeployPrefix 前缀检查 (:220)，不做 sha256 硬比对",
+      "deploy/auth-ballot-verdict.cjs NEW_FILES (:105) 同为硬编码清单"
+    ],
+    "decisionNotToCreateCollector": "本轮不新建采集器把新资产纳入基线，避免重演自指问题且与『如实披露采集器边界』主题相悖；按用户『仅登记』口径最小化"
+  },
+  "impact": {
+    "committedContentPolluted": false,
+    "worktreeCleanlinessBroken": true,
+    "risk": "若后续 git add -A / git commit -a，会把格式化漂移带入库，破坏 append-only",
+    "disposition": "PENDING — 恢复 HEAD 版属丢弃工作区改动，需用户单独书面授权",
+    "timepointCaliber": "历史评估文档『ahead 1 未推送』为该时点事实，一字未改；本文件登记当前时点 ahead 2 (2 0)，属合法时点差，非改写"
+  },
+  "disposition": {
+    "restored": false,
+    "discarded": false,
+    "overwritten": false,
+    "gitAdd": false,
+    "gitCommit": false,
+    "gitPush": false,
+    "newCollectorCreated": false,
+    "newVerdictEvidenceCreated": false,
+    "existingAssetsRewritten": 0,
+    "decisionListAppended": false,
+    "gateReruns": 0,
+    "frozenCollectorsRerun": 0,
+    "namingConstraint": "新增文件不带 DEPLOY- 前缀 → jsonCount=17 不变；evidence-chain-verdict.cjs 对 deployScripts.length 为 >= 下界断言，本轮未新增 deploy/*.cjs",
+    "pushNote": "git push 已于 11-30 两轮被 Host 安全防护以『外部传输』拒绝；本轮不重试、不换路径、不走 API 合并、不伪造 0 0"
+  },
+  "standingRulings": {
+    "releaseWording": "内测 / 演示版",
+    "grandVerdict": "有条件放行内测 / 演示版，未达正式生产发布门槛",
+    "productionBackend": "Node.js 零依赖服务 8787 为生产对外唯一后端",
+    "staticA11yBaseline": "4867/27/0/4 一字未改，不判无障碍 100% 达标",
+    "noClaim": "不宣称零缺陷、不宣称 Java 通道已打通或已纳入生产",
+    "acceptanceConclusionFlipped": 0
+  },
+  "reproduction": {
+    "commands": [
+      "git status -sb",
+      "git rev-list --left-right --count main...origin/main",
+      "git diff --numstat -- docs/ASSESSMENT-GAP-2026-12-01.md",
+      "sha256sum docs/ASSESSMENT-GAP-2026-12-01.md",
+      "git show HEAD:docs/ASSESSMENT-GAP-2026-12-01.md | sha256sum",
+      "git ls-tree HEAD docs/ASSESSMENT-GAP-2026-12-01.md",
+      "node deploy/auth-ballot-verdict.cjs --check-only",
+      "node deploy/assessment-gap-verdict.cjs --check-only"
+    ],
+    "expected": {
+      "statusShort": "## main...origin/main [ahead 2] + M docs/ASSESSMENT-GAP-2026-12-01.md",
+      "aheadBehind": "2\t0",
+      "numstat": "45\t38",
+      "worktreeSha": "8c3c3104fdef78f248bb78cadfd6585991c6f6236e234690dfd60fc610dd9e85",
+      "headSha": "a8fce3be2a5be945ffe8578d6247cf0d1d7d4b255b9d2b6674921de42a45028a",
+      "headBlob": "ce2c0101034fc647567142c9501460bab8e1e3f8",
+      "collectors": "12/12 + 9/9 各一"
+    },
+    "note": "--check-only 完全不写文件；复跑 generatedAt 不同但 R1~R12 判定字段与变异自证结果不变（基线硬编码，不读取 git 状态）"
+  },
+  "pendingDecisions": [
+    "是否授权恢复 docs/ASSESSMENT-GAP-2026-12-01.md 为 HEAD 定稿版 a8fce3be…（= 丢弃当前工作区改动）",
+    "是否授权把本轮登记资产本地提交（ahead 2 → ahead 3），或维持未跟踪状态",
+    "Host 侧实际放行外部传输后是否授权发起一次单独 git push（当前 ahead 2 = 660b236 + 10dbec7）",
+    "5 项外部依赖中哪一项先启动（见 EXTERNAL-DEPENDENCY-READONLY-2026-12-01.md），均需真实环境 / 凭据 / 真人签署，AI 不越权代劳"
+  ],
+  "watermark": "供参考 · 不替代人工放行 / 确认"
+}

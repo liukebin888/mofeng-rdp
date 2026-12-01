@@ -1,0 +1,74 @@
+{
+  "verdict": "SETUP_EXE_NOT_BUILT_COMPILER_ABSENT",
+  "probedAt": "2026-12-01T18:27:07.416Z",
+  "checks": {
+    "innoSetupCompiler": [
+      {
+        "path": "C:/Program Files (x86)/Inno Setup 6/ISCC.exe",
+        "exists": false,
+        "size": 0
+      },
+      {
+        "path": "C:/Program Files/Inno Setup 6/ISCC.exe",
+        "exists": false,
+        "size": 0
+      },
+      {
+        "path": "C:/Program Files (x86)/Inno Setup 5/ISCC.exe",
+        "exists": false,
+        "size": 0
+      },
+      {
+        "path": "C:/Program Files/Inno Setup 5/ISCC.exe",
+        "exists": false,
+        "size": 0
+      }
+    ],
+    "selfExtractModule": [
+      {
+        "path": "C:/Program Files/7-Zip/7z.sfx",
+        "exists": false,
+        "size": 0
+      },
+      {
+        "path": "C:/Program Files (x86)/7-Zip/7z.sfx",
+        "exists": false,
+        "size": 0
+      },
+      {
+        "path": "C:/Users/Administrator/AppData/Roaming/360Game5/bin/8.1.2.1558/7z.sfx",
+        "exists": false,
+        "size": 0
+      }
+    ],
+    "compressorOnly": [
+      {
+        "path": "C:/Users/Administrator/AppData/Roaming/360Game5/bin/8.1.2.1558/7za.exe",
+        "exists": true,
+        "size": 258984
+      }
+    ],
+    "bundledNodeExe": {
+      "path": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\runtime\\node\\node.exe",
+      "exists": true,
+      "size": 87074816
+    }
+  },
+  "conclusions": {
+    "hasInnoSetupCompiler": false,
+    "has7zSfxModule": false,
+    "hasCompressorOnly": true,
+    "hasBundledNode": true,
+    "canCompileSetupExe": false,
+    "canBuildSfxExe": false,
+    "reason": "本机未安装 Inno Setup 6（ISCC.exe 缺失），亦无 7z.sfx 自解压模块；仅存在 7za.exe 压缩器（只能产出 zip，不能产出可双击安装的 exe）。系统编译器/注入器路径在本会话已被 Host 安全防护明确拒绝两次，联网下载工具链属未授权外部传输。因此本轮不伪造 exe：不把 zip 改名成 .exe，不写占位二进制。"
+  },
+  "deliveredInstead": [
+    "installer/payload/ —— 完整、实测可运行的安装载荷（dry-run 14/14）",
+    "installer/green/MOFENG-RDP-Portable-2.1.0.zip —— 绿色便携版（拷到其它 Windows 电脑解压即用）",
+    "installer/MOFENG-RDP.iss + build-setup.bat —— 在装有 Inno Setup 6 的机器上一键编译出 Setup.exe"
+  ],
+  "noFakeExe": true,
+  "noExternalTransfer": true,
+  "noGitAddCommitPush": true
+}

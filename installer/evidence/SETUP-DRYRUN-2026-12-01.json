@@ -1,0 +1,122 @@
+{
+  "verdict": "SETUP_PAYLOAD_DRYRUN_PASSED_ISOLATED",
+  "ranAt": "2026-12-01T15:09:21.209Z",
+  "scope": "isolated dry-run of installer/payload (NOT a target-machine install verification)",
+  "checks": [
+    {
+      "id": "C01",
+      "name": "载荷完整性",
+      "ok": true,
+      "detail": "11 项齐全"
+    },
+    {
+      "id": "C02",
+      "name": "注入产物零硬编码",
+      "ok": true,
+      "detail": "jsFiles=105 hardcode8787=0 apiHits=26"
+    },
+    {
+      "id": "C03",
+      "name": "后端进程启动",
+      "ok": true,
+      "detail": "{\"ok\":true,\"service\":\"mofeng-rdp-server\",\"version\":\"r2.1.0\",\"multiTenant\":true,\"uptimeSec\":0,\"hasState\":false,\"stateVersion\":null,\"now\":\"2026-12-01T15:09:20.773Z\"}"
+    },
+    {
+      "id": "C04",
+      "name": "网关进程 + 首页品牌",
+      "ok": true,
+      "detail": "status=200 titleHit=true"
+    },
+    {
+      "id": "C05",
+      "name": "静态资源 MIME",
+      "ok": true,
+      "detail": "status=200 ct=application/javascript; charset=utf-8 file=index-ryUMyIE3.js"
+    },
+    {
+      "id": "C06",
+      "name": "SPA 深链回退",
+      "ok": true,
+      "detail": "status=200 fallbackHit=true"
+    },
+    {
+      "id": "C07",
+      "name": "生产闸门 fail-closed",
+      "ok": true,
+      "detail": "status=401 code=UNAUTHORIZED"
+    },
+    {
+      "id": "C08",
+      "name": "后端 Token 校验",
+      "ok": true,
+      "detail": "status=200 ok=true rev=6"
+    },
+    {
+      "id": "C09",
+      "name": "网关注入同源（Token 不下发浏览器）",
+      "ok": true,
+      "detail": "status=200 ok=true rev=6"
+    },
+    {
+      "id": "C10",
+      "name": "网关覆盖伪造头",
+      "ok": true,
+      "detail": "status=200 ok=true"
+    },
+    {
+      "id": "C11",
+      "name": "审计链 chainOk",
+      "ok": true,
+      "detail": "status=200 chainOk=true count=18"
+    },
+    {
+      "id": "C12",
+      "name": "写操作落隔离目录",
+      "ok": true,
+      "detail": "status=200 saved=true rev=7"
+    },
+    {
+      "id": "C13",
+      "name": "SSE 流式反代",
+      "ok": true,
+      "detail": "status=200 ct=text/event-stream; charset=utf-8 doneHit=true"
+    },
+    {
+      "id": "C14",
+      "name": "正式演示数据零污染",
+      "ok": true,
+      "detail": "state=85af15a8c8e8a92f… audit=3727251ba41fa006…"
+    }
+  ],
+  "passed": 14,
+  "failed": 0,
+  "expectedChecks": 14,
+  "fatal": null,
+  "extra": {
+    "apiPort": 18787,
+    "webPort": 18080,
+    "tmpDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-setup-dryrun-DokMDM",
+    "isolatedFiles": {
+      "state": {
+        "exists": true,
+        "size": 238379
+      },
+      "audit": {
+        "exists": true,
+        "size": 8556
+      }
+    },
+    "baseline": {
+      "state": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+      "audit": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+    },
+    "after": {
+      "state": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+      "audit": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+    },
+    "logs": {
+      "backend": "[mofeng-rdp-server] 安全警告：生产模式未配置 CORS_ORIGIN：同源部署可用；跨域请求将被拒绝\n[mofeng-rdp-server] 已启动  http://127.0.0.1:18787\n[mofeng-rdp-server] 安全模式  生产（Token 必填） / CORS 同源（无 CORS 头） / 预签名密钥 外部注入\n[mofeng-rdp-server] 多租户    分文件存储 state-<tenantId>.json / audit-<tenantId>.json（TEN-004）\n[mofeng-rdp-server] 对象存储  按租户前缀分目录 + 短时预签名（TEN-005）\n[mofeng-rdp-server] 异步任务  幂等键 + 租户上下文显式传递（ARC-009）\n[mofeng-rdp-server] 默认租户  T-1001\n[mofeng-rdp-server] 状态文件  C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-setup-dryrun-DokMDM\\data\\state.json\n[mofeng-rdp-server] 审计文件  C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-setup-dryrun-DokMDM\\data\\audit.json\n[mofeng-rdp-server] 已有状态  （空，待前端播种）\n[mofeng-rdp-server] 审计链    0 条 / 校验 连续\n",
+      "gateway": "[mofeng-web] 已启动  http://127.0.0.1:18080/\n[mofeng-web] 静态目录  F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\web\n[mofeng-web] API 上游  http://127.0.0.1:18787 （网关注入 Bearer，Token 不下发浏览器）\n[mofeng-web] 安全模式  fail-closed（缺 MOFENG_API_TOKEN 拒绝启动）\n"
+    }
+  }
+}

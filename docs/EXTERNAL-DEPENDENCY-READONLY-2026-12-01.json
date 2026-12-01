@@ -1,0 +1,128 @@
+{
+  "verdict": "EXTERNAL_DEPENDENCY_READONLY_LIST_NO_IMPLEMENTATION",
+  "verdictNature": "只读准备清单；非验收判定、非整改、非翻盘、非放行、非启动、非实施、非宣称达标",
+  "recordedAt": "2026-12-01",
+  "trigger": "用户逐项点单 Q2『外部依赖只读清单』（与『关闭评估团队』同批勾选；未勾『Host 放行后单次 push』→ 本轮零推送）",
+  "caliberSource": "docs/ASSESSMENT-GAP-2026-12-01.json → mergedFindings.externalDependencies / extraExternalCondition / redlines / standingRulings（逐字沿用，零改写）",
+  "items": [
+    {
+      "id": "EXT-01",
+      "title": "性能压测与可靠性演练缺失",
+      "status": "外部依赖",
+      "marker": "⏸",
+      "evidence": "ACCEPTANCE-MATRIX.md:25-26,82-84,89 AC-03（5000 并发 / P95≤800ms / P99≤2s / 成功率≥99.9%）、AC-03.1、AC-38、AC-39、AC-40（RTO≤4h / RPO≤15min / 切换≤60s）、AC-45 全标 ⏸；EXPERT-REVIEW-RECHECK-2026-11-23.md:56,67「零压测资产、无 RTO/RPO 演练，11-10 结论维持」；GAP-ANALYSIS.md:89 NFR-007 无实测值、:97 OPS-006 未实现",
+      "blocks": "AC-03/03.1/38/39/40 共 5 条 AC 不得判通过；ACCEPTANCE-MATRIX.md:15 明令不得以单测替代",
+      "gap": "真实压测环境（并发发生器、被测部署）、RTO/RPO 演练窗口、监控采集链路",
+      "inputProvider": "项目方 / 真实压测环境",
+      "aiReadOnlyPreparation": ["整理 AC-03/03.1/38/39/40/45 判据表", "整理压测脚本调用方式清单", "标注 ACCEPTANCE-MATRIX.md:15『不得以单测替代』约束"],
+      "aiRedlines": ["不生成伪造压测报告", "不把单测/冒烟/e2e 结果外推为性能指标", "不改 ⏸ 为通过"],
+      "acceptanceCriteria": "真实环境压测报告（含 P95/P99/成功率实测值）+ RTO/RPO 演练记录；无报告即维持 ⏸"
+    },
+    {
+      "id": "EXT-02",
+      "title": "等保三级 / 密评 / 国密网关实测未做",
+      "status": "外部依赖",
+      "marker": "⏸",
+      "evidence": "ACCEPTANCE-MATRIX.md:68-69 AC-24（国密套件占比 100% / 库内密文）、AC-25（等保符合项≥90% / 密评四项全合规）⏸；GAP-ANALYSIS.md:32-34 NFR-009/010 测评未启动、SEC-012 网关未部署；EXPERT-REVIEW-RECHECK-2026-11-23.md:68「C-30 如实判 FAIL」；DEPLOYMENT.md:141-189,186-189 国密网关待办（外部依赖，非代码阻塞）",
+      "blocks": "合规以有资质机构报告为证据，无报告即 FAIL；应用层合规配套已闭环，只缺外部验证",
+      "gap": "有资质测评机构报告、国密 TLS 网关部署与实测",
+      "inputProvider": "有资质测评机构 / 运维",
+      "aiReadOnlyPreparation": ["整理合规证据物清单", "标注『应用层合规配套已闭环，只缺外部验证』边界"],
+      "aiRedlines": ["不出具/模拟测评结论", "不把 CA 双证书 ⏸ 改判", "不宣称密评达标"],
+      "acceptanceCriteria": "有资质机构报告；无报告即 FAIL"
+    },
+    {
+      "id": "EXT-03",
+      "title": "真实 UAT 签署与试点报告缺失",
+      "status": "外部依赖",
+      "marker": "⏸",
+      "evidence": "ACCEPTANCE-MATRIX.md:3,10-13 85 条 AC = 36 通过 / 38 有条件通过 / 11 ⏸（61 主准则 + 24 子检查点）；:4「选通过必须上传证据物，只填结论不填证据视为无效」、:64 AC-21 ⏸；EXPERT-REVIEW-RECHECK-2026-11-23.md:54,69「85 条 AC 无真人签署」；TEST-REVIEW-EXPERT-TEAM-2026-11-10.md:34,90",
+      "blocks": "38 条有条件通过无真人签署不得升级为通过；AI 不代签、不臆造试点结论",
+      "gap": "38 条有条件通过的真人签署、试点单位试点报告",
+      "inputProvider": "真人签署者 / 试点单位",
+      "aiReadOnlyPreparation": ["整理待签署清单与证据物模板索引"],
+      "aiRedlines": ["不代签", "不臆造试点结论", "不把 38 条升级为通过"],
+      "acceptanceCriteria": "真人签署 + 证据物齐备；无签署即维持『有条件通过』"
+    },
+    {
+      "id": "EXT-04",
+      "title": "真实编排环境灰度 / 回滚 / 无状态演练记录缺失",
+      "status": "外部依赖",
+      "marker": "⏸",
+      "evidence": "DEPLOY-ROLLBACK-DRILL-2026-11-25.md:4 判定 PASS_LOCAL_DRILL_ONLY「本地单机编排环境自证，AC-22.1/40/45 维持 ⏸」；:63-65 attempt1 FAIL（脚本把 201 Created 当失败）/ attempt2 判定无效（sampleCount=4、无失败样本却标 PASS）/ attempt3 有效（sampleCount=91 / failSampleCount=5 / outageMs=2749ms）三份留痕原样保留；ACCEPTANCE-MATRIX.md:65-66,89 AC-22 / AC-22.1 / AC-45 ⏸",
+      "blocks": "机制层 approveChange 可回滚 ≠ 真实编排环境演练；本地演练不得冒充",
+      "gap": "真实编排（生产同构）环境、灰度与回滚演练窗口",
+      "inputProvider": "运维 / 项目方",
+      "aiReadOnlyPreparation": ["整理三份 attempt 留痕的判定口径", "标注『机制层 approveChange 可回滚 ≠ 真实编排环境演练』"],
+      "aiRedlines": ["不把本地演练冒充真实编排演练", "不改写三份历史留痕", "不翻盘 PASS_LOCAL_DRILL_ONLY"],
+      "acceptanceCriteria": "真实编排环境演练记录（含灰度 / 回滚 / 无状态切换）；本地演练不得冒充"
+    },
+    {
+      "id": "EXT-05",
+      "title": "AI 真实模型 Key / 短信网关凭据未注入",
+      "status": "外部依赖",
+      "marker": "⏸",
+      "evidence": "AI-INTEGRATION.md:3-4「网关 / 越权过滤 / 水印 / 审计留痕 / SSE 全部就绪，唯一缺调用凭据」、:90-93 无 Key 时如实 exit 2「未接通」绝不报喜、:107 realModel:false 占位降级；CI-PIPELINE.md:34,115 verify-wma.js --self-test/--mock 三态自证 PASS 但真实 Key 仍 ⏸；GAP-ANALYSIS.md:55 AIA-008/009/015",
+      "blocks": "AI 章准确率≥90%（AC-19 有条件通过）与真实短信链路不可验证；未取得 realModel:true 前不升级结论",
+      "gap": "用户自行提供的真实模型 Key（仅 sessionStorage + 内存，不落库 / 不入审计 / 不入 git）、短信网关凭据",
+      "inputProvider": "用户本人",
+      "aiReadOnlyPreparation": ["确认 server/scripts/verify-wma.js 存在", "整理 --self-test / --mock 与真实模式的口径区别", "标注『realModel 仅真实调用成功后才为 true』"],
+      "aiRedlines": ["不代用户索取 / 保管 / 落库 Key", "不把 --self-test/--mock PASS 说成已接通", "不把 realModel:false 改判"],
+      "acceptanceCriteria": "真实调用成功且 realModel:true；凭据到位前维持 ⏸ 与占位降级"
+    }
+  ],
+  "extraExternalCondition": {
+    "id": "OPS-EXT-01",
+    "title": "本地治理资产未推送",
+    "status": "外部条件（运维）",
+    "assessmentTimepointFact": "HEAD 660b236，ahead 1，origin/main = df7cc30；git push 两次被 Host 安全防护以「外部传输」拒绝（2026-11-30 两轮）",
+    "registryTimepointFact": "HEAD 10dbec7，ahead 2（2 0），origin/main = df7cc30；本轮用户未勾 push，故零推送",
+    "caliberNote": "两者为合法时点差，评估时点事实一字未改，非改写",
+    "blocks": "不改任何历史证据；推送通道由项目方决定，本轮不重试、不换路径、不走 API 合并"
+  },
+  "redlines": [
+    {
+      "id": "RL-01",
+      "title": "JAVA-S5：Java /api/v1 真实打通验证 / 生产注入 / 网关改造，及「把 Java 纳入生产对外链路」",
+      "status": "越权红线",
+      "disposition": "不实施、明确越权；生产对外唯一后端仍是 Node 8787，Java 仅内部联调"
+    },
+    {
+      "id": "RL-02",
+      "title": "A11Y-R1/R2：翻盘达标结论 / 强行 DOM 补丁 = 篡改取证样本；A11Y-D4 判定口径变更",
+      "status": "越权红线",
+      "disposition": "维持不实施；须用户另起一轮单独、显式书面确认推翻旧裁决并重定历史证据口径"
+    }
+  ],
+  "zeroImplementation": {
+    "itemsStarted": 0,
+    "credentialsInjected": 0,
+    "signaturesForged": 0,
+    "drillsImpersonated": 0,
+    "acceptanceConclusionFlipped": 0,
+    "historicalEvidenceRewritten": 0,
+    "historicalNumbersRewritten": 0,
+    "gateReruns": 0,
+    "frozenCollectorsRerun": 0,
+    "gitPushAttempts": 0,
+    "namingConstraint": "新增文件不带 DEPLOY- 前缀 → jsonCount=17 不变",
+    "note": "只列只读准备清单，不执行任何压测 / 测评 / 签署 / 演练 / 凭据注入"
+  },
+  "standingRulings": {
+    "releaseWording": "内测 / 演示版",
+    "grandVerdict": "有条件放行内测 / 演示版，未达正式生产发布门槛",
+    "acDistribution": "85 条 AC = 36 通过 / 38 有条件通过 / 11 ⏸（不变）",
+    "unchangedAcceptance": "AC-22.1 / AC-40 / AC-45 / AC-03 / AC-38 及 11 项 ⏸ 一字未改",
+    "staticA11yBaseline": "4867/27/0/4 保持原样不改为 0，不判无障碍 100% 达标",
+    "productionBackend": "Node.js 零依赖服务 server/index.js 8787 为生产对外唯一后端；Java /api/v1 仅内部联调、不对外宣称",
+    "noClaim": "不宣称零缺陷、不宣称已正式生产发布、不宣称 Java 通道已打通或已纳入生产",
+    "externalDependencyDiscipline": "⏸ 外部依赖项一律不得标记为『通过』"
+  },
+  "pendingDecisions": [
+    "5 项外部依赖中哪一项先启动（须用户逐项书面点单）",
+    "每项启动前明确：外部条件由谁提供、验收判据、允许 AI 做到哪一步（只读准备 / 脚本编排 / 不介入）",
+    "Host 侧实际放行外部传输后，是否授权一次单独 git push（当前 ahead 2）",
+    "任何涉及推翻 RL-01 / RL-02 的请求，须另起一轮单独显式书面确认"
+  ],
+  "watermark": "供参考 · 不替代人工放行 / 确认"
+}

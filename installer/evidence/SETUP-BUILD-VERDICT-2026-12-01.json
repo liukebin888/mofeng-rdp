@@ -1,0 +1,116 @@
+{
+  "verdict": "SETUP_BUILD_DELIVERED_PAYLOAD_VERIFIED_PORTABLE_ZIP_VERIFIED_SETUP_EXE_PENDING_COMPILER",
+  "verifiedAt": "2026-12-01T18:28:43.435Z",
+  "releaseCaliber": "内测 / 演示版，未达正式生产发布门槛（不翻盘）",
+  "summary": {
+    "setupExeBuilt": false,
+    "setupExeReason": "本机未安装 Inno Setup 6（ISCC.exe 缺失），亦无 7z.sfx 自解压模块；仅存在 7za.exe 压缩器（只能产出 zip，不能产出可双击安装的 exe）。系统编译器/注入器路径在本会话已被 Host 安全防护明确拒绝两次，联网下载工具链属未授权外部传输。因此本轮不伪造 exe：不把 zip 改名成 .exe，不写占位二进制。",
+    "payloadBuilt": true,
+    "payloadDryRun": "14/14",
+    "portableZipBuilt": true,
+    "portableZipEntries": 211,
+    "portableZipBytes": 36241168,
+    "portableZipSha256": "4c10474bc8829b5d5ce420b43bf594ff934fe9b01271d0b2cd8bb9fb4a46c404",
+    "oneClickCompileEngineering": true,
+    "noFakeExe": true,
+    "noExternalTransfer": true,
+    "noGitAddCommitPush": true,
+    "noGateRerun": true,
+    "noHistoricalRewrite": true
+  },
+  "rules": [
+    {
+      "id": "R01",
+      "name": "注入构建零硬编码",
+      "ok": true,
+      "detail": "jsFiles=105 hardcode=0 apiHits=26"
+    },
+    {
+      "id": "R02",
+      "name": "隔离 dry-run 14/14",
+      "ok": true,
+      "detail": "verdict=SETUP_PAYLOAD_DRYRUN_PASSED_ISOLATED passed=14/14 failed=0"
+    },
+    {
+      "id": "R03",
+      "name": "生产闸门/同源/审计/写隔离/零污染关键项",
+      "ok": true,
+      "detail": "C07,C09,C10,C11,C12,C14 全 PASS"
+    },
+    {
+      "id": "R04",
+      "name": "dry-run 前后正式演示数据一致",
+      "ok": true,
+      "detail": "state=85af15a8c8e8a92f… audit=3727251ba41fa006…"
+    },
+    {
+      "id": "R05",
+      "name": "绿色版 ZIP 逐条自检",
+      "ok": true,
+      "detail": "entries=211 verified=211 zipBytes=36241168"
+    },
+    {
+      "id": "R06",
+      "name": "ZIP 与现场载荷逐文件一致",
+      "ok": true,
+      "detail": "checked=211 mismatch=0"
+    },
+    {
+      "id": "R07",
+      "name": "组装快照→最终载荷时点差异如实登记",
+      "ok": true,
+      "detail": "manifest(组装阶段)=204 final(增 7 个脚本/说明)=211 差=7；manifest 未改写"
+    },
+    {
+      "id": "R08",
+      "name": "Setup.exe 未产出且原因如实",
+      "ok": true,
+      "detail": "ISCC=false 7z.sfx=false 7za=true"
+    },
+    {
+      "id": "R09",
+      "name": "installer 根目录无伪造 exe",
+      "ok": true,
+      "detail": "exeCount=0"
+    },
+    {
+      "id": "R10",
+      "name": "一键编译工程齐备",
+      "ok": true,
+      "detail": "7 项齐备"
+    },
+    {
+      "id": "R11",
+      "name": ".iss 为 UTF-8 BOM（中文不乱码）",
+      "ok": true,
+      "detail": "bom=efbbbf"
+    },
+    {
+      "id": "R12",
+      "name": "5 项守卫基线 sha256 零改写",
+      "ok": true,
+      "detail": "5/5 逐字一致"
+    },
+    {
+      "id": "R13",
+      "name": "jsonCount 保持 17",
+      "ok": true,
+      "detail": "jsonCount=17（新增文件不带 DEPLOY- 前缀）"
+    },
+    {
+      "id": "R14",
+      "name": "DECISION-LIST 未 append §12.22",
+      "ok": true,
+      "detail": "has12.22=false"
+    }
+  ],
+  "passed": 14,
+  "failed": 0,
+  "evidenceFiles": [
+    "installer/evidence/PAYLOAD-MANIFEST-2026-12-01.json",
+    "installer/evidence/SETUP-DRYRUN-2026-12-01.json",
+    "installer/evidence/PORTABLE-BUILD-2026-12-01.json",
+    "installer/evidence/TOOLCHAIN-PROBE-2026-12-01.json",
+    "installer/evidence/SETUP-BUILD-VERDICT-2026-12-01.json"
+  ]
+}

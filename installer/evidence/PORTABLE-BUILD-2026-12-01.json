@@ -1,0 +1,1281 @@
+{
+  "verdict": "PORTABLE_ZIP_BUILT_AND_SELFVERIFIED",
+  "builtAt": "2026-12-01T15:11:14.522Z",
+  "zipPath": "installer/green/MOFENG-RDP-Portable-2.1.0.zip",
+  "zipBytes": 36241168,
+  "zipSha256": "4c10474bc8829b5d5ce420b43bf594ff934fe9b01271d0b2cd8bb9fb4a46c404",
+  "entryCount": 211,
+  "verifiedEntries": 211,
+  "sourceTotalBytes": 91757496,
+  "zipPrefix": "MOFENG-RDP/",
+  "entryPoint": "MOFENG-RDP/START-PORTABLE.bat",
+  "note": "ZIP 由 Node 内置 zlib 生成并逐条目 inflate + CRC + sha256 自检；非占位文件，非 exe 冒充。",
+  "entries": [
+    {
+      "name": "MOFENG-RDP/conf/nginx.conf.template",
+      "size": 1441,
+      "method": 8,
+      "sha256": "dde070fc611ceaff342b2601bead8a189198312c20d4a2ae8be4c17ed1ee1dc6"
+    },
+    {
+      "name": "MOFENG-RDP/docs/USER-GUIDE-2026-12-01.md",
+      "size": 22205,
+      "method": 8,
+      "sha256": "9cbd4ffb0365625b3e00d0dd0241e7ba204bfaae228101f3db5dfca882d18bb7"
+    },
+    {
+      "name": "MOFENG-RDP/docs/WINDOWS-SETUP-PACKAGE-2026-12-01.md",
+      "size": 31029,
+      "method": 8,
+      "sha256": "5c0d1481279839356cde9b7d7f154e4bef67abd26d3eed77615e265e3bae89e2"
+    },
+    {
+      "name": "MOFENG-RDP/README-PORTABLE.md",
+      "size": 5792,
+      "method": 8,
+      "sha256": "5c478f0fef148a34b972f79573c1ee9e0276ab4ad6d5d4c9bd57ba75e16a53ac"
+    },
+    {
+      "name": "MOFENG-RDP/runtime/node/node.exe",
+      "size": 87074816,
+      "method": 8,
+      "sha256": "ae1a50511be58e987483fdbc12125407443926d2d394669ade2352776e920dd3"
+    },
+    {
+      "name": "MOFENG-RDP/seed/audit-T-1001.json",
+      "size": 8087,
+      "method": 8,
+      "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+    },
+    {
+      "name": "MOFENG-RDP/seed/state-T-1001.json",
+      "size": 238379,
+      "method": 8,
+      "sha256": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f"
+    },
+    {
+      "name": "MOFENG-RDP/server/.env.example",
+      "size": 2235,
+      "method": 8,
+      "sha256": "0e82f2b3d08a41ec11b369bcc2c30b48e02ee8a7301e1bdaba7dd7cc086ebd2a"
+    },
+    {
+      "name": "MOFENG-RDP/server/index.js",
+      "size": 50051,
+      "method": 8,
+      "sha256": "a9c3425dbd4c1f394bd81f04885cb1644182f5f7afd3b8603582261af4f6fb77"
+    },
+    {
+      "name": "MOFENG-RDP/server/security.js",
+      "size": 5115,
+      "method": 8,
+      "sha256": "e188cab531ea9412ae2b83a3f76e4d34214d32d3cec95492e89ac2c5d59df999"
+    },
+    {
+      "name": "MOFENG-RDP/START-PORTABLE.bat",
+      "size": 563,
+      "method": 8,
+      "sha256": "44f132ee9a4d5418c68211012061fd4c74c6bf496078225cebc9d036af0d6061"
+    },
+    {
+      "name": "MOFENG-RDP/tools/init-runtime.ps1",
+      "size": 2570,
+      "method": 8,
+      "sha256": "041d3950d2a2923c16c97cc4c2c5ac17ba2069ff95cd191688b6aa8297bcd734"
+    },
+    {
+      "name": "MOFENG-RDP/tools/serve.js",
+      "size": 5632,
+      "method": 8,
+      "sha256": "34025b9b4b64997841a0b8c4990429e548d2d8cb8a4801f9aabc316d768d9389"
+    },
+    {
+      "name": "MOFENG-RDP/tools/start.bat",
+      "size": 2072,
+      "method": 8,
+      "sha256": "1d9fbc8ed173bc2dc32df14abd6d8e9b5c4c5887cb4aeafcf0bf7e3a112c8bd8"
+    },
+    {
+      "name": "MOFENG-RDP/tools/stop.bat",
+      "size": 292,
+      "method": 8,
+      "sha256": "adf5f285c53c88d0658faedb2054279259792c89cd3baf973d8fee2e133383df"
+    },
+    {
+      "name": "MOFENG-RDP/tools/wait-ready.cjs",
+      "size": 1090,
+      "method": 8,
+      "sha256": "b1e32aa47f492c8b24f1373face31c91251a65fc18c2106b63ea172157b10904"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AiAssistView-aXVYNpvY.css",
+      "size": 756,
+      "method": 8,
+      "sha256": "6ffaa42924264e69deb373113a39c26c6bd05d0c63ff8c532da69d4684ae9916"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AiAssistView-BSMNQhfo.js",
+      "size": 6712,
+      "method": 8,
+      "sha256": "ff69d7b944a76a5f604397ecd10872a67d2334e4cce0da6144f15d4abd1094e5"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AiChatPanel-CYYrdCfF.js",
+      "size": 10938,
+      "method": 8,
+      "sha256": "7f5e42988a7dae610323f05b95b6620ac17e86076c1dc30f26097e2d21e7ec05"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AiChatPanel-FdGv8Y9b.css",
+      "size": 3633,
+      "method": 8,
+      "sha256": "b258ca7ed369979b1c733acc7a3275b71c473a2c7c413c762699bf52c13d40a9"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AnalysisView-BH__APWc.css",
+      "size": 428,
+      "method": 8,
+      "sha256": "896f1dd12a5d8b8cb27c8230e112671d95a84623603c42d6f6d473a13c4d4477"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AnalysisView-DILJXidW.js",
+      "size": 7322,
+      "method": 8,
+      "sha256": "4fa30b17d211729b659000458e408322afdef7796f28b3f4e64b21a1a0bcbba0"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ApplyView-BXUs4PZQ.css",
+      "size": 1092,
+      "method": 8,
+      "sha256": "9410bdc79108290290c6d2c73e3329896790bf56d92610c417cc81b3ac9b7d49"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ApplyView-D22BXzc5.js",
+      "size": 14115,
+      "method": 8,
+      "sha256": "57dbd9207bac131c0c807c622867b22a6f66b8ea3cc288a224ae588cf84c6123"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ApprovalsView-B_W6i2qD.css",
+      "size": 652,
+      "method": 8,
+      "sha256": "79afdb79d814ffb292b20a85df4f48f556e3634d729825abe77d51410f25037a"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ApprovalsView-CP5jUcZq.js",
+      "size": 6631,
+      "method": 8,
+      "sha256": "6b66f52ec2500f190474ca573c443c2dc51e88524bf9314d5478051aa3e21273"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ApqpFlowView-Bxy-nM87.css",
+      "size": 3468,
+      "method": 8,
+      "sha256": "198627b391001d620b7995b5f2ca0abd30b271114751cd8071e65742bcedc18e"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ApqpFlowView-CiMaP5Fx.js",
+      "size": 22409,
+      "method": 8,
+      "sha256": "88a5822c2719354252d83873bd678c308aaa8c1cf6dbc393897ab58c33234726"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AuditLogView-_SJK86a4.js",
+      "size": 4530,
+      "method": 8,
+      "sha256": "72fb2b7af286bf41f5e02e1692f58d0fdd65347031eab694096bdcfa19ae8742"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AuditLogView-BILZdlFR.css",
+      "size": 542,
+      "method": 8,
+      "sha256": "42639bbd61724526d2d1fa38ed9a9348b93d1f2fa7186fc3ca16040aa8227296"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AuditReportView-DvhH-qf0.js",
+      "size": 7997,
+      "method": 8,
+      "sha256": "4f5aac878f4b04b3401a06fa424d278f7b9dbc65600eb697b4001aadda86882a"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/AuditReportView-DZXSD1bW.css",
+      "size": 460,
+      "method": 8,
+      "sha256": "2f65e6cf9bf90f72ef786c5b8be134aa8919b84ccd26633b249073087907b3aa"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/BaselineView-B0sDXkzb.js",
+      "size": 3752,
+      "method": 8,
+      "sha256": "4a434abea8544536be205a7e0d01114ad9798e4170eeafe170ff400394d0a652"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/BaselineView-DzoUl_kG.css",
+      "size": 416,
+      "method": 8,
+      "sha256": "72db29fa6b388438927c08b62d4fefaaa6e846918883fe2e4ec69a79ee6e5e3b"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/CalendarView-CcScAh26.js",
+      "size": 6234,
+      "method": 8,
+      "sha256": "2dcc986d69acc071842cea3c344b088e5b99e3aa5dfbd1dfbb6c163e564d9b9b"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/CalendarView-lW8EYB4L.css",
+      "size": 60,
+      "method": 0,
+      "sha256": "9d49bdc5233470fa908ea85eab785c384107ced6abe551197ebb544faee63dad"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ChangeView-D0r-v1kL.css",
+      "size": 154,
+      "method": 8,
+      "sha256": "0055fc4c63425882bc781ae19eb16d8acd4753f3d740555ce887940b775bc9f5"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ChangeView-DbJacXN-.js",
+      "size": 3372,
+      "method": 8,
+      "sha256": "007e11f004753e0de2d73b5e85850ab31299b757607edff036d8eb13aa4c368c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ConfigView-BWleTTF5.css",
+      "size": 384,
+      "method": 8,
+      "sha256": "6be7acfc39a8a0efefbdb845474b604d38f85174c8ce91f164669fdd624afa92"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ConfigView-rij8CVa_.js",
+      "size": 5889,
+      "method": 8,
+      "sha256": "2d77552ef886eb1bb01cdb2e7e839328561810bb30ec5380b73ef563819590bd"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ConsistencyProbeView-CCAKEeGt.js",
+      "size": 12066,
+      "method": 8,
+      "sha256": "6a1f97c760c9f590589de0d129fb92aebf56a8f7ab5b58d83df095c5c3c1d6c2"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ConsistencyProbeView-DntbNETe.css",
+      "size": 595,
+      "method": 8,
+      "sha256": "03129b4b8600de758b26e0196604247190d526e71afc0be018508e756a26fb18"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/CostSheetView-BsMtgHms.js",
+      "size": 5345,
+      "method": 8,
+      "sha256": "7a466ff1ef84f2bf4d0fc67933072a4daa36e8579014f17eb441f70321ababc3"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/CostSheetView-RGEcnvvE.css",
+      "size": 331,
+      "method": 8,
+      "sha256": "3dce41c79df64d0063d62feb587807851ac30b969869735cc758d791b38bf0f9"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/CriteriaView-C9_cwJLa.js",
+      "size": 3480,
+      "method": 8,
+      "sha256": "1be4948ff7eb720bb23a8e09cde65f38fef15aa8adf0b1570f3524facfe47ed4"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/CriteriaView-CVu_YzYe.css",
+      "size": 495,
+      "method": 8,
+      "sha256": "b90a3c8c46335058ad3d56894d6508c5f5a3e6d03cb98c804541c1dc2df000b4"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/CustomerView-C7ygp2M4.js",
+      "size": 7440,
+      "method": 8,
+      "sha256": "f67b0d4d28ca863b39c78deb770ba1480ada666994e4c315b4097f3c2aa2461f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/CustomerView-YgE6PbuP.css",
+      "size": 181,
+      "method": 8,
+      "sha256": "8726c9d42c2d14ab85cb3e664cd4f64bde72b2017f98f45cd11a5ef2b8d1f931"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DashboardView-DIS-a3zG.css",
+      "size": 478,
+      "method": 8,
+      "sha256": "dcac9170316565672e10225833a72c8214865ab0c445ceba754491ae32523aee"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DashboardView-DrWaPzVG.js",
+      "size": 6836,
+      "method": 8,
+      "sha256": "fc589efea145dac279debb6e8c1d66e68656c179beccecbf5bfe3e257339e177"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DeliverableControlView-BCOvoc8t.js",
+      "size": 38398,
+      "method": 8,
+      "sha256": "442bc2c39e6befe740e7c54ede477cef6c025841049bb54c1ec69313742b90d3"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DeliverableControlView-COrz7Uh2.css",
+      "size": 417,
+      "method": 8,
+      "sha256": "5f75e8484976a917428575ead8868d18e01aec035200a314ba9cb3de18c8e1df"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DeliverableView-DbXdqWn3.js",
+      "size": 5554,
+      "method": 8,
+      "sha256": "1d819978cd8bfbb279dc37087f9e5f6156165b9b4b7804db4510aea2b409709f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DeliverableView-DqayScMJ.css",
+      "size": 448,
+      "method": 8,
+      "sha256": "35e29518aa1e43dc1ce17ca31ea3d39970a78842c53aed8ab5d79d0df862276e"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DeviationView-5rMu_sOO.css",
+      "size": 784,
+      "method": 8,
+      "sha256": "cafc6b99ead6289a6c42083153f275eaa92dff5c93e6bb588d96f0bcede8748d"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DeviationView-AMFLBQZJ.js",
+      "size": 4318,
+      "method": 8,
+      "sha256": "2d7c6cc77f7781b7b6f1a2ad63f5e20efa233b82df50e11cdcf05899991092e1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DictView-BEcNfmSR.js",
+      "size": 11257,
+      "method": 8,
+      "sha256": "648c80a26f238a23b9580c65ebfec0fe8729ded6960bad9e06bf2b71afe7be11"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DictView-NlCJg4GL.css",
+      "size": 301,
+      "method": 8,
+      "sha256": "9b421860adade97070047e9e899031f264ad48ea6fa19c03b206ccaa60dbc1ed"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DocView-BauKjF91.css",
+      "size": 517,
+      "method": 8,
+      "sha256": "7e306618d3fd93b466a7e464ccbc5d22c7ea6088b51463e5d1609b8287fb2a55"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/DocView-BXLu4s2E.js",
+      "size": 10609,
+      "method": 8,
+      "sha256": "3f682398466ebd527914b12937138c7087a3157b2861597961fcc6c8ee409a79"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/EbomView-6PCY6gea.js",
+      "size": 4133,
+      "method": 8,
+      "sha256": "7d790ddc40b463b11b95853f5d182dcd94580ce811330c578bd32cf51d232b6c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/EbomView-bi479G-V.css",
+      "size": 266,
+      "method": 8,
+      "sha256": "b950d8e5d56a072cf508e7c0ef042cdbe9bad3830a4fe0e04046d991e70ef9cb"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/EcrView-48Kv94sJ.js",
+      "size": 5428,
+      "method": 8,
+      "sha256": "1f14c55c06dbfd5b0564a52558427a1477bd35ad76571b15b8e179daae6b1d29"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/EcrView-iE3ghBGY.css",
+      "size": 585,
+      "method": 8,
+      "sha256": "801267f83bf45f3d0b433909d559598f21559659686bd47d011b1a4ff5770399"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/EpsView-B8sdXC5Y.js",
+      "size": 3204,
+      "method": 8,
+      "sha256": "80eaaf65c40a09f7f7050f785ff1e42ab4755aa597baec6afdd5ebf5f51c5fc8"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/EvmView-CFWxqTUc.js",
+      "size": 7758,
+      "method": 8,
+      "sha256": "b805dbfbf556d45d17e83350b04edfa497335f51da3bd0ff10b9ddfe8f1edf16"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/EvmView-CWbprNzv.css",
+      "size": 627,
+      "method": 8,
+      "sha256": "41dcf23e272274cb3a2b5b6464b5de33e8e87dc8d371a0eb1f1b131e3940f4c8"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/exportCsv-Dl1jhKIW.js",
+      "size": 601,
+      "method": 8,
+      "sha256": "8f6bc727cbeca1b0f27b881bdde2b9cf50fa244a2939ea4b78f89b5628aa48ea"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/exportXlsx-ZNMQBTok.js",
+      "size": 607,
+      "method": 8,
+      "sha256": "5e11c91db9b827d6e05eb8c9052862e812c1be111fa483554f8c29a37829081e"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ExternalPartApprovalView-CTSfybpR.js",
+      "size": 19255,
+      "method": 8,
+      "sha256": "8d04ed389d71281ce026cf40edc8a4b9e6fc2dc7e55304297e84b6707a06fb30"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ExternalPartApprovalView-DvAtXnUT.css",
+      "size": 3036,
+      "method": 8,
+      "sha256": "6652c3c2a16009f312aeb4ec04af0721f2839c5422479df8beba4028aca660f2"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/GateConsistencyView-BEkMhumJ.js",
+      "size": 3300,
+      "method": 8,
+      "sha256": "f6e1e9d923ce0aaff212e064ed0cba39fa43962b7cef3f9ecf6cf24ea2b52bbf"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/GateConsistencyView-DmdJ35rX.css",
+      "size": 549,
+      "method": 8,
+      "sha256": "703aed911781c26c2f0514e5469d46d8e6cfd8bd9dae9b6bd323f6897d97ead8"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/GateView-C7Ktpcws.css",
+      "size": 2465,
+      "method": 8,
+      "sha256": "c2cad58a7df9883aa4024f8d23cab1a13cbd634ace7a726843b6ff26544eeb13"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/GateView-CO1WyY0L.js",
+      "size": 11288,
+      "method": 8,
+      "sha256": "5778765d8292e2bd88cf2dc95cc71191603908e2686994f15ee39cb998292a1c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/grading-DW4oCfuy.js",
+      "size": 5762,
+      "method": 8,
+      "sha256": "cb6f53f9a5f6255194d922d3e3d69b58537921ba5ef95efecb0de904a1069956"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/GradingView-BFcHR_Mx.js",
+      "size": 6133,
+      "method": 8,
+      "sha256": "9fbff8afc8165e05d28d021a9f9a5855e5fd5606c0bd95f3f23f6d9f40e7a6c6"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/GradingView-E6JY7Tzt.css",
+      "size": 739,
+      "method": 8,
+      "sha256": "c5aad0458f0a71998c577bc199cd0ac921619dced1e1b74d9dd4d8056a5116ea"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/HoursView-CnUhpw17.js",
+      "size": 4446,
+      "method": 8,
+      "sha256": "28d5b0925982f9ef13485f2fb274e75ca6c799e27c84348636508b7f6aa7cf3b"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/InboxView-71p7ZlN9.css",
+      "size": 342,
+      "method": 8,
+      "sha256": "25fbf9633fcfd047c15799619f1add27add6eaf04d75be92ba9f0f7693c0dc32"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/InboxView-BdQL9K-5.js",
+      "size": 5662,
+      "method": 8,
+      "sha256": "14e4406c08a12259f8ad217d1c010dbdf8a5d8ab96a97b7d91a917be10e1dcca"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/index-B65P0NHv.css",
+      "size": 375704,
+      "method": 8,
+      "sha256": "217c8cddb4a5280e4449d84f0ead3d96d653eb7e213b9f0cf85e74bb4b4ca3d1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/index-ryUMyIE3.js",
+      "size": 1796615,
+      "method": 8,
+      "sha256": "bb755e5dc97eb49d4ee03896d9771d59f804332b4795a92ffc22af08ca9c1a28"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/InspectView-D5xK9eoo.js",
+      "size": 19099,
+      "method": 8,
+      "sha256": "8dc4e8df458c6a5fb4ca5657a2512d12e41c33d840e858a79b2396ba56a4c17e"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/InspectView-DqKQ72ol.css",
+      "size": 3232,
+      "method": 8,
+      "sha256": "d2a30db7ace924e33da9fad7acab606753caf79c0f6f405d2b22ecd290575efc"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/InterfacePlanView-C9ncLp6W.css",
+      "size": 635,
+      "method": 8,
+      "sha256": "1bf6ff7ee7fa1043c62dad49e01c84484b190a82156bfe9a04e4a387375224ff"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/InterfacePlanView-mjewtU8-.js",
+      "size": 4674,
+      "method": 8,
+      "sha256": "17982e9c830344bdd292c83555845deac92a882723d32cd168da3e2173e44fd3"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/IssueView-C2v3OEig.js",
+      "size": 20004,
+      "method": 8,
+      "sha256": "05a9a0249aa04f649bb83315c5e67be2fb9e2e593deac7ac963e11ca7f36bca1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/IssueView-CdetTIN9.css",
+      "size": 2758,
+      "method": 8,
+      "sha256": "b800c9f81924acc8ae743d95b1b4799c1a19c62e9a262d48277b10636a82a0f1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/kitting-Cmrdnfm0.js",
+      "size": 825,
+      "method": 8,
+      "sha256": "81cc06eb56a472b2399c54e2607f3d4b2cdbd6538999810af2fd6c9d62ab9aaf"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/KittingView-DX0T8pBu.js",
+      "size": 9231,
+      "method": 8,
+      "sha256": "d01887e93111bcae4ee6018fdc36f8ebde36f654d0c1a7d749efa8b9cfd52844"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/KittingView-hJbNJrY_.css",
+      "size": 58,
+      "method": 0,
+      "sha256": "5ac50860e25846f66af1708b4027d64a908d4708f0bed34a8105e42b53125018"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/KnowledgeView-BPtWLpwz.js",
+      "size": 7808,
+      "method": 8,
+      "sha256": "5f0495fe12e47d903c43be08bdd37c8d9418d4efda674ce99862a9c8cc82ac5c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/KnowledgeView-DKaYuPqY.css",
+      "size": 403,
+      "method": 8,
+      "sha256": "72c17903e697f8529b35294ece731b5e57e394d7cc1e9128f1f0f5aa6cfadbcc"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/KpiCard-B03jMfDF.js",
+      "size": 1119,
+      "method": 8,
+      "sha256": "974fb359a3b31e01ab09c1e4f5cbabedc36c37ea728697ba945ba4da145d01e5"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/KpiCard-IIIk4uVP.css",
+      "size": 1223,
+      "method": 8,
+      "sha256": "68475d1cd6a20af40e4f1dea2649b475accd40b464392de381e6f6723ea67dd1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/LightTaskBoardView-BZm4NQX9.js",
+      "size": 10017,
+      "method": 8,
+      "sha256": "01763568f5622e2e970ce98c8b13ce92abedf3e561bf59cd125fcea481035143"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/LightTaskBoardView-DlSmIyAi.css",
+      "size": 1239,
+      "method": 8,
+      "sha256": "bec5d6e211adc4097918bafb7b356e54e731859fde83a986b44fc5553a7fa932"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/MasterPlanTemplateLibraryView-CXoMs47W.js",
+      "size": 3257,
+      "method": 8,
+      "sha256": "192b9d730218f73a0caa295933221e1c97c426dd23b5a1cb59f22571acad9647"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/MasterPlanTemplateLibraryView-nR0pRb8Q.css",
+      "size": 2736,
+      "method": 8,
+      "sha256": "fce7bc92643152a24eaecd8bb8cdd0c9c1e5c474875e99708cde99605c3541bb"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/mocheng-logo-DYzu9dIS.png",
+      "size": 679651,
+      "method": 0,
+      "sha256": "dbf8475a1a99d2b9017fb5f63351a77ffd5285fb3fd5f71e6699eb8b01a7e10a"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/NamingView-DF8RzqFt.js",
+      "size": 16944,
+      "method": 8,
+      "sha256": "f1a701d18d010acf12f41c92bcfcd4227e51ae69e8dcedc3f796a698241c8e62"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/NamingView-lg3QfNN8.css",
+      "size": 680,
+      "method": 8,
+      "sha256": "0ca3792ebe225924bf43dfc0b406431718f7efc78667d0ce332591e0359d007f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/nonconformity-CJWr68BG.js",
+      "size": 9855,
+      "method": 8,
+      "sha256": "724c5b87dd99c0a1970273844ec6fcc7431c66a6829a52970ca6fae08d5b9ddb"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/NonconformityView-Cmsh2em3.js",
+      "size": 4585,
+      "method": 8,
+      "sha256": "7b9933eb31ee26d0d8f5b73dc5d200be2b1f5d175b21d507b9ea92107a505979"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/NonconformityView-DHLLWm4U.css",
+      "size": 71,
+      "method": 0,
+      "sha256": "385863b2646d9db8fa3dcb69c490d4db0f90de1461d9ab8ba66c2ced075e8269"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OpsMonitorView-B5w4QRY0.js",
+      "size": 11508,
+      "method": 8,
+      "sha256": "38563accc57852fcf1eabaacd37dfcbe2a220db49e0a5b9a6d6ea79d27fc83bf"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OpsMonitorView-Q-Tzzsha.css",
+      "size": 470,
+      "method": 8,
+      "sha256": "e916a5982193186c1ffd087d4e58fd26c9cc2abe3e76331c978577b2b4aef8b1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OrgView-DTMc46O0.js",
+      "size": 12446,
+      "method": 8,
+      "sha256": "d3bd422e016e35b296a597cedd963bdc51b2f909f40d76cdf98392e24a923436"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OrgView-sIBajlqZ.css",
+      "size": 1962,
+      "method": 8,
+      "sha256": "a2a8c7fcb90e2659533e993d6993759db470ae665497a0ebf24103fd447625d1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsApprovalView-C7g5cVfT.js",
+      "size": 15059,
+      "method": 8,
+      "sha256": "79b4ad66ec5d41fcfe45e41c14b6699444cb7d96655b439988743438b3065169"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsApprovalView-CFDGDE0K.css",
+      "size": 2960,
+      "method": 8,
+      "sha256": "5aa08d8707ff9a5710105f4b9d560c3bb1b972265a1829b3cff2a21901e60fe1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsAttachmentA-CNlG230P.css",
+      "size": 303,
+      "method": 8,
+      "sha256": "17b05fde4a1af551be87cc23ad2d202d06feeac2118b3c9e90ea3fa76192530c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsAttachmentA-DX4UKUEG.js",
+      "size": 4469,
+      "method": 8,
+      "sha256": "27bb498054fc879b586c7b65e41dcb663cb73a353c9d8972fc63ea65ffa8a2b8"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsAttachmentB-bQQCOZzg.css",
+      "size": 175,
+      "method": 8,
+      "sha256": "6cf91d95cd0879d00f3a5e530a6158ea0faaf4207c6b3d2f75374412c35fd54f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsAttachmentB-BtiwhM1M.js",
+      "size": 2344,
+      "method": 8,
+      "sha256": "748d182ae7f3940d4a7d04752e88311f19a37d48f030df3643513b43fde616eb"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsAttachmentC-04t4R7jT.css",
+      "size": 175,
+      "method": 8,
+      "sha256": "6be6d39506515aa40735ec8d246a1acbbd3b09bce4bdf5b8d3640d72125cf78a"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsAttachmentC-9-j8mKfD.js",
+      "size": 2684,
+      "method": 8,
+      "sha256": "56ea1c38a03786a71403afc1bdba5654808e626c0fdb13906b35b01aebdef269"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/OtsView-CHaawa3w.js",
+      "size": 3357,
+      "method": 8,
+      "sha256": "1cfee751dbeade2046b3e37c3f4c8bd1d74345753e5c3e16546f6526a9db8016"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PartNumberApplyView-BzGb-Efu.css",
+      "size": 1822,
+      "method": 8,
+      "sha256": "09705fc1562f489ffec7bc19fb3e0ca75d02cf82c5366a184387b40ecab4f484"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PartNumberApplyView-CuYbUE1h.js",
+      "size": 28146,
+      "method": 8,
+      "sha256": "c2ba8be2e98eee5236655006849b69decbce6ecd65bd5489f88cc1a64cf66a14"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PdcaView-DZkhcvRO.js",
+      "size": 2648,
+      "method": 8,
+      "sha256": "de885104baac40a4b088dd133bdd9bd38c2a77de97ae341ec39fdd3b22052de2"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PersonSelect-84L1-EQr.css",
+      "size": 668,
+      "method": 8,
+      "sha256": "43fb502593b5a60f391e4aa06713bc986f4ab7be1ea9d853d1e08e319b4e0749"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PersonSelect-DI2GB-nR.js",
+      "size": 4931,
+      "method": 8,
+      "sha256": "24387098a658e5b0cc1050331de3881fd8b3e05eb92daeee692cad643fe10cf6"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/Placeholder--WF6LM1Q.js",
+      "size": 62,
+      "method": 8,
+      "sha256": "30bb9d5cdd9010a9357425ef102ed7c5af9f670516fa3d93317a737decaad26b"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PlanAlertView-BmCpJy1Z.css",
+      "size": 825,
+      "method": 8,
+      "sha256": "8aec90acb39427c1a1788abc46c1c024c84c8f4d11a8a87447ecb3659c61fdc7"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PlanAlertView-MB4cpGOe.js",
+      "size": 3946,
+      "method": 8,
+      "sha256": "02cb3f3b70384309f3d7d17a6d5b561b76e884b8c77a5ce0894351b913037e1f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/planTemplate-DhAGYox6.js",
+      "size": 51983,
+      "method": 8,
+      "sha256": "8ae23985740ad09d023b5610f90088dd08ca44a950078885b8f137a541ac1706"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PoolView-CrTi5UTb.css",
+      "size": 147,
+      "method": 8,
+      "sha256": "70691dabb99cd5f9d8d47ec700b86c24f7ee52bfb3f6166fbcee287721c5f62d"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PoolView-t16wuUpW.js",
+      "size": 11732,
+      "method": 8,
+      "sha256": "71cdb582ab9cde955dd4e419068c24355998cbb9f6ac6b443c1f9685f8f77146"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PortalView-DcjKtcpz.js",
+      "size": 3064,
+      "method": 8,
+      "sha256": "bf77f95632c85473aaa47a6b6cf01dab5c23e9beeefc030538ee4f8e33bbddce"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PortfolioDashboardView-B47JndFg.css",
+      "size": 430,
+      "method": 8,
+      "sha256": "118a0e3adc583636378fb6943e8dcfdacefa4a6bf0b0326b9d93b2d7a61ade14"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PortfolioDashboardView-DcAkDR2O.js",
+      "size": 5712,
+      "method": 8,
+      "sha256": "96ccdc3a708f5d0a9e16e07df90035ca6843309423b23178290655530fed10e0"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PpapView-D7zefIER.js",
+      "size": 7105,
+      "method": 8,
+      "sha256": "b71743a46cd9f79d935f828ee5f7a444c88cd03f1074cc57dbcf39639b0682a0"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PpapView-DjuHxEAk.css",
+      "size": 991,
+      "method": 8,
+      "sha256": "904a39b372c7590b563b6630d745846501c57197c7978e9e88e397d86a665548"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PresaleAnalysisView-dhlpDUuN.js",
+      "size": 7605,
+      "method": 8,
+      "sha256": "414ac55123cc6c52d12f24d749d84d6872e08a699529455399d208c184ed2149"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PresaleAnalysisView-DiDWwJ93.css",
+      "size": 214,
+      "method": 8,
+      "sha256": "05616ad2f8a48cb11038423e4ec0d74fb3db135af7332ee65e2bd0a675430478"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PresaleApplyView-DglmhpW_.js",
+      "size": 10795,
+      "method": 8,
+      "sha256": "a5d932d8ed3f6d2a1c262e68f42c94bf45ad3e6e6970ffe92bed999fd24b1f0f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PresaleApplyView-Dm9l4wY5.css",
+      "size": 991,
+      "method": 8,
+      "sha256": "22913ddfb87d5001ce3d0bbca490c7ba3cfbe1d6ccce3b019476ac5d88c05501"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PreSaleFlowView-Cs2sdvay.js",
+      "size": 7281,
+      "method": 8,
+      "sha256": "f76a06ef5570382b75b0e488e9ea47aaf50f5aefee634c408dd151a4c4ab0f02"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PreSaleFlowView-Dec8w6rr.css",
+      "size": 1622,
+      "method": 8,
+      "sha256": "da6da470af1253373ef8495a907d64576f2b6c15f0d9c13187b7dc8217406da3"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/productCode-CB3Xb24u.js",
+      "size": 2223,
+      "method": 8,
+      "sha256": "b5cbd67e05b6ec1fe3ce095a9584d6f6144fa54c874341a17cf48623b0a69883"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProductCodeView-D1EqtGvf.js",
+      "size": 12492,
+      "method": 8,
+      "sha256": "c115de6bf1ec7d2c408060c46acaed6b908d4712e6bb0ce5d3623e985d3d7095"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProductCodeView-DwTOn2HZ.css",
+      "size": 1387,
+      "method": 8,
+      "sha256": "f4b6a9ed08c1e3e98af1947a63efb5907fdb7da11080b1b7853a8c8d4ac544c7"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProductView-B_gZSvOW.js",
+      "size": 8427,
+      "method": 8,
+      "sha256": "85582b525a23e59a3d6fd13b673e7f460992364cf1bceb6098adcad00f991f5c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProductView-Dr6D24JL.css",
+      "size": 399,
+      "method": 8,
+      "sha256": "9039512f44c2de6defd405ca7291963bffc2a4d2e87a6fc04ee380b63ea9d464"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectListView-D9HMrFYS.css",
+      "size": 463,
+      "method": 8,
+      "sha256": "51648c8f2fda487425bb4e7cbd6440a4e6918a98b3b3b58493b2641c361118db"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectListView-DK59uxYh.js",
+      "size": 4152,
+      "method": 8,
+      "sha256": "070ba3b9e14d6363965cfd97c6131f93163a874ffa7371df5e0cbdde8d603210"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectMasterPlanEditorView-Pw6UZesn.js",
+      "size": 20469,
+      "method": 8,
+      "sha256": "2ee570cf61f7a487153410527e8cb854ae8839fb5e76b0e1af31187e89b9171f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectMasterPlanEditorView-sOzKA5e7.css",
+      "size": 6216,
+      "method": 8,
+      "sha256": "0cc87a903219cfb7c1c28b29b79bdf0582e5af3097aeb92a1cefc8901ab3dc2d"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectMasterPlanView--l40U35Y.css",
+      "size": 815,
+      "method": 8,
+      "sha256": "bfcd28ca2992e009831a2fb1e2b1d65db81335313363fca3fb17c0c69ad46c36"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectMasterPlanView-BIdTq7Uc.js",
+      "size": 1450,
+      "method": 8,
+      "sha256": "9bdfe0622f730091861f101ecd03f87cc64b247a0d31d69fb7ccd2dc6a2b0933"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectReviewView-AwB-bscv.css",
+      "size": 2313,
+      "method": 8,
+      "sha256": "cadbab5bf8453a36e02188aea3049cc6660081e2f3026a3b47ebbf13eb963d29"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectReviewView-Cgc8MtC2.js",
+      "size": 8277,
+      "method": 8,
+      "sha256": "9525176c3f3663f065f61f4e5fec731f740e2c8f1011394d8e355b522ae1101c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectTaskView-DESYbxE0.css",
+      "size": 1101,
+      "method": 8,
+      "sha256": "df0ef67a0bbca8fef8e4bf94e87f711fbce2a1ed564ea5ee53c66da0cde22f3e"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ProjectTaskView-DGfsFmIW.js",
+      "size": 10971,
+      "method": 8,
+      "sha256": "3640a792a20086e8a0d1e30004a892eb35503874a70f126a6533c58d2f4c2975"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PurchasePlanView-B-SGHkee.js",
+      "size": 27096,
+      "method": 8,
+      "sha256": "fc1eb83e0f0d7c3e5abc23162784f458c4a55a7fc88f994abf0b96aac61cff42"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/PurchasePlanView-DkQPeFCb.css",
+      "size": 898,
+      "method": 8,
+      "sha256": "102623a4088bb32cd3ac9e4c0ecc5d22b62214d299faad5ac2dc656916a5bd2b"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/QualityReportView-Ce-6dUaL.css",
+      "size": 71,
+      "method": 0,
+      "sha256": "508a252c25b08a7c144e1b32ebedb8a19b68479be2bfa869e32bd0357c55eaf7"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/QualityReportView-Dr3hL0yO.js",
+      "size": 10611,
+      "method": 8,
+      "sha256": "8cf9b7a6a8b08f800bf962901a6a0565fbc77aa73a96fb040086bebfbed06484"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/QualityView-BPiQGQWE.css",
+      "size": 285,
+      "method": 8,
+      "sha256": "dd777e3736d3da9b58821bb04ba3a0b45b47dc4f5a934f18cbad3e94ecbaf7f1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/QualityView-DVr0x_sG.js",
+      "size": 5132,
+      "method": 8,
+      "sha256": "5837154a3151942cb562cb54f6d762611839aa0be163a6e535b309c28753d436"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/QuoteApplyView-BnLIJ0cl.js",
+      "size": 31953,
+      "method": 8,
+      "sha256": "3c2aff28474845b8183ebda56934998a36715a91b736ebeb1b44c0c62b741fa2"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/QuoteApplyView-DmuABy4U.css",
+      "size": 2848,
+      "method": 8,
+      "sha256": "7372e641225bb90855ee10099e776fe0fab8e6aeacffd41602c54bfb20c0af4e"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RejectionPolicyView-CasMYnw9.js",
+      "size": 3919,
+      "method": 8,
+      "sha256": "ae84db4287b3eeaa1cde56f3766dd30dcb34b8055a598f0bd6bf62a0c1612292"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RejectionPolicyView-DnXwWaKd.css",
+      "size": 305,
+      "method": 8,
+      "sha256": "252a385964117801c48f38158b73eecc62300957b0b5b2c33de2d8c072a28248"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RequirementsView-Dx-qPXx9.css",
+      "size": 649,
+      "method": 8,
+      "sha256": "d6eec7a4b241f83a5c8ce97f023e9e4a9700843952d3979dca13e9aca98960d0"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RequirementsView-TjhP7RSB.js",
+      "size": 10129,
+      "method": 8,
+      "sha256": "fef52d7700eb27eb5ecb8263fb362c509885a14b19f28cfc3130ec9d4671f6c4"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ResourceView-DxoFd4NG.js",
+      "size": 13789,
+      "method": 8,
+      "sha256": "b1c052256ad1ede94f039f79453f3998ff574e9f2a0cf6f824724fd1f90e7942"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ResourceView-nC8lZ-ca.css",
+      "size": 756,
+      "method": 8,
+      "sha256": "5cfb1fa19fc4b5dbb6623306b3846b37393f57ee61573a3f73a4b0195efe268a"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RiskView-C6CsLBuM.css",
+      "size": 427,
+      "method": 8,
+      "sha256": "4a4bf9209c78e8a163e99dcb1ddd3828dc0bcb560bc34be49d0704d768c00947"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RiskView-CenxpTvH.js",
+      "size": 21986,
+      "method": 8,
+      "sha256": "bcb2eeadd1f0433eee22f9801190ec6d35be98039e01babefde4ea4170defb1d"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RolesView-Bi5Mi87W.css",
+      "size": 1237,
+      "method": 8,
+      "sha256": "b3ce337f7377b380441936100e725596294cec1c32f6802eb1908d790a2b7560"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RolesView-C9ZxG3WA.js",
+      "size": 5111,
+      "method": 8,
+      "sha256": "d7a156695a1a946659effd4225816860a6f02d6b03ca3c11d7430adaadfd1d3c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RulesView-BRA7GEY9.css",
+      "size": 566,
+      "method": 8,
+      "sha256": "46a4ab77bbfe6de3bfa8122bcd7ee8cb679c2b151f63d817ac3513142e25ae01"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/RulesView-DQ2MhbSo.js",
+      "size": 7145,
+      "method": 8,
+      "sha256": "80e1f393aa39c73b768e28f14d8e7b43f3b771bc972d27ce4ca761664548a9a0"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SamplePurchaseView-D0vtKQVB.css",
+      "size": 1313,
+      "method": 8,
+      "sha256": "681b16b9f0dd7847ff132e5100241b1fb4485b143ba97182308b7f29453aed96"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SamplePurchaseView-D3FFSz4T.js",
+      "size": 12031,
+      "method": 8,
+      "sha256": "c61dff7d021ccce3451f8345fbc418f83f9a8f746bae587c2d9e0ae9f778b458"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SampleRequestView--UTW51oc.css",
+      "size": 789,
+      "method": 8,
+      "sha256": "bf417c63f03aea1e71726ee16b1c3753bba83fb93c869171b27d0d2ca258c0c7"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SampleRequestView-CKC7tqq1.js",
+      "size": 11089,
+      "method": 8,
+      "sha256": "eece15ea85b69ed01c414a1f00933b04dc35df399ede82198217d1eedcb7bf1f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SchemeView-CEab_6Of.css",
+      "size": 1176,
+      "method": 8,
+      "sha256": "0ab19e61eac6e67b57d51b444e6b0600ed95fce47da64599bf73d26473c9bdcf"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SchemeView-kAJMbskh.js",
+      "size": 13199,
+      "method": 8,
+      "sha256": "56c5ebcb2b7eeb33d0cab20e300ed6931a810c169ee3e52598aaa5e398e00b28"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ScoreView-D4K6BzkX.css",
+      "size": 684,
+      "method": 8,
+      "sha256": "8315881452b71b544ea43b2e7158eddb300ed59b5471d76cb4dc85233fd6911b"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/ScoreView-DNvWM6HN.js",
+      "size": 7243,
+      "method": 8,
+      "sha256": "42e1683474755910013088128897212c32e2c4e583d6f41212f64d414030fef9"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SemanticTabs-Ba7Lyhtj.css",
+      "size": 570,
+      "method": 8,
+      "sha256": "87b5b0bdf1e505b75157a8bdbe83fb21610ee6b29460dc8e03ba0909ce08a0d4"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SemanticTabs-D3JkNEGp.js",
+      "size": 576,
+      "method": 8,
+      "sha256": "8287d57fba6bcda7fe8b6d5e3dff9d59d4462231e5ec71a406ff8e1736ebc093"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SoftDeliverView-F7TAWMuy.js",
+      "size": 3122,
+      "method": 8,
+      "sha256": "f86c6a89334d71fe9abc0253e771df716baaccf1d124760bb0c7582f53ced53e"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SoftwareReleaseView-BIpcAuQ0.js",
+      "size": 29328,
+      "method": 8,
+      "sha256": "662330037cc043df8fb52aef93fc20a8d9a9a794141f04b4b2dd4d4e4bfc312c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SoftwareReleaseView-RI4smC7X.css",
+      "size": 2294,
+      "method": 8,
+      "sha256": "49462b4cfbb8ed26f8c8a554a883d3168d3f6b4d83d097e0aa3419c0ce0f88a7"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SopView-DmcjK-Jn.css",
+      "size": 991,
+      "method": 8,
+      "sha256": "490131704c2eca7a327b31a578367dc75e650b3a0df2ae96d84edf910ea42c43"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SopView-DszE_Mjl.js",
+      "size": 6788,
+      "method": 8,
+      "sha256": "2737bce1190c934329caa3f1bc635f5550f96d72fa6a6fe534d61faf6cbc50ed"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SupplierView-4HoMKirJ.js",
+      "size": 10530,
+      "method": 8,
+      "sha256": "36d7a67f7377e71048f09738cf050fd830bf91229b95bb4c2b6f62730031a70b"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SupplierView-ItYm9ZRv.css",
+      "size": 675,
+      "method": 8,
+      "sha256": "334eae4457cbaf8fcda98c2a7a887cf14ae9db576b3e276856843de4b34353cd"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SvgGantt-AxDp1ALg.css",
+      "size": 1279,
+      "method": 8,
+      "sha256": "a031f39c8482af8ffd1a6675927fea1039bf1d6c640e7bd1e57ef65f5970262f"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SvgGantt-iC3aUKmf.js",
+      "size": 1337,
+      "method": 8,
+      "sha256": "f2a33544fcb7776cede23762f2224a0fad12553a2493dc16cc4498840334dd07"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SvgLine-BxTMAls4.css",
+      "size": 351,
+      "method": 8,
+      "sha256": "4155a15f87156001a4805569b67dbdeb40d10d22837056807331c346a8167626"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/SvgLine-LLjuxqPl.js",
+      "size": 2066,
+      "method": 8,
+      "sha256": "a30f515816ce60097218fead2beb19469e1a8b84f3079bc676a14d68f1b401a9"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/TenderView-BOUY9jX0.js",
+      "size": 14668,
+      "method": 8,
+      "sha256": "c07deda052203c45c130cd1257e955b0e8d16759a276595ebc691215baace164"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/TenderView-DStY56s7.css",
+      "size": 534,
+      "method": 8,
+      "sha256": "d1fcd4b0cb818f472d0e0627c8f87e7ffc57c22eae31b0d6ffe98c49b4c8a01c"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/TodayView-B0l2geLq.css",
+      "size": 274,
+      "method": 8,
+      "sha256": "91788af2376823e9dbe643e1828aeaba0bf021b0340621ac254f067c2fe52311"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/TodayView-B8hUwxUr.js",
+      "size": 3704,
+      "method": 8,
+      "sha256": "97086e5ea72a78703a17a1038092169e50e154b89f096f74eec78b6321547adb"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/TraceView-CdYeRhCJ.js",
+      "size": 5143,
+      "method": 8,
+      "sha256": "39133b8878a542fdee4d731fb00e57a09957abb76c65ebf258557cd51bf760c1"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/TraceView-kRCxVLY7.css",
+      "size": 622,
+      "method": 8,
+      "sha256": "a38e36f1d5a6bcc0f19eb4d6156c8097cb5b9e0aa97d7b9a64521ca57a81b402"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/VersionView-BKi5JIgB.js",
+      "size": 5783,
+      "method": 8,
+      "sha256": "8558fbc34ebbef6d426a10abf1fce7287275a1e52443324533fe0d99da692d7b"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/WbsView-BwjJk5yy.css",
+      "size": 450,
+      "method": 8,
+      "sha256": "a1fbc08cd4a5e9d55269481d30f442aaed50974e2b46c62a3a2ac245da6e35cf"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/WbsView-EgSs8h-F.js",
+      "size": 8683,
+      "method": 8,
+      "sha256": "b4610108ee58dd812a3e4abd0d8f52cf947d46864091a27aaf7288bf55fd5494"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/WorkflowFormShell-DkFnqK0W.js",
+      "size": 5327,
+      "method": 8,
+      "sha256": "9d39f02a93a6645013f1032aabb794d81d5b2ccbb18bc6da7f3fb5c620b9a3f6"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/WorkflowFormShell-DyNQEs-R.css",
+      "size": 1868,
+      "method": 8,
+      "sha256": "5464c62cde5ab727f64332ecdf6c2ef2e310819a2d48b7893774e306ca7cc9cc"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/WorkOrderView-CZuwXc3s.js",
+      "size": 4071,
+      "method": 8,
+      "sha256": "dde8c90278cfbc5994305aee3dfe7a2d0383969f47ad398232340711f4264ab7"
+    },
+    {
+      "name": "MOFENG-RDP/web/assets/xlsx-CbTSpprj.js",
+      "size": 429521,
+      "method": 8,
+      "sha256": "855f398e30a2aa18adf8e16a8be541a7ce46ad96bdeffc041fec1caeb1674078"
+    },
+    {
+      "name": "MOFENG-RDP/web/index.html",
+      "size": 943,
+      "method": 8,
+      "sha256": "3c245cc2503da985d3c2efd8434ed6404f1f897ed6d54ce3e88215be580e2891"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "verdict": "SERVER_EXPERIENCE_DEPLOYABLE_DEMO_SCOPE_ONLY",
+  "reportDate": "2026-12-01",
+  "trigger": "用户：魔程化解管理系统是否可以布署到服务器上进行体验？并提供布暑的方法及步骤，包括对资源的需求。另外更新完善使用指南。",
+  "nature": "READONLY_ASSESSMENT_AND_METHOD_DELIVERY_NO_IMPLEMENTATION",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+
+  "feasibility": {
+    "deployableToServerForExperience": true,
+    "scope": "内测 / 演示版",
+    "technicalBasis": [
+      "docker-compose.yml 一键编排（mofeng-server + mofeng-web + 命名卷 mofeng-data + bridge 网络）",
+      "server/Dockerfile（node:20-alpine，非 root，HEALTHCHECK）与 deploy/Dockerfile.web（多阶段 vite 构建 → nginx 托管）",
+      "deploy/nginx.conf.template（同源 /api 反代 + 网关注入 Bearer Token + SPA 回退 + gzip）",
+      "docker compose config --quiet 本机只读校验 COMPOSE_CONFIG_OK=true",
+      "历史本地单机编排演练 11/11 PASS（PASS_LOCAL_DRILL_ONLY，不替代真实编排验收）"
+    ],
+    "notClaimed": [
+      "正式生产发布",
+      "并发数 / P95 / P99 / 成功率 / 可用性 / RTO / RPO 承诺",
+      "Java /api/v1 打通或纳入生产对外链路",
+      "无障碍 100% 达标",
+      "等保三级 / 密评 / 国密网关达标"
+    ],
+    "standingRuling": "有条件放行内测 / 演示版，未达正式生产发布门槛（EXPERT-REVIEW-RECHECK-2026-11-23，继续有效、不翻盘）",
+    "productionModeIsNotProductionRelease": "NODE_ENV=production 仅为后端安全闸门技术开关；开启不等于验收放行"
+  },
+
+  "boundaries": {
+    "externalDependencies": [
+      { "id": "EXT-01", "name": "性能压测与可靠性演练缺失", "state": "⏸" },
+      { "id": "EXT-02", "name": "等保三级 / 密评 / 国密网关实测未做", "state": "⏸" },
+      { "id": "EXT-03", "name": "真实 UAT 签署与试点报告缺失", "state": "⏸" },
+      { "id": "EXT-04", "name": "真实编排环境灰度 / 回滚 / 无状态演练记录缺失", "state": "⏸" },
+      { "id": "EXT-05", "name": "AI 真实模型 Key / 短信网关凭据未注入", "state": "⏸" },
+      { "id": "OPS-EXT-01", "name": "本地治理资产未推送（ahead 2）", "state": "⏸" }
+    ],
+    "externalDependenciesSource": "docs/EXTERNAL-DEPENDENCY-READONLY-2026-12-01.md（逐字沿用，零改写）",
+    "redlines": [
+      { "id": "RL-01", "content": "JAVA-S5 / 把 Java 纳入生产对外链路", "disposition": "不实施、明确越权" },
+      { "id": "RL-02", "content": "A11Y-R1/R2 翻盘达标结论 / 强行 DOM 补丁", "disposition": "维持不实施" }
+    ],
+    "acceptanceDistributionUnchanged": "36 / 38 / 11",
+    "heldAC": ["AC-22.1", "AC-40", "AC-45", "AC-03", "AC-38"],
+    "a11yStaticBaselineUnchanged": "4867/27/0/4"
+  },
+
+  "architecture": {
+    "entryPort": 8080,
+    "backendPort": 8787,
+    "backendPortExposedToHost": false,
+    "javaPort": 8088,
+    "javaDeployed": false,
+    "apiPath": "同源相对 /api（nginx 反代到 mofeng-server:8787）",
+    "tokenHolder": "仅 mofeng-web 网关容器，浏览器不持有",
+    "storage": "命名卷 mofeng-data，state-<tenant>.json 全量覆盖 + audit-<tenant>.json append-only 哈希链",
+    "databaseRequired": false,
+    "middlewareRequired": []
+  },
+
+  "resourceEvidence": {
+    "measuredNotEstimated": {
+      "imageMofengServer": "193 MB",
+      "imageMofengWeb": "77 MB",
+      "baseNode20Alpine": "194 MB",
+      "baseNginx125Alpine": "75.4 MB",
+      "appDist": "4.5 MB / 190 files / 4246733 bytes",
+      "serverSource": "464 KB（零 npm 依赖）",
+      "appSrc": "4.2 MB",
+      "buildOnlyNodeModules": "286 MB（不进运行镜像）",
+      "demoStateT1001": "238379 bytes",
+      "demoAuditT1001": "8087 bytes",
+      "dockerEngine": "29.9.3",
+      "nodeLocal": "v22.22.2",
+      "nodeInImage": "node:20-alpine"
+    },
+    "dockerignoreExcludes": ["node_modules", "dist", "server/data", ".env", ".env.*", ".git", ".workbuddy", "coverage"],
+    "buildRequiresNpmRegistryAccess": true,
+    "offlineAlternatives": ["镜像 docker save / load 离线导入", "方法 C 裸机：本地构建 app/dist 后托管"]
+  },
+
+  "resourceRequirements": {
+    "nature": "工程估算（基于镜像体积与进程模型），非性能压测结论；EXT-01 仍为 ⏸",
+    "noCapacityCommitment": true,
+    "tiers": [
+      { "tier": "最小体验档", "vCPU": 1, "memoryGB": 1, "diskGB": 10, "scenario": "单人功能走查 / 屏幕演示 / 临时验收" },
+      { "tier": "推荐体验档", "vCPU": 2, "memoryGB": 2, "diskGB": 20, "scenario": "5–15 人内网同时浏览 / 内测体验" },
+      { "tier": "含现场构建档", "vCPU": "2–4", "memoryGB": 4, "diskGB": 40, "scenario": "服务器现场 docker compose up --build（npm install + vite build 峰值）" }
+    ],
+    "os": "Linux x86_64（Ubuntu 22.04 LTS / 麒麟 / 统信等）；Windows Server 建议 WSL2 + Docker Desktop",
+    "runtime": "Docker Engine ≥ 24 + Compose v2；裸机替代 Node.js ≥ 18（建议 20 LTS）+ nginx ≥ 1.25 + systemd/pm2",
+    "ports": [
+      { "port": "8080/tcp", "exposure": "对外（体验入口）" },
+      { "port": "8787/tcp", "exposure": "仅容器内网，禁止映射公网" },
+      { "port": "443/tcp", "exposure": "可选，公网体验建议前置 HTTPS 反代；国密 TLS 属 EXT-02 ⏸" }
+    ],
+    "diskGrowthModel": "state 单文件全量覆盖（乐观锁 rev）；audit append-only 持续增长、不可手工编辑，需预留归档空间",
+    "browserVerificationGap": "跨浏览器 / 移动端 / 窄屏 / 大数据量未专项验证，如实披露"
+  },
+
+  "deploymentMethods": [
+    {
+      "id": "A",
+      "name": "Docker Compose 一键编排（推荐）",
+      "steps": [
+        "前置：docker --version ≥24 / docker compose version v2 / 8080 端口空闲",
+        "获取代码：git clone 或离线拷贝完整项目目录",
+        "只读预检：docker compose config --quiet",
+        "生成 .env：NODE_ENV=production、MOFENG_PROD=1、MOFENG_API_TOKEN=$(openssl rand -hex 32)、PRESIGN_SECRET=$(openssl rand -hex 32)、CORS_ORIGIN= 留空；chmod 600",
+        "启动：docker compose up -d --build；docker compose ps / logs",
+        "验收：/ 200 + title 魔程化解；/api/health ok=true r2.1.0；/api/state；/api/audit chainOk=true；node server/test-security.cjs 16 项全 PASS；浏览器侧栏显示 REST 持久化"
+      ],
+      "offlineNote": "无外网构建时改用 docker save/load 离线导入或方法 C"
+    },
+    {
+      "id": "B",
+      "name": "分步 Docker（无 Compose）",
+      "steps": [
+        "docker network create mofeng-net",
+        "docker build -t mofeng-rdp-server ./server + docker run（挂载 mofeng-data，注入 Token/Secret）",
+        "docker build -f deploy/Dockerfile.web -t mofeng-rdp-web . + docker run -p 8080:80（注入同一 Token）"
+      ],
+      "note": "nginx.conf.template 的 proxy_pass http://mofeng-server:8787 依赖服务名解析，容器名必须为 mofeng-server"
+    },
+    {
+      "id": "C",
+      "name": "裸机（无 Docker）",
+      "steps": [
+        "本地 cd app && npm install && npm run build，把 app/dist 拷至服务器",
+        "server/ 以 NODE_ENV=production + Token/Secret + HOST=127.0.0.1 直接 node index.js（systemd/pm2 守护）",
+        "nginx 参考 deploy/nginx.conf：root、SPA 回退、/api 反代并注入 Authorization"
+      ],
+      "note": "资源占用最低；HTTPS 可在 nginx/Caddy 前置证书"
+    }
+  ],
+
+  "securityGate": {
+    "hardRejections": [
+      "缺 MOFENG_API_TOKEN",
+      "MOFENG_API_TOKEN 长度 < 32",
+      "缺 PRESIGN_SECRET"
+    ],
+    "warningsOnly": [
+      "CORS_ORIGIN 为空：同源部署可用，跨域请求将被拒绝",
+      "HOST=0.0.0.0：必须确保容器/网络层未把后端端口直接暴露给公网"
+    ],
+    "source": "server/security.js:48-62（本轮只读核实）",
+    "viteApiBase": "生产镜像必须注入空字符串 ''；切勿注入 '/api'（会形成 /api/api/state 双前缀）",
+    "viteApiV1Base": "默认 http://127.0.0.1:8088，本方案不部署 Java、不验证其打通"
+  },
+
+  "operations": {
+    "emptyVolumeFirstBoot": "GET /api/state 首次 404 → 前端 repo.ts 自动播种（seedRemoteAudit 幂等前置）→ 200；属预期，判定一字未改",
+    "demoDataParityOptional": "镜像不含 server/data（.dockerignore 排除），空卷走前端 seed 默认种子；如需与本地演示态一致，可只读复制 state-T-1001.json / audit-T-1001.json 到命名卷后 restart（源零改动）",
+    "backup": "docker run --rm -v <project>_mofeng-data:/data -v $(pwd):/backup alpine tar czf ...",
+    "stop": "docker compose down（保留卷）；down -v 会删数据",
+    "rollbackDrillScope": "PASS_LOCAL_DRILL_ONLY，不替代 EXT-04 真实编排演练；AC-22.1/40/45 维持 ⏸"
+  },
+
+  "zeroImplementation": {
+    "serverDeploymentExecuted": false,
+    "containersStartedThisRound": false,
+    "externalTransfer": false,
+    "existingDocsRewritten": false,
+    "newCollectorCreated": false,
+    "gateReruns": 0,
+    "frozenCollectorReruns": 0,
+    "acceptanceConclusionFlipped": 0,
+    "decisionListAppended": false,
+    "namingConstraint": "新增文件不带 DEPLOY- 前缀 → evidence-chain-probe.cjs R3 扫描域 jsonCount 维持 17",
+    "lowerBoundAssertion": "evidence-chain-verdict.cjs 对文件数为 >= MIN 下界断言，新增文件不会令其 FAIL"
+  },
+
+  "guardRationaleForNewDoc": {
+    "watchedFullSha256": {
+      "docs/README.md": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+      "docs/DECISION-LIST.md": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98"
+    },
+    "guardians": ["deploy/auth-ballot-verdict.cjs", "deploy/assessment-gap-verdict.cjs"],
+    "consequence": "追加任一字节即令两采集器 --check-only 由 12/12 + 9/9 掉判定，且无下一代采集器接管",
+    "decision": "新建独立权威文档，既有资产零改写",
+    "stalePathsInReadme": ["/system/org", "/report/rules", "/supply", "/cost", "/portfolio"],
+    "currentRouterFacts": { "menuGroups": 18, "routes": 104, "source": "app/src/router/index.ts" }
+  },
+
+  "pendingAuthorization": [
+    "是否授权在指定服务器实际执行部署（需目标机 / 访问方式 / 端口 / 凭据归属）",
+    "5 项外部依赖中哪一项先启动",
+    "Host 放行外部传输后是否授权一次单独 git push（当前 ahead 2）",
+    "是否把本方案与使用指南登记进 docs/DECISION-LIST.md（须另起一轮冻结 + 重定基线 + 新采集器 + 单独书面授权）"
+  ],
+
+  "deliverables": [
+    "docs/SERVER-EXPERIENCE-DEPLOY-2026-12-01.md",
+    "docs/SERVER-EXPERIENCE-DEPLOY-2026-12-01.json",
+    "docs/USER-GUIDE-2026-12-01.md",
+    "docs/USER-GUIDE-2026-12-01.json"
+  ]
+}

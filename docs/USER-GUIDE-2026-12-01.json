@@ -1,0 +1,130 @@
+{
+  "verdict": "USER_GUIDE_CURRENT_AUTHORITATIVE_NEW_DOC_ZERO_REWRITE",
+  "reportDate": "2026-12-01",
+  "trigger": "用户：另外更新完善使用指南",
+  "nature": "NEW_AUTHORITATIVE_DOC_NO_EXISTING_ASSET_REWRITE",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "authority": "本文件对应的 docs/USER-GUIDE-2026-12-01.md 为当前权威使用指南；docs/README.md 为零改写保留的历史 R1–R3 快照",
+
+  "versionFacts": {
+    "source": "app/src/router/index.ts（本轮只读核对）",
+    "menuGroups": 18,
+    "routes": 104,
+    "routeHashMode": true,
+    "brand": "魔程化解（固定，不增删改）",
+    "readmeHistoricalWording": "一级菜单 18 / 路由 84 / 真实视图 55 / 单测 640 例（历史时点口径，未改写）",
+    "currentTestWordingSource": "docs/CI-PIPELINE.md（1862/1862、117 文件）"
+  },
+
+  "menuGroups": [
+    { "key": "workbench", "title": "工作中心", "items": 10 },
+    { "key": "presale", "title": "项目前期", "items": 7 },
+    { "key": "project", "title": "项目管理", "items": 9 },
+    { "key": "issue-risk", "title": "问题和风险", "items": 2 },
+    { "key": "plan", "title": "计划与进度", "items": 10 },
+    { "key": "dev", "title": "研发过程", "items": 11 },
+    { "key": "trial", "title": "样件试制", "items": 4 },
+    { "key": "quality", "title": "质量管理", "items": 8 },
+    { "key": "cost", "title": "成本管理", "items": 4 },
+    { "key": "portfolio", "title": "组合与投资", "items": 5 },
+    { "key": "doc", "title": "文档中心", "items": 4 },
+    { "key": "flow", "title": "流程中心", "items": 5 },
+    { "key": "supply", "title": "采购管理", "items": 5 },
+    { "key": "delivery", "title": "交付管理", "items": 3 },
+    { "key": "ai", "title": "AI 智能辅助", "items": 1 },
+    { "key": "basic", "title": "基础数据", "items": 5 },
+    { "key": "admin", "title": "行政管理", "items": 4 },
+    { "key": "system", "title": "系统管理", "items": 7 }
+  ],
+  "menuGroupsTotalCheck": "10+7+9+2+10+11+4+8+4+5+4+5+5+3+1+5+4+7 = 104",
+
+  "stalePathMapping": [
+    { "readmePath": "/system/org", "currentHitCount": 0, "replacement": "/admin/org", "note": "组织与用户已归入行政管理组" },
+    { "readmePath": "/report/rules", "currentHitCount": 0, "replacement": "/workbench/rules", "note": "规则体检已并入工作中心" },
+    { "readmePath": "/supply", "currentHitCount": 0, "replacement": "/supply/supplier, /supply/sample-purchase 等 5 条", "note": "组前缀非路由" },
+    { "readmePath": "/cost", "currentHitCount": 0, "replacement": "/cost/evm, /cost/budget 等 4 条", "note": "成本管理组" },
+    { "readmePath": "/portfolio", "currentHitCount": 0, "replacement": "/portfolio/score, /portfolio/analysis 等 5 条", "note": "组合与投资组" }
+  ],
+
+  "improvements": [
+    "按当前源码逐条重核 18 组 / 104 路由，替换 README 历史口径",
+    "新增失效路径对照表（§7），不静默沿用",
+    "新增三种运行形态与服务器入口地址（§2）",
+    "明确 REST 持久化 / localStorage 双通道、空卷自播种、演示态口径（§5）",
+    "补登记 WF-001 四按钮统一范式（§4）",
+    "完整 20 步体验路径按真实路径重排（§8）",
+    "已知边界 10 项如实披露（§9）",
+    "既有资产零改写（§11 说明守卫原因）"
+  ],
+
+  "workflowFourButtons": ["新增（空白模板，不带入已有数据）", "保存", "关闭", "提交"],
+  "workflowSpec": "WF-001",
+
+  "access": {
+    "dev": "http://127.0.0.1:5178/",
+    "preview": "http://127.0.0.1:4180/",
+    "serverCompose": "http://<服务器IP>:8080/",
+    "login": "演示版无账号密码登录页，以顶部切换器 + 租户隔离体验",
+    "defaultTenant": "T-1001"
+  },
+
+  "dataNotes": {
+    "dualChannel": "REST 持久化（GET/PUT /api/state + version 乐观锁） / 后端不可用静默降级 localStorage",
+    "demoState": "1 项目 PRJ-DEMO-AI / 1 样件 / 1 试制单 / 3 采购单 / 486 用户 / 219 节点",
+    "demoAudit": "18 条 chainOk=true",
+    "emptyVolumeFirstBoot": "GET /api/state 404 → 前端 seedRemoteAudit 幂等前置自播种 → 200；判定一字未改",
+    "auditChain": "服务端权威 append-only + 哈希链，禁止手工编辑",
+    "baseline": "冻结后 BASELINE_IMMUTABLE，篡改可检出"
+  },
+
+  "knownBoundaries": [
+    { "item": "发布口径：内测 / 演示版，未达正式生产发布门槛", "state": "🟡 不翻盘" },
+    { "item": "5 项外部依赖（性能压测 / 等保密评国密网关 / 真实 UAT / 真实编排演练 / AI 真实 Key）", "state": "⏸" },
+    { "item": "AI 真实凭据未注入，realModel:false 占位降级、devMode 短信回显", "state": "⏸" },
+    { "item": "无障碍静态基线 4867/27/0/4 不改写；A11Y-R6 773 个 <4.5:1 仅取证未整改", "state": "⏸ 不判 100% 达标" },
+    { "item": "Java /api/v1 (8088) 未打通、未纳入生产", "state": "⏸" },
+    { "item": "完整文件上传 UI 未做（对象存储面已实现）", "state": "🟡" },
+    { "item": "localStorage 草稿态无并发控制", "state": "🟡" },
+    { "item": "G4/G5 数据依赖种子模拟", "state": "🟡" },
+    { "item": "规格书内部口径冲突 3 处显式登记（48 点 29/10/7/2）", "state": "🟡" },
+    { "item": "跨浏览器 / 移动端 / 窄屏 / 大数据量未专项验证", "state": "⏸" }
+  ],
+
+  "guardRationale": {
+    "readmeFullSha256": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+    "decisionListFullSha256": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+    "guardians": ["deploy/auth-ballot-verdict.cjs", "deploy/assessment-gap-verdict.cjs"],
+    "consequenceOfAppend": "两采集器 --check-only 由 12/12 + 9/9 掉判定，且无下一代采集器接管",
+    "decision": "新建独立权威文档，既有资产零改写",
+    "namingConstraint": "新增文件不带 DEPLOY- 前缀 → jsonCount 维持 17",
+    "lowerBoundAssertion": "evidence-chain-verdict.cjs 文件数为 >= MIN 下界断言，新增文件不会 FAIL"
+  },
+
+  "zeroImplementation": {
+    "existingDocsRewritten": false,
+    "readmeAppended": false,
+    "decisionListAppended": false,
+    "menuOrCopyChangedInApp": false,
+    "newCollectorCreated": false,
+    "gateReruns": 0,
+    "frozenCollectorReruns": 0,
+    "acceptanceConclusionFlipped": 0,
+    "externalTransfer": false
+  },
+
+  "deliverables": [
+    "docs/USER-GUIDE-2026-12-01.md",
+    "docs/USER-GUIDE-2026-12-01.json",
+    "docs/SERVER-EXPERIENCE-DEPLOY-2026-12-01.md",
+    "docs/SERVER-EXPERIENCE-DEPLOY-2026-12-01.json"
+  ],
+
+  "docIndex": {
+    "currentGuide": "docs/USER-GUIDE-2026-12-01.md",
+    "deployPlan": "docs/SERVER-EXPERIENCE-DEPLOY-2026-12-01.md",
+    "historicalReadme": "docs/README.md（零改写保留）",
+    "historicalDeployment": "docs/DEPLOYMENT.md（零改写保留）",
+    "externalDependencies": "docs/EXTERNAL-DEPENDENCY-READONLY-2026-12-01.md",
+    "acceptance": ["docs/ACCEPTANCE-MATRIX.md", "docs/EXPERT-REVIEW-RECHECK-2026-11-23.md"]
+  }
+}
