@@ -1,0 +1,156 @@
+{
+  "verdict": "SETUP_EXE_REAL_BUILD_VERIFIED_QA_INDEPENDENT",
+  "collectedAt": "2026-12-02T13:42:38.096Z",
+  "checkOnly": false,
+  "assetId": "WINDOWS-SETUP-EXE-BUILD-2026-12-02",
+  "exe": {
+    "path": "installer/MOFENG-RDP-Setup-2.1.0.exe",
+    "bytes": 39330607,
+    "sha256": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+    "header2Hex": "4d5a"
+  },
+  "rules": [
+    {
+      "id": "R00",
+      "pass": true,
+      "detail": "extractions=9 withHits=9 zeroHits=none contentHits=20"
+    },
+    {
+      "id": "R01",
+      "pass": true,
+      "detail": "assetParsed=true verdict=SETUP_EXE_REAL_BUILD_VERIFIED_QA_INDEPENDENT"
+    },
+    {
+      "id": "R02",
+      "pass": true,
+      "detail": "mdBytes=17632 hasVerdict=true hasExeSha=true"
+    },
+    {
+      "id": "R03",
+      "pass": true,
+      "detail": "bytes=39330607 expect=39330607 sha=bcd7505242b2…"
+    },
+    {
+      "id": "R04",
+      "pass": true,
+      "detail": "header2Hex=4d5a expect=4d5a"
+    },
+    {
+      "id": "R05",
+      "pass": true,
+      "detail": "guards=5 zeroRewrite=5 bad=none"
+    },
+    {
+      "id": "R06",
+      "pass": true,
+      "detail": "chain=2 zeroRewrite=2 bad=none"
+    },
+    {
+      "id": "R07",
+      "pass": true,
+      "detail": "all=19 expect=19 scan=17 expect=17"
+    },
+    {
+      "id": "R08",
+      "pass": true,
+      "detail": "has12.22=0 fullShaMatch=true"
+    },
+    {
+      "id": "R09",
+      "pass": true,
+      "detail": "evidence=6 zeroRewrite=6 bad=none"
+    },
+    {
+      "id": "R10",
+      "pass": true,
+      "detail": "issMatch=true batMatch=true"
+    },
+    {
+      "id": "R11",
+      "pass": true,
+      "detail": "itemsRepaired=0 gateReruns=0 dlAppended=false git=false ext=false"
+    },
+    {
+      "id": "R12",
+      "pass": true,
+      "detail": "blocking=0 important=2 noFakeExe=true importantFindings=2 unfixed=true"
+    }
+  ],
+  "rulesPassed": 13,
+  "rulesTotal": 13,
+  "metrics": {
+    "filesScanned": 18,
+    "extractions": 9,
+    "extractionsWithHits": 9,
+    "extractionsZeroHits": [],
+    "contentHits": 20,
+    "findingsDisclosed": 10,
+    "rulesTotal": 13
+  },
+  "mutationSelfTest": {
+    "total": 9,
+    "detected": 9,
+    "negativeControlPass": true,
+    "probeSensitive": true,
+    "details": [
+      {
+        "id": "M01",
+        "target": "R03",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      },
+      {
+        "id": "M02",
+        "target": "R03",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      },
+      {
+        "id": "M03",
+        "target": "R04",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      },
+      {
+        "id": "M04",
+        "target": "R05",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      },
+      {
+        "id": "M05",
+        "target": "R06",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      },
+      {
+        "id": "M06",
+        "target": "R07",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      },
+      {
+        "id": "M07",
+        "target": "R08",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      },
+      {
+        "id": "M08",
+        "target": "R09",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      },
+      {
+        "id": "M09",
+        "target": "R11",
+        "detected": true,
+        "verdict": "SETUP_EXE_VERDICT_FAILED"
+      }
+    ]
+  },
+  "zeroImplementation": true,
+  "decisionListAppended": false,
+  "releaseCaliber": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认"
+}

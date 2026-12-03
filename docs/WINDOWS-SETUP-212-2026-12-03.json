@@ -1,0 +1,186 @@
+{
+  "assetId": "WINDOWS-SETUP-212-2026-12-03",
+  "verdict": "SETUP_212_REAL_INSTALL_VERIFIED_5_OF_6_PASSED",
+  "collectedAt": "2026-12-03T09:45:00+08:00",
+  "releaseCaliber": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "team": "software-bugfix-setup-1606",
+  "tasks": [
+    { "id": "#4", "owner": "software-engineer", "status": "completed", "subject": "修复 DEF-01~06 全 6 项缺陷并在独立新目录真实重编译 2.1.2 EXE" },
+    { "id": "#5", "owner": "software-qa-engineer", "status": "completed", "subject": "实机回归 2.1.2 + 逐项核销 6 项缺陷" },
+    { "id": "#6", "owner": "team-lead", "status": "completed", "subject": "落盘第 6 代独立证据、终检、本地提交、单次 push、按安全流程清理 2 处残留并汇总" }
+  ],
+  "userInstruction": "更新输出新的SETUP文件",
+  "userBallot": {
+    "scope": "全部6项+重编译2.1.2 (推荐)",
+    "extras": ["授权清理2处残留", "本地提交全部资产", "授权单次 push"],
+    "teamClose": false,
+    "note": "未勾「完成后关闭团队」→ 本轮不关闭团队；后台通知 / 团队成员消息 ≠ 用户授权"
+  },
+  "exe212": {
+    "path": "installer/MOFENG-RDP-Setup-2.1.2.exe",
+    "bytes": 39316216,
+    "sha256": "6a8f06d5ff40fbc492322219797ccc947fa1734b17569bcf63d1a62548c97587",
+    "header2Hex": "4d5a",
+    "manifestLevel": "requireAdministrator",
+    "productCode": "{7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64}",
+    "badAppdirLiteralHits": 0,
+    "brandUtf16Hits": 4
+  },
+  "oldExes": {
+    "v210": { "path": "installer/MOFENG-RDP-Setup-2.1.0.exe", "bytes": 39330607, "sha256": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462" },
+    "v211": { "path": "installer/MOFENG-RDP-Setup-2.1.1.exe", "bytes": 39330643, "sha256": "9d7fd054fbd180d3506900f2cd8b6309fca89c4918fa91b23870fc461efca0ac" },
+    "zeroRewrite": true
+  },
+  "build": {
+    "compiler": "Caphyon Advanced Installer 19.1 (AdvancedInstaller.com)",
+    "projectDir": "installer/fix-2.1.2/",
+    "aip": "installer/fix-2.1.2/MOFENG-RDP-2.1.2.aip",
+    "selfCheck": "installer/fix-2.1.2/self-check-2.1.2.json",
+    "buildScript": "installer/fix-2.1.2/build-setup-2.1.2.cjs",
+    "attempts": 2,
+    "succeeded": true,
+    "bootstrapperFileLockRetried": "第 1 次 EXIT=3758162020（Failed to localize one or more elements in the EXE bootstrapper，系统无法打开指定的设备或文件）；原命令间隔重试第 2 次 EXIT=0，未换路径/命令、未降级 MSI",
+    "keyLogLines": ["Creating MSI database", "Creating EXE file", "Build finished successfully."],
+    "productCodeRotated": true,
+    "productLanguage": 2052,
+    "noRegression": "/SetAppdir DefaultBuild -path [ProgramFilesFolder]MOFENG-RDP（SET_APPDIR Type=307）、UACExecutionLevel=2、MsiPackageType=x64、ExeInside 均未回退；A01~A20 阻断断言 16/16"
+  },
+  "defects": [
+    { "id": "DEF-01", "title": "交付安装/卸载命令在本机不可用", "engineerSelfAssessment": "已修", "qaVerdict": "PASS 达标", "status": "达标", "evidence": "静默命令 /exenoui /q /norestart 实测 11.753s 成功安装不挂起；副本 README-PORTABLE.md 第 87~130 行新增「安装版交付命令与日志限制（2.1.2 修订）」含 3 种替代取日志方式；/L*V 是 msiexec 开关，ExternalUi.exe UTF-16/ASCII 均 0 命中" },
+    { "id": "DEF-02", "title": "中文产品名未生效", "engineerSelfAssessment": "部分修", "qaVerdict": "PASS 达标（优于自评）", "status": "达标", "evidence": "ARP DisplayName=[魔程化解]（上轮为空）、DisplayVersion=2.1.2、Publisher=MOFENG-RDP；MSI 事件 Product Name: 魔程化解（上轮为 .）、Product Language: 2052；桌面快捷方式名 魔程化解.lnk HEX 9B54 7A0B 5316 89E3、首次运行初始化.lnk，公共桌面全量 .lnk 的 DEL(0x7F) 命中 0（上轮为 4×7F）。根因：2.1.1 为 en 项目、MSI _StringPool codepage=1252 致中文退化为 DEL×4；改 /newproject -lang zh + ProductLanguage=2052 后 GBK 品牌字节真实进入产物。工程师静态层称 zh MSI 内仍有 DEL×4 残留（P2=5 / enc_zh=5）属字符串池其他条目，实机 ARP 与快捷方式名均正常，如实区分。未打开 GUI 目视「程序和功能」（如实标注）" },
+    { "id": "DEF-03", "title": "快捷方式数量/位置不足", "engineerSelfAssessment": "部分修", "qaVerdict": "PASS 达标（优于自评）", "status": "达标", "evidence": "实机共 8 个＝.aip Shortcut 8 行：CommonDesktop 2、CommonPrograms 根 5、产品子菜单（SHORTCUTDIR）1；8 个 Target 全部 TargetExists=True；卸载后 4 位置回基线 22/111/15/50。本轮编译器落点生效，与上轮「静态行数 ≠ 实机落点数」经验不矛盾" },
+    { "id": "DEF-04", "title": "IMP-01 目录分叉 + 卸载残留（含 .env 凭据）", "engineerSelfAssessment": "已修（载荷层静态实证）", "qaVerdict": "PASS 达标", "status": "达标", "evidence": "首次运行后数据统一落 C:\\ProgramData\\MOFENG-RDP（.env 289B + data/state + data/audit + data/.keep + log/.keep）；RES-01 全条目 mtime 与基线逐字一致 → 本版零新增文件；START-PORTABLE.bat:10、tools/start.bat:11、tools/first-run-init.cmd:10 与 .aip CommonAppDataFolder\\MOFENG-RDP 四份口径统一。工程师逐条解析 .aip SourcePath 217 条 missing=[]/escaped=[]" },
+    { "id": "DEF-05", "title": "卸载保留 data/log 设计未生效", "engineerSelfAssessment": "部分修", "qaVerdict": "PASS 达标（优于自评）", "status": "达标", "evidence": "卸载 EXIT_CODE=0（7115ms，日志 328544 B）后 C:\\ProgramData\\MOFENG-RDP 整目录保留：.env 289B、data/.keep、data/state-T-1001.json 238379B、data/audit-T-1001.json 8087B、log/.keep；data/log 目录均 Exists=True。改用官方 /SetComponentAttribute -permanent（keep/keep_1 Attributes=16），Permanent 组件实机确实保住整目录与上轮缺失的运行时数据" },
+    { "id": "DEF-06", "title": "IMP-02 无首次运行引导", "engineerSelfAssessment": "部分修", "qaVerdict": "部分达标（已知取舍）", "status": "部分达标", "evidence": "安装后 4 项全否（无 .env / 无 seed / 未启动服务 / 浏览器窗口 0）——工程师按「不得导致静默安装挂起」硬红线主动不注入安装时同步 CustomAction；CRLF-aware 重探证明编译器接受手工注入 CA，但同步 CA 会阻塞 /qn 静默安装事务。采用间接实现：tools/first-run-init.cmd（ASCII、幂等、.env 已存在即 exit /b 0）+ 桌面/开始菜单「首次运行初始化」快捷方式 + start.bat 既有 .env 自举。幂等实证：重复执行 init-runtime.ps1 输出 existing .env kept (no token rotation)，.env sha256 前后均 05f90b22…、mtime 均 09:26:53.959。宿主工具沙箱禁止 cmd.exe，.bat/.cmd 未真实双击，用原生等价路径复现（未绕过 UAC/SmartScreen/安全防护）" }
+  ],
+  "defectSummary": {
+    "total": 6,
+    "passed": 5,
+    "partial": 1,
+    "failed": 0,
+    "betterThanSelfAssessment": ["DEF-02", "DEF-03", "DEF-05"],
+    "noBlockingOrImportantNewDefects": true
+  },
+  "qaVerification": {
+    "verdict": "实机闭环全部跑通；6 项缺陷 5 项实机完全达标、1 项为已知取舍的部分达标；但不可宣布完全达标 / 可正式发布",
+    "round": 1,
+    "route": "NoOne",
+    "logDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-qa-2.1.2-20261203\\（系统 TEMP，工作区零写入）",
+    "installSuccess": true,
+    "startupVerified": true,
+    "uninstallSuccess": true,
+    "systemResetVerified": true,
+    "blocking": 0,
+    "important": 0,
+    "advisory": 7,
+    "pending": 3,
+    "installSeconds": 11.753,
+    "installPid": 55820,
+    "new1606": 0,
+    "new1603": 0,
+    "new11606": 0,
+    "historical11606": 23,
+    "msiEvents": "新增 RecordId 29531~29537（安装 6 条）、29555~29559（卸载 4 条）；11707 产品: 魔程化解 -- 安装成功完成 ×2；1033 Product Name: 魔程化解 / Version 2.1.2 / Language 2052 / 状态 0 ×2；11724 删除成功；1034 Removal success or error status: 0",
+    "appdir": "C:\\Program Files (x86)\\MOFENG-RDP",
+    "appdirNote": "仍为 32 位落点：两版 EXE Machine=0x014C (x86)、Subsystem=2；/SetPackageType x64 只改 MSI 包类型，bootstrapper 仍 32 位 → [ProgramFilesFolder] 解析为 x86（提示级，非回归）",
+    "filesLanded": 212,
+    "dirsLanded": 9,
+    "keyFilesPresent": 13,
+    "nodeExeBytes": 87074816,
+    "http": {
+      "gatewayRoot": "http://127.0.0.1:8080/ = 200, <title>魔程化解</title>, HAS_BRAND=true",
+      "gatewayHealth": "http://127.0.0.1:8080/api/health = 200",
+      "backendHealth": "http://127.0.0.1:8787/api/health = 200（health 鉴权豁免）",
+      "directState": "直连 8787/api/state = 401 UNAUTHORIZED（生产闸门生效）",
+      "directAudit": "直连 8787/api/audit = 401 UNAUTHORIZED（生产闸门生效）",
+      "gatewayAudit": "8080/api/audit = 200, ok=true, tenantId=T-1001, count=18, chainOk=true, brokenAt=null, checked=18",
+      "gatewayState": "8080/api/state = 200, LEN 196263 有数据",
+      "forgedBearerOverridden": "带 Authorization: Bearer FAKE_TOKEN_QA_SHOULD_BE_OVERRIDDEN 请求 8080/api/state 仍 200 / 8080/api/audit 仍 200 chainOk=true → 网关覆盖式注入生效，伪造头不生效"
+    },
+    "chainOk": true,
+    "auditCount": 18,
+    "arpDisplayName": "魔程化解",
+    "shortcutDelHits": 0,
+    "shortcutsReal": 8,
+    "shortcutTargetsValid": 8,
+    "dataDir": "C:\\ProgramData\\MOFENG-RDP",
+    "dataDirUnified": true,
+    "res01NoNewFiles": true,
+    "uninstallExitCode": 0,
+    "uninstallLogBytes": 328544,
+    "uninstallRetained": true,
+    "firstRunIdempotent": true,
+    "envShaStable": "05f90b227d0473c14b13edd972c8b8e67c509fcc60d90e98c69f64fa826f00d2",
+    "zeroContamination": "git status --porcelain 与安装前逐字一致（1 M + 16 ??）；HEAD 0625eef、3 0、staged 空；三版 EXE、5 守卫、2 证据链、evidence 8 份零改写；has_12.22=0；jsonCount 19/17；5 个 --check-only 采集器安装前 + 卸载后两轮全绿"
+  },
+  "advisories": [
+    "README 旧口径残留（副本 8291 B）：L19/L25/L79/L17 及 L61/L67/L69 与 2.1.2 事实矛盾（数据目录、Inno Setup 6 vs Advanced Installer、含空格落点、机械替换措辞）；DEF-01 新增第八节本身正确但全文口径未同步",
+    "APPDIR 仍落 32 位 C:\\Program Files (x86)\\MOFENG-RDP（Machine=0x014C x86，bootstrapper 仍 32 位；与上轮一致，非回归）",
+    "ProgramData ACL 冲突未实测（PENDING）：目录 BUILTIN\\Users Write Allow，但 .env 经 init-runtime.ps1 加固为仅 SYSTEM + Administrators FullControl → 非管理员绿色版读凭据可能失败",
+    "真实双击入口 / 浏览器自动打开分支未实测（PENDING）：宿主工具沙箱禁止 cmd.exe（PowerShell Access is denied / Bash Invoking cmd.exe bypasses validation），.bat/.cmd 未真实执行，用原生等价路径复现",
+    "/api/health 返回 version r2.1.0、hasState:false 而 /api/state 有数据 —— 后端自有口径，与上轮一致，非回归",
+    "EXE 未数字签名，SmartScreen 可能提示（README §六已披露）；本次无 UAC 弹窗、无 360/Defender 拦截记录",
+    "安装侧 install-exe.log / install-msi.log 仍不生成（属预期，README 已给 3 种替代；本轮未重试被禁的日志开关组合）"
+  ],
+  "pendingItems": [
+    "非管理员身份下 ProgramData 目录 / .env ACL 读取（本次全程 High Integrity，未测）",
+    "真实双击 .bat / .cmd 入口（沙箱禁止 cmd.exe）",
+    "浏览器自动打开分支"
+  ],
+  "caliberDifferences": [
+    { "id": "CAL-01", "item": "历史 MsiInstaller 11606 事件条数", "prior": "18（主理人诊断轮描述）", "qa": "23（QA 两轮安装前基线实测，00:18:22.170~00:19:19.916）", "handling": "两种口径并列记录、零改写、不择一覆盖；本轮新增 1606/1603/11606=0，全量 11606 仍 23" }
+  ],
+  "residuals": {
+    "authorizedCleanup": true,
+    "autoCleanup": false,
+    "safetyNote": "用户点单已授权清理 2 处，但按 personal-files-safety 与项目「AI 不越权」铁律，破坏性动作须另起一轮按「⚠️ 加粗警告 → 逐路径列举 → 确认 → 备份 → 回收站 → 小批量（≤10）→ 逐批复核」执行，不 rm / 不 del /F、不碰用户进程。QA 仅只读列目录，未读内容 / 未删 / 未移 / 未改",
+    "items": [
+      { "id": "RES-01", "path": "C:\\Program Files (x86)\\MOFENG-RDP-Data\\", "content": ".env 302B（含本机凭据，mtime 2026-12-03 02:00:05）+ data/state-T-1001.json 238379B + data/audit-T-1001.json 8087B（两份 seed sha 与正式演示基线 85af15a8…/3727251b… 逐字一致，属只读演示副本、可再生）+ data/log 空目录，共 5 条目", "origin": "2.1.1 历史遗留；2.1.2 本版零新增（全条目 mtime 与基线逐字一致）" },
+      { "id": "RES-02", "path": "C:\\Users\\Administrator\\AppData\\Roaming\\MOFENG-RDP\\魔程化解 2.1.1\\install\\", "content": "空壳目录（0 文件，2 个空目录，mtime 01:25:50 / 01:47:39）", "origin": "2.1.1 历史遗留；本版零新增" }
+    ]
+  },
+  "thirdDirectoryDecision": {
+    "path": "C:\\ProgramData\\MOFENG-RDP\\",
+    "nature": "本轮 DEF-05 设计保留目录（卸载保留 data/log 已实机达标），非异常残留",
+    "containsCredentials": true,
+    "content": "卸载后仍有 5 文件：.env 289B（本轮生成的本机唯一凭据）+ data/.keep + data/state-T-1001.json + data/audit-T-1001.json + log/.keep",
+    "decided": false,
+    "handling": "不在用户点单授权的 RES-01/RES-02 清理范围内；QA 明确「请明确决策，我不擅自删除」；本轮一律保留、不扫描删除、不移动、不改写，列为需用户单独决策项",
+    "raisedBy": "software-qa-engineer 任务 #5 §⑧"
+  },
+  "boundaries": {
+    "itemsRepaired": 6,
+    "exeRebuilt": true,
+    "qaRounds": 1,
+    "gateReruns": 0,
+    "decisionListAppended": false,
+    "verdictOverturned": false,
+    "brandUnchanged": true,
+    "releaseCaliberUnchanged": true,
+    "thirdDirectoryUntouched": true,
+    "teamClosed": false,
+    "authorizedGitActions": "本地提交全部资产 + 单次 push（用户点单授权；push 失败即停、不重试、不切直连、不伪造同步）",
+    "note": "本轮为授权实施轮，非「零实施轮」；采集器不把 git 写状态纳入判定（避免提交后时点漂移），改为硬校验「授权范围内实施 + 授权边界未越界」"
+  },
+  "zeroContaminationBaselines": {
+    "state": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+    "audit": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+    "readme": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+    "decisionList": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+    "deployment": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+    "chainEvidence": "1ec190427f18a56818892a08508d5a658be163c7bf1f00ac01773bb0e7470544",
+    "chainGate": "7745733dcccc1c2ae99e9826ab0139562294b57621f8abfebf969393a0a15003",
+    "jsonCountAll": 19,
+    "jsonCountScan": 17,
+    "has1222": 0
+  },
+  "limits": [
+    "本机无 7za.exe，EXE 内嵌 MSI+CAB 未解包；DEF-02 编码结论来自同配置独立 MSI 探针（纯 Node CFB _StringPool 精确解析 enc_en=1252 / enc_zh=936）与旁证 MSI 字节扫描",
+    "DEF-06 为已知取舍的部分达标：安装后不自动生成 .env/seed，须用户手动点「首次运行初始化」或任一启动入口；安装时同步 CA 技术上可行但触发静默挂起红线，未采用",
+    "3 项 PENDING 边界（非管理员 ACL、真实双击 .bat/.cmd、浏览器自动打开）未实测，如实披露",
+    "README 存在过时/矛盾口径（7 项提示级第 1 项）、EXE 未代码签名、APPDIR 仍 32 位落点，均如实披露",
+    "5 项外部依赖（性能压测 / 等保三级·密评·国密网关 / 真实 UAT 签署 / 灰度回滚演练 / AI 真实 Key）仍 ⏸",
+    "发布口径恒为「内测 / 演示版，未达正式生产发布门槛」；水印「供参考 · 不替代人工放行 / 确认」；放行仍需人工确认"
+  ]
+}

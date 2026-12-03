@@ -1,0 +1,199 @@
+{
+  "assetId": "WINDOWS-SETUP-BUGFIX-1606-2026-12-03",
+  "verdict": "SETUP_1606_BUGFIX_REAL_INSTALL_VERIFIED_DEFECTS_DISCLOSED",
+  "collectedAt": "2026-12-03T02:20:00+08:00",
+  "releaseCaliber": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "team": "software-bugfix-setup-1606",
+  "task": "#3 落盘 BugFix 独立证据、终检并登记当日记忆（team-lead）",
+  "authorization": {
+    "userInstruction": "SETUP文件无法安装",
+    "ballotChoice": "修复+重编译+实机安装验证",
+    "scope": [
+      "只读诊断 Error 1606 根因",
+      "工程师在独立新目录修复 APPDIR / 提权 / 产品名并真实重编译 2.1.1 EXE",
+      "QA 实机安装 → 启动验证 → 卸载回滚 → 系统复位复核",
+      "主理人把上述结论固化为独立 append-only 证据并终检"
+    ],
+    "outOfScope": [
+      "修复 QA 本轮发现的 6 项重要缺陷（属新实施，须另起一轮逐项书面授权）",
+      "清理 2 处系统残留（含 .env 凭据，属系统/个人目录，须用户单独显式授权）",
+      "git add / commit / push",
+      "append docs/DECISION-LIST.md 主索引",
+      "任何外部传输",
+      "翻盘既有验收判定"
+    ],
+    "note": "后台通知 / 团队成员消息 / 系统事件 ≠ 用户授权。QA 提出的「额外清理」是建议，不是授权。"
+  },
+  "rootCause": {
+    "userSymptom": "SETUP 文件无法安装",
+    "msiEvent": "Product:  -- Error 1606. Could not access network location [ProgramFiles64Folder]MOFENG-RDP.",
+    "msiStatus": "id=1033 安装成功或错误状态: 1603",
+    "sourceLine": "installer/advanced-installer/build-setup-ai.cjs:53 与 :210",
+    "badCommand": "/SetProperty APPDIR=[ProgramFiles64Folder]MOFENG-RDP",
+    "mechanism": "把带方括号的字面串强制写进 MSI Property 表；MSI 运行时不重新解析 Property 表内的方括号，且 ProgramFiles64Folder 在 i386 bootstrapper / 位数不确定上下文可能未定义，整串被当作网络位置 → Error 1606 → 1603",
+    "secondary": "bootstrapper manifest asInvoker / requireAdministrator=False，却要写 C:\\Program Files（提权不足）；事件 11707 / 1033 状态 0 为 bootstrapper 清理事务，非产品安装成功",
+    "prior11606Events": "主理人诊断轮描述 18 条；QA 安装前基线实测 23 条（见 caliberDifferences）"
+  },
+  "fix": {
+    "error1606": "删除 /SetProperty APPDIR 字面串命令；改用 /SetAppdir -buildname DefaultBuild -path [ProgramFilesFolder]MOFENG-RDP；.aip 生成 SET_APPDIR Type=307 运行时解析动作",
+    "uacElevation": "在新 .aip 的 DefaultBuild ROW 注入 UACExecutionLevel=2；EXE manifest 实测 requireAdministrator",
+    "productName": "官方 /SetProperty ProductName=魔程化解（品牌一字不改）；UTF-16LE 命中 4 次",
+    "version": "2.1.1",
+    "aipHasProgramFiles64Folder": false,
+    "staticChecks": "A01~A09 / E01~E05 全 PASS（详见 installer/fix-1606/self-check-2.1.1.json）"
+  },
+  "newExe": {
+    "path": "installer/MOFENG-RDP-Setup-2.1.1.exe",
+    "bytes": 39330643,
+    "sha256": "9d7fd054fbd180d3506900f2cd8b6309fca89c4918fa91b23870fc461efca0ac",
+    "header2Hex": "4d5a",
+    "manifestLevel": "requireAdministrator",
+    "asInvokerAsLevel": false,
+    "badAppdirLiteralHits": 0,
+    "productCode": "{FFCB89E6-C120-415D-B363-2C0E3AB12C72}"
+  },
+  "oldExeProtected": {
+    "path": "installer/MOFENG-RDP-Setup-2.1.0.exe",
+    "bytes": 39330607,
+    "sha256": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+    "zeroRewrite": true
+  },
+  "qaVerification": {
+    "verdict": "核心故障「SETUP 文件无法安装 / Error 1606」已修复，实机闭环跑通（安装→启动→卸载→复位）；但发现 6 项重要缺陷，因此不能宣布「完全达标 / 可正式发布」",
+    "blocking": 0,
+    "important": 6,
+    "installSuccess": true,
+    "startupVerified": true,
+    "uninstallSuccess": true,
+    "systemResetVerified": true,
+    "preBaseline": {
+      "dirsAbsent": 4,
+      "arpBrandHits": 0,
+      "shortcutHits": 0,
+      "portListeners8080_8787": 0,
+      "historicalMsiexecPid": 37604,
+      "historicalMsiexecAlive": false,
+      "historical11606Events": 23
+    },
+    "installCommand": {
+      "documentedCommandsFailed": "/exebasicui /q /norestart /exelog <log> /L*V <msilog> 及带日志开关组合多次挂起/退出/零安装痕迹",
+      "blockedPaths": [
+        "PowerShell Start-Process -Wait 首报 ArgumentException（HTTPS_PROXY / https_proxy 字典键冲突）",
+        "Diagnostics.Process.Start 被沙箱拦截",
+        "Git Bash /exenoui /q 420s SIGTERM"
+      ],
+      "onlyWorking": "MOFENG-RDP-Setup-2.1.1.exe /exenoui /q /norestart",
+      "pid": 46452,
+      "exitSeconds": 2.78,
+      "note": "成功路径不生成 install-exe.log / install-msi.log；msiexec /V 后台承接"
+    },
+    "installResult": {
+      "newMsiEvents": "RecordId 28126~28132",
+      "transaction": "Beginning a Windows Installer transaction: ... MOFENG-RDP-2.1.1.msi",
+      "completed11707": 2,
+      "status1033Success": 2,
+      "productVersion": "2.1.1",
+      "new1606": 0,
+      "new1603": 0,
+      "historical11606Still": 23,
+      "new11606": 0,
+      "appdirResolved": "C:\\Program Files (x86)\\MOFENG-RDP",
+      "appdirNote": "32 位落点（非 C:\\Program Files），如实披露",
+      "filesLanded": 211,
+      "dirsLanded": 9,
+      "keyFilesPresent": 10,
+      "nodeExeBytes": 87074816,
+      "programDataAtInstall": "仅 2 个 .keep"
+    },
+    "startupResult": {
+      "method": "工具沙箱禁止 cmd.exe / .bat 直接执行；QA 用原生等价路径复现 init-runtime.ps1 + 两个 node.exe 后台任务（Set-ExecutionPolicy -Scope Process Bypass）",
+      "actualDataDir": "C:\\Program Files (x86)\\MOFENG-RDP-Data\\",
+      "dataFiles": [".env (302 B)", "state-T-1001.json", "audit-T-1001.json"],
+      "programDataUnused": "C:\\ProgramData\\MOFENG-RDP 始终仅 2 个 .keep",
+      "http": {
+        "root": "http://127.0.0.1:8080/ = 200, <title>魔程化解</title>",
+        "gatewayHealth": "http://127.0.0.1:8080/api/health = 200",
+        "backendHealth": "http://127.0.0.1:8787/api/health = 200",
+        "directState": "直连 /api/state = 401（生产闸门生效）",
+        "directAudit": "直连 /api/audit = 401（生产闸门生效）",
+        "gatewayAudit": "http://127.0.0.1:8080/api/audit = 200, chainOk=true, count=18",
+        "gatewayState": "http://127.0.0.1:8080/api/state = 200, 有数据"
+      },
+      "imp01ForkConfirmed": true,
+      "imp02FourNo": ["无 .env", "无 seed", "未启动服务", "浏览器窗口 0"]
+    },
+    "uninstallResult": {
+      "command": "msiexec /x {FFCB89E6-C120-415D-B363-2C0E3AB12C72} /qn /norestart /L*V %TEMP%\\mofeng-qa-20261203\\uninstall.log",
+      "exitCode": 0,
+      "durationMs": 3074,
+      "logBytes": 326656,
+      "logLine": "Removal completed successfully",
+      "installDirRemoved": true,
+      "arpKeysCleared": 3,
+      "shortcutsBackToBaseline": true,
+      "portsReleased": true,
+      "processesReleased": true,
+      "programDataWholeDirDeleted": true,
+      "keepDataDesignFailed": true
+    },
+    "zeroContamination": {
+      "gitStatusShort": "## main...origin/main [ahead 3]",
+      "worktree": "1 M + 8 ??",
+      "identicalToPreInstall": true,
+      "oldExeShaUnchanged": true,
+      "newExeShaUnchanged": true,
+      "collectors": "4 个 --check-only 采集器全绿（12/12+9/9、12/12+9/9、16/16、13/13+9/9）"
+    }
+  },
+  "findings": [
+    { "id": "DEF-01", "severity": "重要", "title": "交付安装/卸载命令在本机不可用", "evidence": "带日志开关组合静默挂起；仅最简 /exenoui /q /norestart 成功且不产日志", "status": "未修复（本轮零实施，须另起一轮逐项书面授权）" },
+    { "id": "DEF-02", "severity": "重要", "title": "中文产品名未生效", "evidence": "ARP DisplayName 为空；事件 Product Name: .；桌面快捷方式名为 4 个 DEL 控制字符 + .lnk", "status": "未修复（本轮零实施，须另起一轮逐项书面授权）" },
+    { "id": "DEF-03", "severity": "重要", "title": "快捷方式数量/位置不足", "evidence": "仅公共桌面 1 个，开始菜单 0 个", "status": "未修复（本轮零实施，须另起一轮逐项书面授权）" },
+    { "id": "DEF-04", "severity": "重要", "title": "IMP-01 目录分叉 + 卸载残留（含凭据）", "evidence": "数据写到 C:\\Program Files (x86)\\MOFENG-RDP-Data\\，.env 302 B 卸载后残留", "status": "未修复（本轮零实施，须另起一轮逐项书面授权）" },
+    { "id": "DEF-05", "severity": "重要", "title": "卸载保留 data/log 设计未生效", "evidence": "C:\\ProgramData\\MOFENG-RDP 整目录被删除", "status": "未修复（本轮零实施，须另起一轮逐项书面授权）" },
+    { "id": "DEF-06", "severity": "重要", "title": "IMP-02 无首次运行引导", "evidence": "安装后 4 项全「否」：无 .env / 无 seed / 未启动服务 / 浏览器窗口 0", "status": "未修复（本轮零实施，须另起一轮逐项书面授权）" }
+  ],
+  "residuals": {
+    "needsAuthorization": true,
+    "autoCleanup": false,
+    "safetyNote": "两处均位于系统 / 个人目录（含 .env 凭据与 seed），按 personal-files-safety 与项目「AI 不越权」铁律，本轮一律不扫描删除、不移动、不改写；须用户逐项显式书面授权后，另起一轮按「警告→逐路径列举→确认→备份→回收站→小批量」执行",
+    "items": [
+      { "id": "RES-01", "path": "C:\\Program Files (x86)\\MOFENG-RDP-Data\\", "content": ".env (302 B) + state-T-1001.json + audit-T-1001.json，共 3 文件（含凭据与演示种子）" },
+      { "id": "RES-02", "path": "C:\\Users\\Administrator\\AppData\\Roaming\\MOFENG-RDP\\魔程化解 2.1.1\\install\\", "content": "空壳目录" }
+    ]
+  },
+  "caliberDifferences": [
+    { "id": "CAL-01", "item": "历史 MsiInstaller 11606 事件条数", "prior": "18（主理人诊断轮描述）", "qa": "23（QA 安装前基线实测）", "handling": "两者零改写，如实并列登记，不翻盘、不择一覆盖" },
+    { "id": "CAL-02", "item": "EXE 内含载荷清单", "prior": "载荷链五重互证 213 = 211 payload + 2 keep", "qa": "EXE 内嵌 MSI+CAB 未解包，不可声称 EXE 内含 211/213 文件", "handling": "维持间接证据口径，不外推" }
+  ],
+  "noImplementation": {
+    "itemsRepaired": 0,
+    "gateReruns": 0,
+    "gitAddCommitPush": false,
+    "decisionListAppended": false,
+    "externalTransfer": false,
+    "autoCleanup": false,
+    "verdictOverturned": false
+  },
+  "zeroContaminationBaselines": {
+    "state": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+    "audit": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+    "readme": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+    "decisionList": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+    "deployment": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+    "chainEvidence": "1ec190427f18a56818892a08508d5a658be163c7bf1f00ac01773bb0e7470544",
+    "chainGate": "7745733dcccc1c2ae99e9826ab0139562294b57621f8abfebf969393a0a15003",
+    "jsonCountAll": 19,
+    "jsonCountScan": 17,
+    "has1222": 0
+  },
+  "limits": [
+    "未对 2.1.1 EXE 内嵌 MSI+CAB 解包（本机无 7za.exe），载荷层级以 .aip 条目数与 build 日志为间接证据",
+    "6 项重要缺陷为如实披露，本轮零实施；修复须另起一轮逐项书面授权",
+    "2 处系统残留本轮未清理；清理须用户单独显式授权",
+    "QA 采用静默安装 + 原生等价启动路径（沙箱禁 cmd.exe/.bat），非双击 GUI 端到端",
+    "未 push、未 append 主索引、未外部传输、未翻盘既有判定",
+    "发布口径仍为「内测 / 演示版，未达正式生产发布门槛」"
+  ]
+}

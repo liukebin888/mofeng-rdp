@@ -1,0 +1,170 @@
+{
+  "verdict": "SETUP_1606_BUGFIX_REAL_INSTALL_VERIFIED_DEFECTS_DISCLOSED",
+  "collectedAt": "2026-12-02T18:21:10.441Z",
+  "checkOnly": false,
+  "assetId": "WINDOWS-SETUP-BUGFIX-1606-2026-12-03",
+  "exe": {
+    "old": {
+      "path": "installer/MOFENG-RDP-Setup-2.1.0.exe",
+      "bytes": 39330607,
+      "sha256": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+      "header2Hex": "4d5a"
+    },
+    "fixed": {
+      "path": "installer/MOFENG-RDP-Setup-2.1.1.exe",
+      "bytes": 39330643,
+      "sha256": "9d7fd054fbd180d3506900f2cd8b6309fca89c4918fa91b23870fc461efca0ac",
+      "header2Hex": "4d5a"
+    }
+  },
+  "rules": [
+    {
+      "id": "R00",
+      "pass": true,
+      "detail": "filesScanned=19 extractions=10 withHits=10 zeroHits=none contentHits=27"
+    },
+    {
+      "id": "R01",
+      "pass": true,
+      "detail": "assetParsed=true verdict=SETUP_1606_BUGFIX_REAL_INSTALL_VERIFIED_DEFECTS_DISCLOSED mdBytes=13714 mdHasAll=true"
+    },
+    {
+      "id": "R02",
+      "pass": true,
+      "detail": "bytes=39330643 expect=39330643 sha=9d7fd054fbd1… header2=4d5a"
+    },
+    {
+      "id": "R03",
+      "pass": true,
+      "detail": "bytes=39330607 sha=bcd7505242b2… zeroRewrite=true"
+    },
+    {
+      "id": "R04",
+      "pass": true,
+      "detail": "guards=5 zeroRewrite=5 bad=none"
+    },
+    {
+      "id": "R05",
+      "pass": true,
+      "detail": "chain=2 zeroRewrite=2 bad=none"
+    },
+    {
+      "id": "R06",
+      "pass": true,
+      "detail": "evidence=6 zeroRewrite=6 bad=none"
+    },
+    {
+      "id": "R07",
+      "pass": true,
+      "detail": "issMatch=true batMatch=true"
+    },
+    {
+      "id": "R08",
+      "pass": true,
+      "detail": "has12.22=0 fullShaMatch=true all=19 scan=17"
+    },
+    {
+      "id": "R09",
+      "pass": true,
+      "detail": "closedLoop=true new1606=0 new1603=0 new11606=0 hist11606=23"
+    },
+    {
+      "id": "R10",
+      "pass": true,
+      "detail": "importantFindings=6 qaImportant=6 allUnfixed=true"
+    },
+    {
+      "id": "R11",
+      "pass": true,
+      "detail": "needsAuth=true autoCleanup=false items=2"
+    },
+    {
+      "id": "R12",
+      "pass": true,
+      "detail": "itemsRepaired=0 gateReruns=0 git=false dlAppended=false ext=false"
+    },
+    {
+      "id": "R13",
+      "pass": true,
+      "detail": "findings=6 residuals=2 calibers=2 disclosed=10"
+    }
+  ],
+  "rulesPassed": 14,
+  "rulesTotal": 14,
+  "metrics": {
+    "filesScanned": 19,
+    "extractions": 10,
+    "extractionsWithHits": 10,
+    "extractionsZeroHits": [],
+    "contentHits": 27,
+    "findingsDisclosed": 10,
+    "rulesTotal": 14
+  },
+  "mutationSelfTest": {
+    "total": 9,
+    "detected": 9,
+    "negativeControlPass": true,
+    "probeSensitive": true,
+    "details": [
+      {
+        "id": "M01",
+        "target": "R02",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      },
+      {
+        "id": "M02",
+        "target": "R03",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      },
+      {
+        "id": "M03",
+        "target": "R04",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      },
+      {
+        "id": "M04",
+        "target": "R05",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      },
+      {
+        "id": "M05",
+        "target": "R06",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      },
+      {
+        "id": "M06",
+        "target": "R07",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      },
+      {
+        "id": "M07",
+        "target": "R08",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      },
+      {
+        "id": "M08",
+        "target": "R09",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      },
+      {
+        "id": "M09",
+        "target": "R10",
+        "detected": true,
+        "verdict": "SETUP_BUGFIX_1606_VERDICT_FAILED"
+      }
+    ]
+  },
+  "zeroImplementation": true,
+  "residualsNeedAuthorization": true,
+  "decisionListAppended": false,
+  "releaseCaliber": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认"
+}

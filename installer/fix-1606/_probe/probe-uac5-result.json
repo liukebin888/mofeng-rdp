@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-02T16:52:52.857Z",
+  "baselineLevel": "asInvoker",
+  "values": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "requireAdministrator",
+    "highestAvailable",
+    "true"
+  ],
+  "results": [
+    {
+      "value": "1",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit": 0,
+          "keyLines": [
+            "Creating EXE file",
+            "Build finished successfully."
+          ],
+          "rawTail": "Writing Summary Information \nCreating EXE file \nValidating MSI \n \nTotal build time: 2 sec.\n \nBuild finished successfully.\n"
+        }
+      ],
+      "scan": {
+        "peHeader2": "4d5a",
+        "bytes": 4520996,
+        "levels": [
+          {
+            "at": 2899698,
+            "level": "highestAvailable"
+          },
+          {
+            "at": 3303130,
+            "level": null
+          },
+          {
+            "at": 3763874,
+            "level": null
+          },
+          {
+            "at": 4379354,
+            "level": null
+          }
+        ],
+        "requireAdministratorCount": 0,
+        "highestAvailableCount": 1
+      }
+    }
+  ],
+  "hit": {
+    "value": "1",
+    "level": [
+      "highestAvailable",
+      null,
+      null,
+      null
+    ]
+  },
+  "note": "静态扫描 PE 内嵌 manifest；不做实机安装。"
+}

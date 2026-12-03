@@ -1,0 +1,554 @@
+{
+  "generatedAt": "2026-12-02T13:01:01.808Z",
+  "product": {
+    "name": "魔程化解",
+    "version": "2.1.0",
+    "manufacturer": "MOFENG-RDP",
+    "appDir": "[ProgramFiles64Folder]MOFENG-RDP",
+    "outputType": "ExeInside",
+    "packageType": "x64",
+    "projectType": "professional"
+  },
+  "releaseCaveat": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "compiler": {
+    "executable": "C:\\Program Files (x86)\\Caphyon\\Advanced Installer 19.1\\bin\\x86\\AdvancedInstaller.com",
+    "invokedVia": "Node child_process.execFileSync (无 .bat 中转、无 GUI)",
+    "aip": "installer/advanced-installer/MOFENG-RDP.aip",
+    "aipBytes": 70369
+  },
+  "editCommands": [
+    {
+      "label": "产品版本 2.1.0",
+      "args": [
+        "/SetVersion",
+        "2.1.0"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "产品名（中文品牌，原样写入）",
+      "args": [
+        "/SetProperty",
+        "ProductName=魔程化解"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "发行商 MOFENG-RDP",
+      "args": [
+        "/SetProperty",
+        "Manufacturer=MOFENG-RDP"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "输出类型 ExeInside（单文件 EXE，MSI 内嵌）",
+      "args": [
+        "/SetOutputType",
+        "ExeInside"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "x64 包类型",
+      "args": [
+        "/SetPackageType",
+        "x64"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "安装目录 APPDIR = [ProgramFiles64Folder]MOFENG-RDP",
+      "args": [
+        "/SetProperty",
+        "APPDIR=[ProgramFiles64Folder]MOFENG-RDP"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "安装目录（build 级冗余设置）",
+      "args": [
+        "/SetAppdir",
+        "-buildname",
+        "DefaultBuild",
+        "-path",
+        "[ProgramFiles64Folder]MOFENG-RDP"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "载荷递归子目录 conf",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\conf"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷递归子目录 docs",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\docs"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷递归子目录 runtime",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\runtime"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷递归子目录 seed",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\seed"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷递归子目录 server",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\server"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷递归子目录 tools",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\tools"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷递归子目录 web",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\web"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷根文件 README-PORTABLE.md",
+      "args": [
+        "/AddFile",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\README-PORTABLE.md"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷根文件 START-PORTABLE.bat",
+      "args": [
+        "/AddFile",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\payload\\START-PORTABLE.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "卸载保留数据目录 data",
+      "args": [
+        "/AddFolder",
+        "CommonAppDataFolder\\MOFENG-RDP",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\data-template\\data"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "卸载不删除 data",
+      "args": [
+        "/SetFolderOperations",
+        "CommonAppDataFolder\\MOFENG-RDP\\data",
+        "-remove_folder",
+        "no"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "卸载保留数据目录 log",
+      "args": [
+        "/AddFolder",
+        "CommonAppDataFolder\\MOFENG-RDP",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\data-template\\log"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "卸载不删除 log",
+      "args": [
+        "/SetFolderOperations",
+        "CommonAppDataFolder\\MOFENG-RDP\\log",
+        "-remove_folder",
+        "no"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 DesktopFolder/魔程化解",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "魔程化解",
+        "-dir",
+        "DesktopFolder",
+        "-target",
+        "APPDIR\\START-PORTABLE.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 StartMenuFolder/魔程化解",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "魔程化解",
+        "-dir",
+        "StartMenuFolder",
+        "-target",
+        "APPDIR\\START-PORTABLE.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 StartMenuFolder/启动服务",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "启动服务",
+        "-dir",
+        "StartMenuFolder",
+        "-target",
+        "APPDIR\\tools\\start.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 StartMenuFolder/停止服务",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "停止服务",
+        "-dir",
+        "StartMenuFolder",
+        "-target",
+        "APPDIR\\tools\\stop.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 StartMenuFolder/使用指南",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "使用指南",
+        "-dir",
+        "StartMenuFolder",
+        "-target",
+        "APPDIR\\docs\\USER-GUIDE-2026-12-01.md"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    }
+  ],
+  "propertyReadback": {
+    "ProductName": {
+      "exit": 0,
+      "value": "魔程化解"
+    },
+    "ProductVersion": {
+      "exit": 0,
+      "value": "2.1.0"
+    },
+    "APPDIR": {
+      "exit": 0,
+      "value": "[ProgramFiles64Folder]MOFENG-RDP"
+    }
+  },
+  "payload": {
+    "diskFileCount": 211,
+    "aipEntryCount": 213,
+    "aipPayloadFileCount": 211,
+    "hasExtraPayloadLayer": false,
+    "subdirs": [
+      "conf",
+      "docs",
+      "runtime",
+      "seed",
+      "server",
+      "tools",
+      "web"
+    ],
+    "rootFiles": [
+      "README-PORTABLE.md",
+      "START-PORTABLE.bat"
+    ],
+    "keptDataDirs": [
+      "CommonAppDataFolder\\MOFENG-RDP\\data",
+      "CommonAppDataFolder\\MOFENG-RDP\\log"
+    ]
+  },
+  "shortcuts": [
+    {
+      "name": "魔程化解",
+      "dir": "DesktopFolder",
+      "target": "APPDIR\\START-PORTABLE.bat"
+    },
+    {
+      "name": "魔程化解",
+      "dir": "StartMenuFolder",
+      "target": "APPDIR\\START-PORTABLE.bat"
+    },
+    {
+      "name": "启动服务",
+      "dir": "StartMenuFolder",
+      "target": "APPDIR\\tools\\start.bat"
+    },
+    {
+      "name": "停止服务",
+      "dir": "StartMenuFolder",
+      "target": "APPDIR\\tools\\stop.bat"
+    },
+    {
+      "name": "使用指南",
+      "dir": "StartMenuFolder",
+      "target": "APPDIR\\docs\\USER-GUIDE-2026-12-01.md"
+    }
+  ],
+  "build": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "exit": 3758162020,
+        "keyLines": [
+          "Creating EXE file",
+          "Failed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\MOFENG-RDP-SetupFiles\\MOFENG-RDP.exe] is not being used by another process and the elements used by the bootstrapper can be accessed.",
+          "GetLastError() returned: 系统无法打开指定的设备或文件。",
+          "Build finished because an error was encountered."
+        ],
+        "rawTail": "\n[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\MOFENG-RDP-SetupFiles\\MOFENG-RDP.exe \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nCreating CAB file(s) \nCreating MSI database \nWriting Summary Information \nCreating EXE file \nFailed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\MOFENG-RDP-SetupFiles\\MOFENG-RDP.exe] is not being used by another process and the elements used by the bootstrapper can be accessed.\nGetLastError() returned: 系统无法打开指定的设备或文件。 \n \nBuild finished because an error was encountered.\n"
+      },
+      {
+        "attempt": 2,
+        "exit": 3758162020,
+        "keyLines": [
+          "Creating EXE file",
+          "Failed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\MOFENG-RDP-SetupFiles\\MOFENG-RDP.exe] is not being used by another process and the elements used by the bootstrapper can be accessed.",
+          "GetLastError() returned: 拒绝访问。",
+          "Build finished because an error was encountered."
+        ],
+        "rawTail": "\n[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\MOFENG-RDP-SetupFiles\\MOFENG-RDP.exe \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nReusing archives from cache \nCreating MSI database \nWriting Summary Information \nCreating EXE file \nFailed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\MOFENG-RDP-SetupFiles\\MOFENG-RDP.exe] is not being used by another process and the elements used by the bootstrapper can be accessed.\nGetLastError() returned: 拒绝访问。 \n \nBuild finished because an error was encountered.\n"
+      },
+      {
+        "attempt": 3,
+        "exit": 0,
+        "keyLines": [
+          "Creating EXE file",
+          "Build finished successfully."
+        ],
+        "rawTail": "[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\advanced-installer\\MOFENG-RDP-SetupFiles\\MOFENG-RDP.exe \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nReusing archives from cache \nCreating MSI database \nWriting Summary Information \nCreating EXE file \nValidating MSI \n \nTotal build time: 2 sec.\n \nBuild finished successfully.\n"
+      }
+    ],
+    "succeeded": true,
+    "keyLogLines": [
+      "Creating MSI database",
+      "Creating EXE file",
+      "Build finished successfully."
+    ],
+    "sourceExe": "installer/advanced-installer/MOFENG-RDP-SetupFiles/MOFENG-RDP.exe",
+    "sourceExeBytes": 39330607
+  },
+  "finalExe": {
+    "absolutePath": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\MOFENG-RDP-Setup-2.1.0.exe",
+    "bytes": 39330607,
+    "sha256": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+    "peHeader2Bytes": "MZ",
+    "peHeaderHex": "4d5a",
+    "isRealPe": true
+  },
+  "exePayloadListing": {
+    "status": "未核验",
+    "reason": "本机无 7za.exe / 未对 EXE 内嵌 MSI+CAB 解包；未编造载荷文件数",
+    "indirectEvidence": ".aip 项目配置包含 211 条载荷文件条目，build 日志含 Creating CAB file(s) / Creating MSI database / Creating EXE file 且 EXIT=0"
+  },
+  "guards": {
+    "start": [
+      {
+        "file": "server/data/state-T-1001.json",
+        "expected": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+        "actual": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "server/data/audit-T-1001.json",
+        "expected": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+        "actual": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "docs/README.md",
+        "expected": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+        "actual": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "docs/DECISION-LIST.md",
+        "expected": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+        "actual": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "docs/DEPLOYMENT.md",
+        "expected": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+        "actual": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+        "stage": "开工前",
+        "ok": true
+      }
+    ],
+    "end": [
+      {
+        "file": "server/data/state-T-1001.json",
+        "expected": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+        "actual": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "server/data/audit-T-1001.json",
+        "expected": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+        "actual": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "docs/README.md",
+        "expected": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+        "actual": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "docs/DECISION-LIST.md",
+        "expected": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+        "actual": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "docs/DEPLOYMENT.md",
+        "expected": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+        "actual": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+        "stage": "完工后",
+        "ok": true
+      }
+    ],
+    "zeroRewrite": true
+  },
+  "decisionListHas1222": 0,
+  "createdFiles": [
+    "installer/advanced-installer/build-setup-ai.cjs",
+    "installer/advanced-installer/data-template/data/.keep",
+    "installer/advanced-installer/data-template/log/.keep",
+    "installer/advanced-installer/MOFENG-RDP-cache/cacheIndex.txt",
+    "installer/advanced-installer/MOFENG-RDP-cache/part1/MOFENG-RDP1.cab",
+    "installer/advanced-installer/MOFENG-RDP-cache/part1/output-info.ini",
+    "installer/advanced-installer/MOFENG-RDP-SetupFiles/MOFENG-RDP.exe",
+    "installer/advanced-installer/MOFENG-RDP.aip",
+    "installer/MOFENG-RDP-Setup-2.1.0.exe"
+  ],
+  "limits": [
+    "Advanced Installer 19.1 的 EXE bootstrapper 偶发文件锁（Failed to localize one or more elements）已通过有限重试应对，重试逐次记录原文",
+    "历史 Inno Setup 脚本 installer/MOFENG-RDP.iss 仅作只读语义参考，未改写、未编译",
+    "未执行任何 git 操作、未联网、未运行任何写入型历史脚本"
+  ]
+}

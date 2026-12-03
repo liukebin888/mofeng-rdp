@@ -1,0 +1,2 @@
+function d(t,e,o){const r=[`# 导出时间,${new Date().toISOString()}`,"# 数据口径,分析层快照（只读，不回写事务数据）",`# 记录数,${e.length}`],l=o.map(c=>s(c.label)).join(","),i=e.map(c=>o.map(p=>s(c[p.key])).join(",")),u="\uFEFF"+[...r,l,...i].join(`\r
+`),b=new Blob([u],{type:"text/csv;charset=utf-8"}),a=URL.createObjectURL(b),n=document.createElement("a");n.href=a,n.download=`${t}-${new Date().toISOString().slice(0,10)}.csv`,n.click(),URL.revokeObjectURL(a)}function s(t){const e=t==null?"":String(t);return/[",\n]/.test(e)?`"${e.replace(/"/g,'""')}"`:e}export{d as e};

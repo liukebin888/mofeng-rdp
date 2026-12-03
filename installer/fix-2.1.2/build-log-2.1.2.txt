@@ -1,0 +1,35 @@
+===== ATTEMPT 1 EXIT=3758162020 =====
+Build required. 
+
+[ DefaultBuild ] 
+Building package: F:\WorkBuddy\2026-10-31-19-11-31\installer\fix-2.1.2\MOFENG-RDP-2.1.2-SetupFiles\MOFENG-RDP-2.1.2.exe 
+Prepare build 
+Detecting MSI incompatible resources 
+Preparing files 
+Creating CAB file(s) 
+Creating MSI database 
+Writing Summary Information 
+Creating EXE file 
+Failed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\WorkBuddy\2026-10-31-19-11-31\installer\fix-2.1.2\MOFENG-RDP-2.1.2-SetupFiles\MOFENG-RDP-2.1.2.exe] is not being used by another process and the elements used by the bootstrapper can be accessed.
+GetLastError() returned: 系统无法打开指定的设备或文件。 
+ 
+Build finished because an error was encountered.
+
+
+===== ATTEMPT 2 EXIT=0 =====
+
+[ DefaultBuild ] 
+Building package: F:\WorkBuddy\2026-10-31-19-11-31\installer\fix-2.1.2\MOFENG-RDP-2.1.2-SetupFiles\MOFENG-RDP-2.1.2.exe 
+Prepare build 
+Detecting MSI incompatible resources 
+Preparing files 
+Reusing archives from cache 
+Creating MSI database 
+Writing Summary Information 
+Creating EXE file 
+Validating MSI 
+ 
+Total build time: 2 sec.
+ 
+Build finished successfully.
+

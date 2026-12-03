@@ -1,0 +1,278 @@
+{
+  "generatedAt": "2026-12-02T16:44:10.746Z",
+  "compiler": "C:\\Program Files (x86)\\Caphyon\\Advanced Installer 19.1\\bin\\x86\\AdvancedInstaller.com",
+  "baselineLevel": "asInvoker",
+  "schemaRejectedNames": [
+    "BootstrapperRunAsAdmin",
+    "RunAsAdmin",
+    "ExecutionLevel",
+    "RequireAdministrator",
+    "AdminRequired",
+    "RunAsAdministrator",
+    "UseBootstrapper",
+    "ManifestLevel",
+    "UACLevel",
+    "Privileges",
+    "AdminPrivileges",
+    "Elevate",
+    "Elevated",
+    "RequestExecutionLevel",
+    "ExeExecutionLevel",
+    "BootstrapperExecLevel",
+    "InstallAsAdmin",
+    "RequireElevation",
+    "RunElevated",
+    "SetupElevation"
+  ],
+  "schemaLegalCandidateNames": [],
+  "schemaTrace": [
+    {
+      "pass": 0,
+      "exit": 4294967295,
+      "badName": "BootstrapperRunAsAdmin",
+      "remainingCount": 20,
+      "out": "The attribute name 'BootstrapperRunAsAdmin' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 1,
+      "exit": 4294967295,
+      "badName": "RunAsAdmin",
+      "remainingCount": 19,
+      "out": "The attribute name 'RunAsAdmin' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 2,
+      "exit": 4294967295,
+      "badName": "ExecutionLevel",
+      "remainingCount": 18,
+      "out": "The attribute name 'ExecutionLevel' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 3,
+      "exit": 4294967295,
+      "badName": "RequireAdministrator",
+      "remainingCount": 17,
+      "out": "The attribute name 'RequireAdministrator' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 4,
+      "exit": 4294967295,
+      "badName": "AdminRequired",
+      "remainingCount": 16,
+      "out": "The attribute name 'AdminRequired' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 5,
+      "exit": 4294967295,
+      "badName": "RunAsAdministrator",
+      "remainingCount": 15,
+      "out": "The attribute name 'RunAsAdministrator' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 6,
+      "exit": 4294967295,
+      "badName": "UseBootstrapper",
+      "remainingCount": 14,
+      "out": "The attribute name 'UseBootstrapper' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 7,
+      "exit": 4294967295,
+      "badName": "ManifestLevel",
+      "remainingCount": 13,
+      "out": "The attribute name 'ManifestLevel' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 8,
+      "exit": 4294967295,
+      "badName": "UACLevel",
+      "remainingCount": 12,
+      "out": "The attribute name 'UACLevel' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 9,
+      "exit": 4294967295,
+      "badName": "Privileges",
+      "remainingCount": 11,
+      "out": "The attribute name 'Privileges' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 10,
+      "exit": 4294967295,
+      "badName": "AdminPrivileges",
+      "remainingCount": 10,
+      "out": "The attribute name 'AdminPrivileges' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 11,
+      "exit": 4294967295,
+      "badName": "Elevate",
+      "remainingCount": 9,
+      "out": "The attribute name 'Elevate' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 12,
+      "exit": 4294967295,
+      "badName": "Elevated",
+      "remainingCount": 8,
+      "out": "The attribute name 'Elevated' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 13,
+      "exit": 4294967295,
+      "badName": "RequestExecutionLevel",
+      "remainingCount": 7,
+      "out": "The attribute name 'RequestExecutionLevel' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 14,
+      "exit": 4294967295,
+      "badName": "ExeExecutionLevel",
+      "remainingCount": 6,
+      "out": "The attribute name 'ExeExecutionLevel' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 15,
+      "exit": 4294967295,
+      "badName": "BootstrapperExecLevel",
+      "remainingCount": 5,
+      "out": "The attribute name 'BootstrapperExecLevel' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 16,
+      "exit": 4294967295,
+      "badName": "InstallAsAdmin",
+      "remainingCount": 4,
+      "out": "The attribute name 'InstallAsAdmin' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 17,
+      "exit": 4294967295,
+      "badName": "RequireElevation",
+      "remainingCount": 3,
+      "out": "The attribute name 'RequireElevation' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 18,
+      "exit": 4294967295,
+      "badName": "RunElevated",
+      "remainingCount": 2,
+      "out": "The attribute name 'RunElevated' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 19,
+      "exit": 4294967295,
+      "badName": "SetupElevation",
+      "remainingCount": 1,
+      "out": "The attribute name 'SetupElevation' of element 'ROW' does not match the Build table schema."
+    },
+    {
+      "pass": 20,
+      "exit": 0,
+      "badName": null,
+      "remainingCount": 0,
+      "out": "Your Application"
+    }
+  ],
+  "phase2": [],
+  "phase3": [
+    {
+      "kind": "BootstrOptions",
+      "options": 0,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 1,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4521010
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 3,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4521010
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 6,
+      "exit": 3758162020,
+      "error": "Failed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-1606\\_probe\\probe2-SetupFiles\\probe2.exe] is not being used by another process and the elements used by the bootstrapper can be accessed. | GetLastError() returned: 系统无法打开指",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 10,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 18,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 34,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 66,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 130,
+      "exit": 3758162020,
+      "error": "Failed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-1606\\_probe\\probe2-SetupFiles\\probe2.exe] is not being used by another process and the elements used by the bootstrapper can be accessed. | GetLastError() returned: 系统无法打开指",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 258,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 514,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    },
+    {
+      "kind": "BootstrOptions",
+      "options": 1026,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    }
+  ],
+  "hit": null,
+  "note": "静态解析 PE 内嵌 manifest；不做实机安装。空 hit 表示 19.1 命令行/静态 AIP 层无法改变 EXE 执行级别。"
+}

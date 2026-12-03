@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<DOCUMENT Type="Advanced Installer" CreateVersion="19.1" version="19.1" Modules="professional" RootPath="." Language="zh" Id="{77CFEBB3-36D4-4D2C-ACB4-F172D171EFA8}">
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiPropsComponent">
+    <ROW Property="AI_BITMAP_DISPLAY_MODE" Value="0"/>
+    <ROW Property="AI_CURRENT_YEAR" Value="2026" ValueLocId="-"/>
+    <ROW Property="ALLUSERS" Value="1"/>
+    <ROW Property="ARPCOMMENTS" Value="此 Installer 数据库包含了安装 [|ProductName] 所需的逻辑和数据。" ValueLocId="*"/>
+    <ROW Property="Manufacturer" Value="MOFENG-RDP"/>
+    <ROW Property="ProductCode" Value="2052:{7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64} " Type="16"/>
+    <ROW Property="ProductLanguage" Value="2052"/>
+    <ROW Property="ProductName" Value="魔程化解"/>
+    <ROW Property="ProductVersion" Value="2.1.2" Type="32"/>
+    <ROW Property="SecureCustomProperties" Value="OLDPRODUCTS;AI_NEWERPRODUCTFOUND"/>
+    <ROW Property="UpgradeCode" Value="{29905565-5129-4CB4-9B70-DB9D64AE6EB3}"/>
+    <ROW Property="WindowsType9X" MultiBuildValue="DefaultBuild:Windows 9x/ME" ValueLocId="-"/>
+    <ROW Property="WindowsType9XDisplay" MultiBuildValue="DefaultBuild:Windows 9x/ME" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT40" MultiBuildValue="DefaultBuild:Windows NT 4.0" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT40Display" MultiBuildValue="DefaultBuild:Windows NT 4.0" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT50" MultiBuildValue="DefaultBuild:Windows 2000" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT50Display" MultiBuildValue="DefaultBuild:Windows 2000" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT5X" MultiBuildValue="DefaultBuild:Windows XP/2003" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT5XDisplay" MultiBuildValue="DefaultBuild:Windows XP/2003" ValueLocId="-"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiDirsComponent">
+    <ROW Directory="APPDIR" Directory_Parent="TARGETDIR" DefaultDir="APPDIR:." IsPseudoRoot="1"/>
+    <ROW Directory="CommonAppDataFolder" Directory_Parent="TARGETDIR" DefaultDir="COMMON~1|CommonAppDataFolder" IsPseudoRoot="1"/>
+    <ROW Directory="DesktopFolder" Directory_Parent="TARGETDIR" DefaultDir="DESKTO~1|DesktopFolder" IsPseudoRoot="1"/>
+    <ROW Directory="MOFENGRDP_Dir" Directory_Parent="CommonAppDataFolder" DefaultDir="MOFENG~1|MOFENG-RDP"/>
+    <ROW Directory="ProgramMenuFolder" Directory_Parent="TARGETDIR" DefaultDir="PROGRA~1|ProgramMenuFolder" IsPseudoRoot="1"/>
+    <ROW Directory="SHORTCUTDIR" Directory_Parent="TARGETDIR" DefaultDir="SHORTC~1|SHORTCUTDIR" IsPseudoRoot="1"/>
+    <ROW Directory="TARGETDIR" DefaultDir="SourceDir"/>
+    <ROW Directory="assets_Dir" Directory_Parent="web_Dir" DefaultDir="assets"/>
+    <ROW Directory="conf_Dir" Directory_Parent="APPDIR" DefaultDir="conf"/>
+    <ROW Directory="data_Dir" Directory_Parent="MOFENGRDP_Dir" DefaultDir="data"/>
+    <ROW Directory="docs_Dir" Directory_Parent="APPDIR" DefaultDir="docs"/>
+    <ROW Directory="log_Dir" Directory_Parent="MOFENGRDP_Dir" DefaultDir="log"/>
+    <ROW Directory="node_Dir" Directory_Parent="runtime_Dir" DefaultDir="node"/>
+    <ROW Directory="runtime_Dir" Directory_Parent="APPDIR" DefaultDir="runtime"/>
+    <ROW Directory="seed_Dir" Directory_Parent="APPDIR" DefaultDir="seed"/>
+    <ROW Directory="server_Dir" Directory_Parent="APPDIR" DefaultDir="server"/>
+    <ROW Directory="tools_Dir" Directory_Parent="APPDIR" DefaultDir="tools"/>
+    <ROW Directory="web_Dir" Directory_Parent="APPDIR" DefaultDir="web"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiCompsComponent">
+    <ROW Component="APPDIR" ComponentId="{2004C9DB-6320-42DA-B617-86F743CE0926}" Directory_="APPDIR" Attributes="0"/>
+    <ROW Component="AiAssistViewaXVYNpvY.css" ComponentId="{9DFB6D3B-C924-4D23-B3E2-5DBF8B927335}" Directory_="assets_Dir" Attributes="0" KeyPath="AiAssistViewaXVYNpvY.css" Type="0"/>
+    <ROW Component="ProductInformation" ComponentId="{16F3AA3C-167C-4D1A-9164-A79D9B25018A}" Directory_="APPDIR" Attributes="4" KeyPath="Version"/>
+    <ROW Component="READMEPORTABLE.md" ComponentId="{C90EBD8A-1F83-4531-BF20-6D9FF1FEE70E}" Directory_="APPDIR" Attributes="0" KeyPath="READMEPORTABLE.md" Type="0"/>
+    <ROW Component="SHORTCUTDIR" ComponentId="{EED3FC97-B624-41DE-868B-F36202DDFF17}" Directory_="SHORTCUTDIR" Attributes="0"/>
+    <ROW Component="STARTPORTABLE.bat" ComponentId="{E431BAF4-7304-4428-A9F0-D8F1A47B9326}" Directory_="APPDIR" Attributes="0" KeyPath="STARTPORTABLE.bat"/>
+    <ROW Component="USERGUIDE20261201.md" ComponentId="{6BEC8A3E-0B33-42F1-A1BF-7810C9EB2B93}" Directory_="docs_Dir" Attributes="0" KeyPath="USERGUIDE20261201.md" Type="0"/>
+    <ROW Component="auditT1001.json" ComponentId="{6F598EB9-25CD-458A-B79E-1A98A14F2DE8}" Directory_="seed_Dir" Attributes="0" KeyPath="auditT1001.json" Type="0"/>
+    <ROW Component="env.example" ComponentId="{7C103A4B-F4FF-4941-986A-1169E741F449}" Directory_="server_Dir" Attributes="0" KeyPath="env.example" Type="0"/>
+    <ROW Component="firstruninit.cmd" ComponentId="{C56766C3-07F7-4C51-BC74-0C33AF51EF61}" Directory_="tools_Dir" Attributes="0" KeyPath="firstruninit.cmd" Type="0"/>
+    <ROW Component="index.html" ComponentId="{5AC7E0A9-3969-4192-A5C4-E5371BB18D0D}" Directory_="web_Dir" Attributes="0" KeyPath="index.html" Type="0"/>
+    <ROW Component="keep" ComponentId="{A2F4D89C-F8E1-496E-AAB0-A13A5A8C59B9}" Directory_="data_Dir" Attributes="16" KeyPath="keep" Type="0"/>
+    <ROW Component="keep_1" ComponentId="{9F152B7F-D7DA-48A1-974F-B79F960E3BDA}" Directory_="log_Dir" Attributes="16" KeyPath="keep_1" Type="0"/>
+    <ROW Component="nginx.conf.template" ComponentId="{8EC43FB1-41B6-4C51-B278-19DB7760BC2F}" Directory_="conf_Dir" Attributes="0" KeyPath="nginx.conf.template" Type="0"/>
+    <ROW Component="node.exe" ComponentId="{AC205C78-96EA-46E0-801D-C52A694E1C8D}" Directory_="node_Dir" Attributes="256" KeyPath="node.exe"/>
+    <ROW Component="start.bat" ComponentId="{36B683AE-86C2-4476-8FC1-CD8DC6E8042C}" Directory_="tools_Dir" Attributes="0" KeyPath="start.bat"/>
+    <ROW Component="stop.bat" ComponentId="{F53A52E0-5953-43B5-9585-491EAA951CFD}" Directory_="tools_Dir" Attributes="0" KeyPath="stop.bat"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiFeatsComponent">
+    <ROW Feature="MainFeature" Title="MainFeature" Description="Description" Display="1" Level="1" Directory_="APPDIR" Attributes="0"/>
+    <ATTRIBUTE name="CurrentFeature" value="MainFeature"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiFilesComponent">
+    <ROW File="nginx.conf.template" Component_="nginx.conf.template" FileName="NGINXC~1.TEM|nginx.conf.template" Attributes="0" SourcePath="payload\conf\nginx.conf.template" SelfReg="false"/>
+    <ROW File="USERGUIDE20261201.md" Component_="USERGUIDE20261201.md" FileName="USER-G~1.MD|USER-GUIDE-2026-12-01.md" Attributes="0" SourcePath="payload\docs\USER-GUIDE-2026-12-01.md" SelfReg="false"/>
+    <ROW File="WINDOWSSETUPPACKAGE20261201.md" Component_="USERGUIDE20261201.md" FileName="WINDOW~1.MD|WINDOWS-SETUP-PACKAGE-2026-12-01.md" Attributes="0" SourcePath="payload\docs\WINDOWS-SETUP-PACKAGE-2026-12-01.md" SelfReg="false"/>
+    <ROW File="node.exe" Component_="node.exe" FileName="node.exe" Attributes="0" SourcePath="payload\runtime\node\node.exe" SelfReg="false"/>
+    <ROW File="auditT1001.json" Component_="auditT1001.json" FileName="AUDIT-~1.JSO|audit-T-1001.json" Attributes="0" SourcePath="payload\seed\audit-T-1001.json" SelfReg="false"/>
+    <ROW File="stateT1001.json" Component_="auditT1001.json" FileName="STATE-~1.JSO|state-T-1001.json" Attributes="0" SourcePath="payload\seed\state-T-1001.json" SelfReg="false"/>
+    <ROW File="env.example" Component_="env.example" FileName="ENV~1.EXA|.env.example" Attributes="0" SourcePath="payload\server\.env.example" SelfReg="false"/>
+    <ROW File="index.js" Component_="env.example" FileName="index.js" Attributes="0" SourcePath="payload\server\index.js" SelfReg="false"/>
+    <ROW File="security.js" Component_="env.example" FileName="security.js" Attributes="0" SourcePath="payload\server\security.js" SelfReg="false"/>
+    <ROW File="firstruninit.cmd" Component_="firstruninit.cmd" FileName="FIRST-~1.CMD|first-run-init.cmd" Attributes="0" SourcePath="payload\tools\first-run-init.cmd" SelfReg="false"/>
+    <ROW File="initruntime.ps1" Component_="firstruninit.cmd" FileName="INIT-R~1.PS1|init-runtime.ps1" Attributes="0" SourcePath="payload\tools\init-runtime.ps1" SelfReg="false"/>
+    <ROW File="serve.js" Component_="firstruninit.cmd" FileName="serve.js" Attributes="0" SourcePath="payload\tools\serve.js" SelfReg="false"/>
+    <ROW File="start.bat" Component_="start.bat" FileName="start.bat" Attributes="0" SourcePath="payload\tools\start.bat" SelfReg="false"/>
+    <ROW File="stop.bat" Component_="stop.bat" FileName="stop.bat" Attributes="0" SourcePath="payload\tools\stop.bat" SelfReg="false"/>
+    <ROW File="waitready.cjs" Component_="firstruninit.cmd" FileName="WAIT-R~1.CJS|wait-ready.cjs" Attributes="0" SourcePath="payload\tools\wait-ready.cjs" SelfReg="false"/>
+    <ROW File="AiAssistViewaXVYNpvY.css" Component_="AiAssistViewaXVYNpvY.css" FileName="AIASSI~1.CSS|AiAssistView-aXVYNpvY.css" Attributes="0" SourcePath="payload\web\assets\AiAssistView-aXVYNpvY.css" SelfReg="false"/>
+    <ROW File="AiAssistViewBSMNQhfo.js" Component_="AiAssistViewaXVYNpvY.css" FileName="AIASSI~1.JS|AiAssistView-BSMNQhfo.js" Attributes="0" SourcePath="payload\web\assets\AiAssistView-BSMNQhfo.js" SelfReg="false"/>
+    <ROW File="AiChatPanelCYYrdCfF.js" Component_="AiAssistViewaXVYNpvY.css" FileName="AICHAT~1.JS|AiChatPanel-CYYrdCfF.js" Attributes="0" SourcePath="payload\web\assets\AiChatPanel-CYYrdCfF.js" SelfReg="false"/>
+    <ROW File="AiChatPanelFdGv8Y9b.css" Component_="AiAssistViewaXVYNpvY.css" FileName="AICHAT~1.CSS|AiChatPanel-FdGv8Y9b.css" Attributes="0" SourcePath="payload\web\assets\AiChatPanel-FdGv8Y9b.css" SelfReg="false"/>
+    <ROW File="AnalysisViewBH__APWc.css" Component_="AiAssistViewaXVYNpvY.css" FileName="ANALYS~1.CSS|AnalysisView-BH__APWc.css" Attributes="0" SourcePath="payload\web\assets\AnalysisView-BH__APWc.css" SelfReg="false"/>
+    <ROW File="AnalysisViewDILJXidW.js" Component_="AiAssistViewaXVYNpvY.css" FileName="ANALYS~1.JS|AnalysisView-DILJXidW.js" Attributes="0" SourcePath="payload\web\assets\AnalysisView-DILJXidW.js" SelfReg="false"/>
+    <ROW File="ApplyViewBXUs4PZQ.css" Component_="AiAssistViewaXVYNpvY.css" FileName="APPLYV~1.CSS|ApplyView-BXUs4PZQ.css" Attributes="0" SourcePath="payload\web\assets\ApplyView-BXUs4PZQ.css" SelfReg="false"/>
+    <ROW File="ApplyViewD22BXzc5.js" Component_="AiAssistViewaXVYNpvY.css" FileName="APPLYV~1.JS|ApplyView-D22BXzc5.js" Attributes="0" SourcePath="payload\web\assets\ApplyView-D22BXzc5.js" SelfReg="false"/>
+    <ROW File="ApprovalsViewB_W6i2qD.css" Component_="AiAssistViewaXVYNpvY.css" FileName="APPROV~1.CSS|ApprovalsView-B_W6i2qD.css" Attributes="0" SourcePath="payload\web\assets\ApprovalsView-B_W6i2qD.css" SelfReg="false"/>
+    <ROW File="ApprovalsViewCP5jUcZq.js" Component_="AiAssistViewaXVYNpvY.css" FileName="APPROV~1.JS|ApprovalsView-CP5jUcZq.js" Attributes="0" SourcePath="payload\web\assets\ApprovalsView-CP5jUcZq.js" SelfReg="false"/>
+    <ROW File="ApqpFlowViewBxynM87.css" Component_="AiAssistViewaXVYNpvY.css" FileName="APQPFL~1.CSS|ApqpFlowView-Bxy-nM87.css" Attributes="0" SourcePath="payload\web\assets\ApqpFlowView-Bxy-nM87.css" SelfReg="false"/>
+    <ROW File="ApqpFlowViewCiMaP5Fx.js" Component_="AiAssistViewaXVYNpvY.css" FileName="APQPFL~1.JS|ApqpFlowView-CiMaP5Fx.js" Attributes="0" SourcePath="payload\web\assets\ApqpFlowView-CiMaP5Fx.js" SelfReg="false"/>
+    <ROW File="AuditLogViewBILZdlFR.css" Component_="AiAssistViewaXVYNpvY.css" FileName="AUDITL~1.CSS|AuditLogView-BILZdlFR.css" Attributes="0" SourcePath="payload\web\assets\AuditLogView-BILZdlFR.css" SelfReg="false"/>
+    <ROW File="AuditLogView_SJK86a4.js" Component_="AiAssistViewaXVYNpvY.css" FileName="AUDITL~1.JS|AuditLogView-_SJK86a4.js" Attributes="0" SourcePath="payload\web\assets\AuditLogView-_SJK86a4.js" SelfReg="false"/>
+    <ROW File="AuditReportViewDvhHqf0.js" Component_="AiAssistViewaXVYNpvY.css" FileName="AUDITR~1.JS|AuditReportView-DvhH-qf0.js" Attributes="0" SourcePath="payload\web\assets\AuditReportView-DvhH-qf0.js" SelfReg="false"/>
+    <ROW File="AuditReportViewDZXSD1bW.css" Component_="AiAssistViewaXVYNpvY.css" FileName="AUDITR~1.CSS|AuditReportView-DZXSD1bW.css" Attributes="0" SourcePath="payload\web\assets\AuditReportView-DZXSD1bW.css" SelfReg="false"/>
+    <ROW File="BaselineViewB0sDXkzb.js" Component_="AiAssistViewaXVYNpvY.css" FileName="BASELI~1.JS|BaselineView-B0sDXkzb.js" Attributes="0" SourcePath="payload\web\assets\BaselineView-B0sDXkzb.js" SelfReg="false"/>
+    <ROW File="BaselineViewDzoUl_kG.css" Component_="AiAssistViewaXVYNpvY.css" FileName="BASELI~1.CSS|BaselineView-DzoUl_kG.css" Attributes="0" SourcePath="payload\web\assets\BaselineView-DzoUl_kG.css" SelfReg="false"/>
+    <ROW File="CalendarViewCcScAh26.js" Component_="AiAssistViewaXVYNpvY.css" FileName="CALEND~1.JS|CalendarView-CcScAh26.js" Attributes="0" SourcePath="payload\web\assets\CalendarView-CcScAh26.js" SelfReg="false"/>
+    <ROW File="CalendarViewlW8EYB4L.css" Component_="AiAssistViewaXVYNpvY.css" FileName="CALEND~1.CSS|CalendarView-lW8EYB4L.css" Attributes="0" SourcePath="payload\web\assets\CalendarView-lW8EYB4L.css" SelfReg="false"/>
+    <ROW File="ChangeViewD0rv1kL.css" Component_="AiAssistViewaXVYNpvY.css" FileName="CHANGE~1.CSS|ChangeView-D0r-v1kL.css" Attributes="0" SourcePath="payload\web\assets\ChangeView-D0r-v1kL.css" SelfReg="false"/>
+    <ROW File="ChangeViewDbJacXN.js" Component_="AiAssistViewaXVYNpvY.css" FileName="CHANGE~1.JS|ChangeView-DbJacXN-.js" Attributes="0" SourcePath="payload\web\assets\ChangeView-DbJacXN-.js" SelfReg="false"/>
+    <ROW File="ConfigViewBWleTTF5.css" Component_="AiAssistViewaXVYNpvY.css" FileName="CONFIG~1.CSS|ConfigView-BWleTTF5.css" Attributes="0" SourcePath="payload\web\assets\ConfigView-BWleTTF5.css" SelfReg="false"/>
+    <ROW File="ConfigViewrij8CVa_.js" Component_="AiAssistViewaXVYNpvY.css" FileName="CONFIG~1.JS|ConfigView-rij8CVa_.js" Attributes="0" SourcePath="payload\web\assets\ConfigView-rij8CVa_.js" SelfReg="false"/>
+    <ROW File="ConsistencyProbeViewCCAKEeGt.js" Component_="AiAssistViewaXVYNpvY.css" FileName="CONSIS~1.JS|ConsistencyProbeView-CCAKEeGt.js" Attributes="0" SourcePath="payload\web\assets\ConsistencyProbeView-CCAKEeGt.js" SelfReg="false"/>
+    <ROW File="ConsistencyProbeViewDntbNETe.css" Component_="AiAssistViewaXVYNpvY.css" FileName="CONSIS~1.CSS|ConsistencyProbeView-DntbNETe.css" Attributes="0" SourcePath="payload\web\assets\ConsistencyProbeView-DntbNETe.css" SelfReg="false"/>
+    <ROW File="CostSheetViewBsMtgHms.js" Component_="AiAssistViewaXVYNpvY.css" FileName="COSTSH~1.JS|CostSheetView-BsMtgHms.js" Attributes="0" SourcePath="payload\web\assets\CostSheetView-BsMtgHms.js" SelfReg="false"/>
+    <ROW File="CostSheetViewRGEcnvvE.css" Component_="AiAssistViewaXVYNpvY.css" FileName="COSTSH~1.CSS|CostSheetView-RGEcnvvE.css" Attributes="0" SourcePath="payload\web\assets\CostSheetView-RGEcnvvE.css" SelfReg="false"/>
+    <ROW File="CriteriaViewC9_cwJLa.js" Component_="AiAssistViewaXVYNpvY.css" FileName="CRITER~1.JS|CriteriaView-C9_cwJLa.js" Attributes="0" SourcePath="payload\web\assets\CriteriaView-C9_cwJLa.js" SelfReg="false"/>
+    <ROW File="CriteriaViewCVu_YzYe.css" Component_="AiAssistViewaXVYNpvY.css" FileName="CRITER~1.CSS|CriteriaView-CVu_YzYe.css" Attributes="0" SourcePath="payload\web\assets\CriteriaView-CVu_YzYe.css" SelfReg="false"/>
+    <ROW File="CustomerViewC7ygp2M4.js" Component_="AiAssistViewaXVYNpvY.css" FileName="CUSTOM~1.JS|CustomerView-C7ygp2M4.js" Attributes="0" SourcePath="payload\web\assets\CustomerView-C7ygp2M4.js" SelfReg="false"/>
+    <ROW File="CustomerViewYgE6PbuP.css" Component_="AiAssistViewaXVYNpvY.css" FileName="CUSTOM~1.CSS|CustomerView-YgE6PbuP.css" Attributes="0" SourcePath="payload\web\assets\CustomerView-YgE6PbuP.css" SelfReg="false"/>
+    <ROW File="DashboardViewDISa3zG.css" Component_="AiAssistViewaXVYNpvY.css" FileName="DASHBO~1.CSS|DashboardView-DIS-a3zG.css" Attributes="0" SourcePath="payload\web\assets\DashboardView-DIS-a3zG.css" SelfReg="false"/>
+    <ROW File="DashboardViewDrWaPzVG.js" Component_="AiAssistViewaXVYNpvY.css" FileName="DASHBO~1.JS|DashboardView-DrWaPzVG.js" Attributes="0" SourcePath="payload\web\assets\DashboardView-DrWaPzVG.js" SelfReg="false"/>
+    <ROW File="DeliverableControlViewBCOvoc8t.js" Component_="AiAssistViewaXVYNpvY.css" FileName="DELIVE~1.JS|DeliverableControlView-BCOvoc8t.js" Attributes="0" SourcePath="payload\web\assets\DeliverableControlView-BCOvoc8t.js" SelfReg="false"/>
+    <ROW File="DeliverableControlViewCOrz7Uh2.css" Component_="AiAssistViewaXVYNpvY.css" FileName="DELIVE~1.CSS|DeliverableControlView-COrz7Uh2.css" Attributes="0" SourcePath="payload\web\assets\DeliverableControlView-COrz7Uh2.css" SelfReg="false"/>
+    <ROW File="DeliverableViewDbXdqWn3.js" Component_="AiAssistViewaXVYNpvY.css" FileName="DELIVE~2.JS|DeliverableView-DbXdqWn3.js" Attributes="0" SourcePath="payload\web\assets\DeliverableView-DbXdqWn3.js" SelfReg="false"/>
+    <ROW File="DeliverableViewDqayScMJ.css" Component_="AiAssistViewaXVYNpvY.css" FileName="DELIVE~2.CSS|DeliverableView-DqayScMJ.css" Attributes="0" SourcePath="payload\web\assets\DeliverableView-DqayScMJ.css" SelfReg="false"/>
+    <ROW File="DeviationView5rMu_sOO.css" Component_="AiAssistViewaXVYNpvY.css" FileName="DEVIAT~1.CSS|DeviationView-5rMu_sOO.css" Attributes="0" SourcePath="payload\web\assets\DeviationView-5rMu_sOO.css" SelfReg="false"/>
+    <ROW File="DeviationViewAMFLBQZJ.js" Component_="AiAssistViewaXVYNpvY.css" FileName="DEVIAT~1.JS|DeviationView-AMFLBQZJ.js" Attributes="0" SourcePath="payload\web\assets\DeviationView-AMFLBQZJ.js" SelfReg="false"/>
+    <ROW File="DictViewBEcNfmSR.js" Component_="AiAssistViewaXVYNpvY.css" FileName="DICTVI~1.JS|DictView-BEcNfmSR.js" Attributes="0" SourcePath="payload\web\assets\DictView-BEcNfmSR.js" SelfReg="false"/>
+    <ROW File="DictViewNlCJg4GL.css" Component_="AiAssistViewaXVYNpvY.css" FileName="DICTVI~1.CSS|DictView-NlCJg4GL.css" Attributes="0" SourcePath="payload\web\assets\DictView-NlCJg4GL.css" SelfReg="false"/>
+    <ROW File="DocViewBauKjF91.css" Component_="AiAssistViewaXVYNpvY.css" FileName="DOCVIE~1.CSS|DocView-BauKjF91.css" Attributes="0" SourcePath="payload\web\assets\DocView-BauKjF91.css" SelfReg="false"/>
+    <ROW File="DocViewBXLu4s2E.js" Component_="AiAssistViewaXVYNpvY.css" FileName="DOCVIE~1.JS|DocView-BXLu4s2E.js" Attributes="0" SourcePath="payload\web\assets\DocView-BXLu4s2E.js" SelfReg="false"/>
+    <ROW File="EbomView6PCY6gea.js" Component_="AiAssistViewaXVYNpvY.css" FileName="EBOMVI~1.JS|EbomView-6PCY6gea.js" Attributes="0" SourcePath="payload\web\assets\EbomView-6PCY6gea.js" SelfReg="false"/>
+    <ROW File="EbomViewbi479GV.css" Component_="AiAssistViewaXVYNpvY.css" FileName="EBOMVI~1.CSS|EbomView-bi479G-V.css" Attributes="0" SourcePath="payload\web\assets\EbomView-bi479G-V.css" SelfReg="false"/>
+    <ROW File="EcrView48Kv94sJ.js" Component_="AiAssistViewaXVYNpvY.css" FileName="ECRVIE~1.JS|EcrView-48Kv94sJ.js" Attributes="0" SourcePath="payload\web\assets\EcrView-48Kv94sJ.js" SelfReg="false"/>
+    <ROW File="EcrViewiE3ghBGY.css" Component_="AiAssistViewaXVYNpvY.css" FileName="ECRVIE~1.CSS|EcrView-iE3ghBGY.css" Attributes="0" SourcePath="payload\web\assets\EcrView-iE3ghBGY.css" SelfReg="false"/>
+    <ROW File="EpsViewB8sdXC5Y.js" Component_="AiAssistViewaXVYNpvY.css" FileName="EPSVIE~1.JS|EpsView-B8sdXC5Y.js" Attributes="0" SourcePath="payload\web\assets\EpsView-B8sdXC5Y.js" SelfReg="false"/>
+    <ROW File="EvmViewCFWxqTUc.js" Component_="AiAssistViewaXVYNpvY.css" FileName="EVMVIE~1.JS|EvmView-CFWxqTUc.js" Attributes="0" SourcePath="payload\web\assets\EvmView-CFWxqTUc.js" SelfReg="false"/>
+    <ROW File="EvmViewCWbprNzv.css" Component_="AiAssistViewaXVYNpvY.css" FileName="EVMVIE~1.CSS|EvmView-CWbprNzv.css" Attributes="0" SourcePath="payload\web\assets\EvmView-CWbprNzv.css" SelfReg="false"/>
+    <ROW File="exportCsvDl1jhKIW.js" Component_="AiAssistViewaXVYNpvY.css" FileName="EXPORT~1.JS|exportCsv-Dl1jhKIW.js" Attributes="0" SourcePath="payload\web\assets\exportCsv-Dl1jhKIW.js" SelfReg="false"/>
+    <ROW File="exportXlsxZNMQBTok.js" Component_="AiAssistViewaXVYNpvY.css" FileName="EXPORT~2.JS|exportXlsx-ZNMQBTok.js" Attributes="0" SourcePath="payload\web\assets\exportXlsx-ZNMQBTok.js" SelfReg="false"/>
+    <ROW File="ExternalPartApprovalViewCTSfybpR.js" Component_="AiAssistViewaXVYNpvY.css" FileName="EXTERN~1.JS|ExternalPartApprovalView-CTSfybpR.js" Attributes="0" SourcePath="payload\web\assets\ExternalPartApprovalView-CTSfybpR.js" SelfReg="false"/>
+    <ROW File="ExternalPartApprovalViewDvAtXnUT.css" Component_="AiAssistViewaXVYNpvY.css" FileName="EXTERN~1.CSS|ExternalPartApprovalView-DvAtXnUT.css" Attributes="0" SourcePath="payload\web\assets\ExternalPartApprovalView-DvAtXnUT.css" SelfReg="false"/>
+    <ROW File="GateConsistencyViewBEkMhumJ.js" Component_="AiAssistViewaXVYNpvY.css" FileName="GATECO~1.JS|GateConsistencyView-BEkMhumJ.js" Attributes="0" SourcePath="payload\web\assets\GateConsistencyView-BEkMhumJ.js" SelfReg="false"/>
+    <ROW File="GateConsistencyViewDmdJ35rX.css" Component_="AiAssistViewaXVYNpvY.css" FileName="GATECO~1.CSS|GateConsistencyView-DmdJ35rX.css" Attributes="0" SourcePath="payload\web\assets\GateConsistencyView-DmdJ35rX.css" SelfReg="false"/>
+    <ROW File="GateViewC7Ktpcws.css" Component_="AiAssistViewaXVYNpvY.css" FileName="GATEVI~1.CSS|GateView-C7Ktpcws.css" Attributes="0" SourcePath="payload\web\assets\GateView-C7Ktpcws.css" SelfReg="false"/>
+    <ROW File="GateViewCO1WyY0L.js" Component_="AiAssistViewaXVYNpvY.css" FileName="GATEVI~1.JS|GateView-CO1WyY0L.js" Attributes="0" SourcePath="payload\web\assets\GateView-CO1WyY0L.js" SelfReg="false"/>
+    <ROW File="gradingDW4oCfuy.js" Component_="AiAssistViewaXVYNpvY.css" FileName="GRADIN~1.JS|grading-DW4oCfuy.js" Attributes="0" SourcePath="payload\web\assets\grading-DW4oCfuy.js" SelfReg="false"/>
+    <ROW File="GradingViewBFcHR_Mx.js" Component_="AiAssistViewaXVYNpvY.css" FileName="GRADIN~2.JS|GradingView-BFcHR_Mx.js" Attributes="0" SourcePath="payload\web\assets\GradingView-BFcHR_Mx.js" SelfReg="false"/>
+    <ROW File="GradingViewE6JY7Tzt.css" Component_="AiAssistViewaXVYNpvY.css" FileName="GRADIN~1.CSS|GradingView-E6JY7Tzt.css" Attributes="0" SourcePath="payload\web\assets\GradingView-E6JY7Tzt.css" SelfReg="false"/>
+    <ROW File="HoursViewCnUhpw17.js" Component_="AiAssistViewaXVYNpvY.css" FileName="HOURSV~1.JS|HoursView-CnUhpw17.js" Attributes="0" SourcePath="payload\web\assets\HoursView-CnUhpw17.js" SelfReg="false"/>
+    <ROW File="InboxView71p7ZlN9.css" Component_="AiAssistViewaXVYNpvY.css" FileName="INBOXV~1.CSS|InboxView-71p7ZlN9.css" Attributes="0" SourcePath="payload\web\assets\InboxView-71p7ZlN9.css" SelfReg="false"/>
+    <ROW File="InboxViewBdQL9K5.js" Component_="AiAssistViewaXVYNpvY.css" FileName="INBOXV~1.JS|InboxView-BdQL9K-5.js" Attributes="0" SourcePath="payload\web\assets\InboxView-BdQL9K-5.js" SelfReg="false"/>
+    <ROW File="indexB65P0NHv.css" Component_="AiAssistViewaXVYNpvY.css" FileName="INDEX-~1.CSS|index-B65P0NHv.css" Attributes="0" SourcePath="payload\web\assets\index-B65P0NHv.css" SelfReg="false"/>
+    <ROW File="indexryUMyIE3.js" Component_="AiAssistViewaXVYNpvY.css" FileName="INDEX-~1.JS|index-ryUMyIE3.js" Attributes="0" SourcePath="payload\web\assets\index-ryUMyIE3.js" SelfReg="false"/>
+    <ROW File="InspectViewD5xK9eoo.js" Component_="AiAssistViewaXVYNpvY.css" FileName="INSPEC~1.JS|InspectView-D5xK9eoo.js" Attributes="0" SourcePath="payload\web\assets\InspectView-D5xK9eoo.js" SelfReg="false"/>
+    <ROW File="InspectViewDqKQ72ol.css" Component_="AiAssistViewaXVYNpvY.css" FileName="INSPEC~1.CSS|InspectView-DqKQ72ol.css" Attributes="0" SourcePath="payload\web\assets\InspectView-DqKQ72ol.css" SelfReg="false"/>
+    <ROW File="InterfacePlanViewC9ncLp6W.css" Component_="AiAssistViewaXVYNpvY.css" FileName="INTERF~1.CSS|InterfacePlanView-C9ncLp6W.css" Attributes="0" SourcePath="payload\web\assets\InterfacePlanView-C9ncLp6W.css" SelfReg="false"/>
+    <ROW File="InterfacePlanViewmjewtU8.js" Component_="AiAssistViewaXVYNpvY.css" FileName="INTERF~1.JS|InterfacePlanView-mjewtU8-.js" Attributes="0" SourcePath="payload\web\assets\InterfacePlanView-mjewtU8-.js" SelfReg="false"/>
+    <ROW File="IssueViewC2v3OEig.js" Component_="AiAssistViewaXVYNpvY.css" FileName="ISSUEV~1.JS|IssueView-C2v3OEig.js" Attributes="0" SourcePath="payload\web\assets\IssueView-C2v3OEig.js" SelfReg="false"/>
+    <ROW File="IssueViewCdetTIN9.css" Component_="AiAssistViewaXVYNpvY.css" FileName="ISSUEV~1.CSS|IssueView-CdetTIN9.css" Attributes="0" SourcePath="payload\web\assets\IssueView-CdetTIN9.css" SelfReg="false"/>
+    <ROW File="kittingCmrdnfm0.js" Component_="AiAssistViewaXVYNpvY.css" FileName="KITTIN~1.JS|kitting-Cmrdnfm0.js" Attributes="0" SourcePath="payload\web\assets\kitting-Cmrdnfm0.js" SelfReg="false"/>
+    <ROW File="KittingViewDX0T8pBu.js" Component_="AiAssistViewaXVYNpvY.css" FileName="KITTIN~2.JS|KittingView-DX0T8pBu.js" Attributes="0" SourcePath="payload\web\assets\KittingView-DX0T8pBu.js" SelfReg="false"/>
+    <ROW File="KittingViewhJbNJrY_.css" Component_="AiAssistViewaXVYNpvY.css" FileName="KITTIN~1.CSS|KittingView-hJbNJrY_.css" Attributes="0" SourcePath="payload\web\assets\KittingView-hJbNJrY_.css" SelfReg="false"/>
+    <ROW File="KnowledgeViewBPtWLpwz.js" Component_="AiAssistViewaXVYNpvY.css" FileName="KNOWLE~1.JS|KnowledgeView-BPtWLpwz.js" Attributes="0" SourcePath="payload\web\assets\KnowledgeView-BPtWLpwz.js" SelfReg="false"/>
+    <ROW File="KnowledgeViewDKaYuPqY.css" Component_="AiAssistViewaXVYNpvY.css" FileName="KNOWLE~1.CSS|KnowledgeView-DKaYuPqY.css" Attributes="0" SourcePath="payload\web\assets\KnowledgeView-DKaYuPqY.css" SelfReg="false"/>
+    <ROW File="KpiCardB03jMfDF.js" Component_="AiAssistViewaXVYNpvY.css" FileName="KPICAR~1.JS|KpiCard-B03jMfDF.js" Attributes="0" SourcePath="payload\web\assets\KpiCard-B03jMfDF.js" SelfReg="false"/>
+    <ROW File="KpiCardIIIk4uVP.css" Component_="AiAssistViewaXVYNpvY.css" FileName="KPICAR~1.CSS|KpiCard-IIIk4uVP.css" Attributes="0" SourcePath="payload\web\assets\KpiCard-IIIk4uVP.css" SelfReg="false"/>
+    <ROW File="LightTaskBoardViewBZm4NQX9.js" Component_="AiAssistViewaXVYNpvY.css" FileName="LIGHTT~1.JS|LightTaskBoardView-BZm4NQX9.js" Attributes="0" SourcePath="payload\web\assets\LightTaskBoardView-BZm4NQX9.js" SelfReg="false"/>
+    <ROW File="LightTaskBoardViewDlSmIyAi.css" Component_="AiAssistViewaXVYNpvY.css" FileName="LIGHTT~1.CSS|LightTaskBoardView-DlSmIyAi.css" Attributes="0" SourcePath="payload\web\assets\LightTaskBoardView-DlSmIyAi.css" SelfReg="false"/>
+    <ROW File="MasterPlanTemplateLibraryViewCXoMs47W.js" Component_="AiAssistViewaXVYNpvY.css" FileName="MASTER~1.JS|MasterPlanTemplateLibraryView-CXoMs47W.js" Attributes="0" SourcePath="payload\web\assets\MasterPlanTemplateLibraryView-CXoMs47W.js" SelfReg="false"/>
+    <ROW File="MasterPlanTemplateLibraryViewnR0pRb8Q.css" Component_="AiAssistViewaXVYNpvY.css" FileName="MASTER~1.CSS|MasterPlanTemplateLibraryView-nR0pRb8Q.css" Attributes="0" SourcePath="payload\web\assets\MasterPlanTemplateLibraryView-nR0pRb8Q.css" SelfReg="false"/>
+    <ROW File="mochenglogoDYzu9dIS.png" Component_="AiAssistViewaXVYNpvY.css" FileName="MOCHEN~1.PNG|mocheng-logo-DYzu9dIS.png" Attributes="0" SourcePath="payload\web\assets\mocheng-logo-DYzu9dIS.png" SelfReg="false"/>
+    <ROW File="NamingViewDF8RzqFt.js" Component_="AiAssistViewaXVYNpvY.css" FileName="NAMING~1.JS|NamingView-DF8RzqFt.js" Attributes="0" SourcePath="payload\web\assets\NamingView-DF8RzqFt.js" SelfReg="false"/>
+    <ROW File="NamingViewlg3QfNN8.css" Component_="AiAssistViewaXVYNpvY.css" FileName="NAMING~1.CSS|NamingView-lg3QfNN8.css" Attributes="0" SourcePath="payload\web\assets\NamingView-lg3QfNN8.css" SelfReg="false"/>
+    <ROW File="nonconformityCJWr68BG.js" Component_="AiAssistViewaXVYNpvY.css" FileName="NONCON~1.JS|nonconformity-CJWr68BG.js" Attributes="0" SourcePath="payload\web\assets\nonconformity-CJWr68BG.js" SelfReg="false"/>
+    <ROW File="NonconformityViewCmsh2em3.js" Component_="AiAssistViewaXVYNpvY.css" FileName="NONCON~2.JS|NonconformityView-Cmsh2em3.js" Attributes="0" SourcePath="payload\web\assets\NonconformityView-Cmsh2em3.js" SelfReg="false"/>
+    <ROW File="NonconformityViewDHLLWm4U.css" Component_="AiAssistViewaXVYNpvY.css" FileName="NONCON~1.CSS|NonconformityView-DHLLWm4U.css" Attributes="0" SourcePath="payload\web\assets\NonconformityView-DHLLWm4U.css" SelfReg="false"/>
+    <ROW File="OpsMonitorViewB5w4QRY0.js" Component_="AiAssistViewaXVYNpvY.css" FileName="OPSMON~1.JS|OpsMonitorView-B5w4QRY0.js" Attributes="0" SourcePath="payload\web\assets\OpsMonitorView-B5w4QRY0.js" SelfReg="false"/>
+    <ROW File="OpsMonitorViewQTzzsha.css" Component_="AiAssistViewaXVYNpvY.css" FileName="OPSMON~1.CSS|OpsMonitorView-Q-Tzzsha.css" Attributes="0" SourcePath="payload\web\assets\OpsMonitorView-Q-Tzzsha.css" SelfReg="false"/>
+    <ROW File="OrgViewDTMc46O0.js" Component_="AiAssistViewaXVYNpvY.css" FileName="ORGVIE~1.JS|OrgView-DTMc46O0.js" Attributes="0" SourcePath="payload\web\assets\OrgView-DTMc46O0.js" SelfReg="false"/>
+    <ROW File="OrgViewsIBajlqZ.css" Component_="AiAssistViewaXVYNpvY.css" FileName="ORGVIE~1.CSS|OrgView-sIBajlqZ.css" Attributes="0" SourcePath="payload\web\assets\OrgView-sIBajlqZ.css" SelfReg="false"/>
+    <ROW File="OtsApprovalViewC7g5cVfT.js" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSAPP~1.JS|OtsApprovalView-C7g5cVfT.js" Attributes="0" SourcePath="payload\web\assets\OtsApprovalView-C7g5cVfT.js" SelfReg="false"/>
+    <ROW File="OtsApprovalViewCFDGDE0K.css" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSAPP~1.CSS|OtsApprovalView-CFDGDE0K.css" Attributes="0" SourcePath="payload\web\assets\OtsApprovalView-CFDGDE0K.css" SelfReg="false"/>
+    <ROW File="OtsAttachmentACNlG230P.css" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSATT~1.CSS|OtsAttachmentA-CNlG230P.css" Attributes="0" SourcePath="payload\web\assets\OtsAttachmentA-CNlG230P.css" SelfReg="false"/>
+    <ROW File="OtsAttachmentADX4UKUEG.js" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSATT~1.JS|OtsAttachmentA-DX4UKUEG.js" Attributes="0" SourcePath="payload\web\assets\OtsAttachmentA-DX4UKUEG.js" SelfReg="false"/>
+    <ROW File="OtsAttachmentBbQQCOZzg.css" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSATT~2.CSS|OtsAttachmentB-bQQCOZzg.css" Attributes="0" SourcePath="payload\web\assets\OtsAttachmentB-bQQCOZzg.css" SelfReg="false"/>
+    <ROW File="OtsAttachmentBBtiwhM1M.js" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSATT~2.JS|OtsAttachmentB-BtiwhM1M.js" Attributes="0" SourcePath="payload\web\assets\OtsAttachmentB-BtiwhM1M.js" SelfReg="false"/>
+    <ROW File="OtsAttachmentC04t4R7jT.css" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSATT~3.CSS|OtsAttachmentC-04t4R7jT.css" Attributes="0" SourcePath="payload\web\assets\OtsAttachmentC-04t4R7jT.css" SelfReg="false"/>
+    <ROW File="OtsAttachmentC9j8mKfD.js" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSATT~3.JS|OtsAttachmentC-9-j8mKfD.js" Attributes="0" SourcePath="payload\web\assets\OtsAttachmentC-9-j8mKfD.js" SelfReg="false"/>
+    <ROW File="OtsViewCHaawa3w.js" Component_="AiAssistViewaXVYNpvY.css" FileName="OTSVIE~1.JS|OtsView-CHaawa3w.js" Attributes="0" SourcePath="payload\web\assets\OtsView-CHaawa3w.js" SelfReg="false"/>
+    <ROW File="PartNumberApplyViewBzGbEfu.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PARTNU~1.CSS|PartNumberApplyView-BzGb-Efu.css" Attributes="0" SourcePath="payload\web\assets\PartNumberApplyView-BzGb-Efu.css" SelfReg="false"/>
+    <ROW File="PartNumberApplyViewCuYbUE1h.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PARTNU~1.JS|PartNumberApplyView-CuYbUE1h.js" Attributes="0" SourcePath="payload\web\assets\PartNumberApplyView-CuYbUE1h.js" SelfReg="false"/>
+    <ROW File="PdcaViewDZkhcvRO.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PDCAVI~1.JS|PdcaView-DZkhcvRO.js" Attributes="0" SourcePath="payload\web\assets\PdcaView-DZkhcvRO.js" SelfReg="false"/>
+    <ROW File="PersonSelect84L1EQr.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PERSON~1.CSS|PersonSelect-84L1-EQr.css" Attributes="0" SourcePath="payload\web\assets\PersonSelect-84L1-EQr.css" SelfReg="false"/>
+    <ROW File="PersonSelectDI2GBnR.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PERSON~1.JS|PersonSelect-DI2GB-nR.js" Attributes="0" SourcePath="payload\web\assets\PersonSelect-DI2GB-nR.js" SelfReg="false"/>
+    <ROW File="PlaceholderWF6LM1Q.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PLACEH~1.JS|Placeholder--WF6LM1Q.js" Attributes="0" SourcePath="payload\web\assets\Placeholder--WF6LM1Q.js" SelfReg="false"/>
+    <ROW File="PlanAlertViewBmCpJy1Z.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PLANAL~1.CSS|PlanAlertView-BmCpJy1Z.css" Attributes="0" SourcePath="payload\web\assets\PlanAlertView-BmCpJy1Z.css" SelfReg="false"/>
+    <ROW File="PlanAlertViewMB4cpGOe.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PLANAL~1.JS|PlanAlertView-MB4cpGOe.js" Attributes="0" SourcePath="payload\web\assets\PlanAlertView-MB4cpGOe.js" SelfReg="false"/>
+    <ROW File="planTemplateDhAGYox6.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PLANTE~1.JS|planTemplate-DhAGYox6.js" Attributes="0" SourcePath="payload\web\assets\planTemplate-DhAGYox6.js" SelfReg="false"/>
+    <ROW File="PoolViewCrTi5UTb.css" Component_="AiAssistViewaXVYNpvY.css" FileName="POOLVI~1.CSS|PoolView-CrTi5UTb.css" Attributes="0" SourcePath="payload\web\assets\PoolView-CrTi5UTb.css" SelfReg="false"/>
+    <ROW File="PoolViewt16wuUpW.js" Component_="AiAssistViewaXVYNpvY.css" FileName="POOLVI~1.JS|PoolView-t16wuUpW.js" Attributes="0" SourcePath="payload\web\assets\PoolView-t16wuUpW.js" SelfReg="false"/>
+    <ROW File="PortalViewDcjKtcpz.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PORTAL~1.JS|PortalView-DcjKtcpz.js" Attributes="0" SourcePath="payload\web\assets\PortalView-DcjKtcpz.js" SelfReg="false"/>
+    <ROW File="PortfolioDashboardViewB47JndFg.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PORTFO~1.CSS|PortfolioDashboardView-B47JndFg.css" Attributes="0" SourcePath="payload\web\assets\PortfolioDashboardView-B47JndFg.css" SelfReg="false"/>
+    <ROW File="PortfolioDashboardViewDcAkDR2O.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PORTFO~1.JS|PortfolioDashboardView-DcAkDR2O.js" Attributes="0" SourcePath="payload\web\assets\PortfolioDashboardView-DcAkDR2O.js" SelfReg="false"/>
+    <ROW File="PpapViewD7zefIER.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PPAPVI~1.JS|PpapView-D7zefIER.js" Attributes="0" SourcePath="payload\web\assets\PpapView-D7zefIER.js" SelfReg="false"/>
+    <ROW File="PpapViewDjuHxEAk.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PPAPVI~1.CSS|PpapView-DjuHxEAk.css" Attributes="0" SourcePath="payload\web\assets\PpapView-DjuHxEAk.css" SelfReg="false"/>
+    <ROW File="PresaleAnalysisViewdhlpDUuN.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PRESAL~1.JS|PresaleAnalysisView-dhlpDUuN.js" Attributes="0" SourcePath="payload\web\assets\PresaleAnalysisView-dhlpDUuN.js" SelfReg="false"/>
+    <ROW File="PresaleAnalysisViewDiDWwJ93.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PRESAL~1.CSS|PresaleAnalysisView-DiDWwJ93.css" Attributes="0" SourcePath="payload\web\assets\PresaleAnalysisView-DiDWwJ93.css" SelfReg="false"/>
+    <ROW File="PresaleApplyViewDglmhpW_.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PRESAL~2.JS|PresaleApplyView-DglmhpW_.js" Attributes="0" SourcePath="payload\web\assets\PresaleApplyView-DglmhpW_.js" SelfReg="false"/>
+    <ROW File="PresaleApplyViewDm9l4wY5.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PRESAL~2.CSS|PresaleApplyView-Dm9l4wY5.css" Attributes="0" SourcePath="payload\web\assets\PresaleApplyView-Dm9l4wY5.css" SelfReg="false"/>
+    <ROW File="PreSaleFlowViewCs2sdvay.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PRESAL~3.JS|PreSaleFlowView-Cs2sdvay.js" Attributes="0" SourcePath="payload\web\assets\PreSaleFlowView-Cs2sdvay.js" SelfReg="false"/>
+    <ROW File="PreSaleFlowViewDec8w6rr.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PRESAL~3.CSS|PreSaleFlowView-Dec8w6rr.css" Attributes="0" SourcePath="payload\web\assets\PreSaleFlowView-Dec8w6rr.css" SelfReg="false"/>
+    <ROW File="productCodeCB3Xb24u.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PRODUC~1.JS|productCode-CB3Xb24u.js" Attributes="0" SourcePath="payload\web\assets\productCode-CB3Xb24u.js" SelfReg="false"/>
+    <ROW File="ProductCodeViewD1EqtGvf.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PRODUC~2.JS|ProductCodeView-D1EqtGvf.js" Attributes="0" SourcePath="payload\web\assets\ProductCodeView-D1EqtGvf.js" SelfReg="false"/>
+    <ROW File="ProductCodeViewDwTOn2HZ.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PRODUC~1.CSS|ProductCodeView-DwTOn2HZ.css" Attributes="0" SourcePath="payload\web\assets\ProductCodeView-DwTOn2HZ.css" SelfReg="false"/>
+    <ROW File="ProductViewB_gZSvOW.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PRODUC~3.JS|ProductView-B_gZSvOW.js" Attributes="0" SourcePath="payload\web\assets\ProductView-B_gZSvOW.js" SelfReg="false"/>
+    <ROW File="ProductViewDr6D24JL.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PRODUC~2.CSS|ProductView-Dr6D24JL.css" Attributes="0" SourcePath="payload\web\assets\ProductView-Dr6D24JL.css" SelfReg="false"/>
+    <ROW File="ProjectListViewD9HMrFYS.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~1.CSS|ProjectListView-D9HMrFYS.css" Attributes="0" SourcePath="payload\web\assets\ProjectListView-D9HMrFYS.css" SelfReg="false"/>
+    <ROW File="ProjectListViewDK59uxYh.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~1.JS|ProjectListView-DK59uxYh.js" Attributes="0" SourcePath="payload\web\assets\ProjectListView-DK59uxYh.js" SelfReg="false"/>
+    <ROW File="ProjectMasterPlanEditorViewPw6UZesn.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~2.JS|ProjectMasterPlanEditorView-Pw6UZesn.js" Attributes="0" SourcePath="payload\web\assets\ProjectMasterPlanEditorView-Pw6UZesn.js" SelfReg="false"/>
+    <ROW File="ProjectMasterPlanEditorViewsOzKA5e7.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~2.CSS|ProjectMasterPlanEditorView-sOzKA5e7.css" Attributes="0" SourcePath="payload\web\assets\ProjectMasterPlanEditorView-sOzKA5e7.css" SelfReg="false"/>
+    <ROW File="ProjectMasterPlanViewl40U35Y.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~3.CSS|ProjectMasterPlanView--l40U35Y.css" Attributes="0" SourcePath="payload\web\assets\ProjectMasterPlanView--l40U35Y.css" SelfReg="false"/>
+    <ROW File="ProjectMasterPlanViewBIdTq7Uc.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~3.JS|ProjectMasterPlanView-BIdTq7Uc.js" Attributes="0" SourcePath="payload\web\assets\ProjectMasterPlanView-BIdTq7Uc.js" SelfReg="false"/>
+    <ROW File="ProjectReviewViewAwBbscv.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~4.CSS|ProjectReviewView-AwB-bscv.css" Attributes="0" SourcePath="payload\web\assets\ProjectReviewView-AwB-bscv.css" SelfReg="false"/>
+    <ROW File="ProjectReviewViewCgc8MtC2.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~4.JS|ProjectReviewView-Cgc8MtC2.js" Attributes="0" SourcePath="payload\web\assets\ProjectReviewView-Cgc8MtC2.js" SelfReg="false"/>
+    <ROW File="ProjectTaskViewDESYbxE0.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~5.CSS|ProjectTaskView-DESYbxE0.css" Attributes="0" SourcePath="payload\web\assets\ProjectTaskView-DESYbxE0.css" SelfReg="false"/>
+    <ROW File="ProjectTaskViewDGfsFmIW.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PROJEC~5.JS|ProjectTaskView-DGfsFmIW.js" Attributes="0" SourcePath="payload\web\assets\ProjectTaskView-DGfsFmIW.js" SelfReg="false"/>
+    <ROW File="PurchasePlanViewBSGHkee.js" Component_="AiAssistViewaXVYNpvY.css" FileName="PURCHA~1.JS|PurchasePlanView-B-SGHkee.js" Attributes="0" SourcePath="payload\web\assets\PurchasePlanView-B-SGHkee.js" SelfReg="false"/>
+    <ROW File="PurchasePlanViewDkQPeFCb.css" Component_="AiAssistViewaXVYNpvY.css" FileName="PURCHA~1.CSS|PurchasePlanView-DkQPeFCb.css" Attributes="0" SourcePath="payload\web\assets\PurchasePlanView-DkQPeFCb.css" SelfReg="false"/>
+    <ROW File="QualityReportViewCe6dUaL.css" Component_="AiAssistViewaXVYNpvY.css" FileName="QUALIT~1.CSS|QualityReportView-Ce-6dUaL.css" Attributes="0" SourcePath="payload\web\assets\QualityReportView-Ce-6dUaL.css" SelfReg="false"/>
+    <ROW File="QualityReportViewDr3hL0yO.js" Component_="AiAssistViewaXVYNpvY.css" FileName="QUALIT~1.JS|QualityReportView-Dr3hL0yO.js" Attributes="0" SourcePath="payload\web\assets\QualityReportView-Dr3hL0yO.js" SelfReg="false"/>
+    <ROW File="QualityViewBPiQGQWE.css" Component_="AiAssistViewaXVYNpvY.css" FileName="QUALIT~2.CSS|QualityView-BPiQGQWE.css" Attributes="0" SourcePath="payload\web\assets\QualityView-BPiQGQWE.css" SelfReg="false"/>
+    <ROW File="QualityViewDVr0x_sG.js" Component_="AiAssistViewaXVYNpvY.css" FileName="QUALIT~2.JS|QualityView-DVr0x_sG.js" Attributes="0" SourcePath="payload\web\assets\QualityView-DVr0x_sG.js" SelfReg="false"/>
+    <ROW File="QuoteApplyViewBnLIJ0cl.js" Component_="AiAssistViewaXVYNpvY.css" FileName="QUOTEA~1.JS|QuoteApplyView-BnLIJ0cl.js" Attributes="0" SourcePath="payload\web\assets\QuoteApplyView-BnLIJ0cl.js" SelfReg="false"/>
+    <ROW File="QuoteApplyViewDmuABy4U.css" Component_="AiAssistViewaXVYNpvY.css" FileName="QUOTEA~1.CSS|QuoteApplyView-DmuABy4U.css" Attributes="0" SourcePath="payload\web\assets\QuoteApplyView-DmuABy4U.css" SelfReg="false"/>
+    <ROW File="RejectionPolicyViewCasMYnw9.js" Component_="AiAssistViewaXVYNpvY.css" FileName="REJECT~1.JS|RejectionPolicyView-CasMYnw9.js" Attributes="0" SourcePath="payload\web\assets\RejectionPolicyView-CasMYnw9.js" SelfReg="false"/>
+    <ROW File="RejectionPolicyViewDnXwWaKd.css" Component_="AiAssistViewaXVYNpvY.css" FileName="REJECT~1.CSS|RejectionPolicyView-DnXwWaKd.css" Attributes="0" SourcePath="payload\web\assets\RejectionPolicyView-DnXwWaKd.css" SelfReg="false"/>
+    <ROW File="RequirementsViewDxqPXx9.css" Component_="AiAssistViewaXVYNpvY.css" FileName="REQUIR~1.CSS|RequirementsView-Dx-qPXx9.css" Attributes="0" SourcePath="payload\web\assets\RequirementsView-Dx-qPXx9.css" SelfReg="false"/>
+    <ROW File="RequirementsViewTjhP7RSB.js" Component_="AiAssistViewaXVYNpvY.css" FileName="REQUIR~1.JS|RequirementsView-TjhP7RSB.js" Attributes="0" SourcePath="payload\web\assets\RequirementsView-TjhP7RSB.js" SelfReg="false"/>
+    <ROW File="ResourceViewDxoFd4NG.js" Component_="AiAssistViewaXVYNpvY.css" FileName="RESOUR~1.JS|ResourceView-DxoFd4NG.js" Attributes="0" SourcePath="payload\web\assets\ResourceView-DxoFd4NG.js" SelfReg="false"/>
+    <ROW File="ResourceViewnC8lZca.css" Component_="AiAssistViewaXVYNpvY.css" FileName="RESOUR~1.CSS|ResourceView-nC8lZ-ca.css" Attributes="0" SourcePath="payload\web\assets\ResourceView-nC8lZ-ca.css" SelfReg="false"/>
+    <ROW File="RiskViewC6CsLBuM.css" Component_="AiAssistViewaXVYNpvY.css" FileName="RISKVI~1.CSS|RiskView-C6CsLBuM.css" Attributes="0" SourcePath="payload\web\assets\RiskView-C6CsLBuM.css" SelfReg="false"/>
+    <ROW File="RiskViewCenxpTvH.js" Component_="AiAssistViewaXVYNpvY.css" FileName="RISKVI~1.JS|RiskView-CenxpTvH.js" Attributes="0" SourcePath="payload\web\assets\RiskView-CenxpTvH.js" SelfReg="false"/>
+    <ROW File="RolesViewBi5Mi87W.css" Component_="AiAssistViewaXVYNpvY.css" FileName="ROLESV~1.CSS|RolesView-Bi5Mi87W.css" Attributes="0" SourcePath="payload\web\assets\RolesView-Bi5Mi87W.css" SelfReg="false"/>
+    <ROW File="RolesViewC9ZxG3WA.js" Component_="AiAssistViewaXVYNpvY.css" FileName="ROLESV~1.JS|RolesView-C9ZxG3WA.js" Attributes="0" SourcePath="payload\web\assets\RolesView-C9ZxG3WA.js" SelfReg="false"/>
+    <ROW File="RulesViewBRA7GEY9.css" Component_="AiAssistViewaXVYNpvY.css" FileName="RULESV~1.CSS|RulesView-BRA7GEY9.css" Attributes="0" SourcePath="payload\web\assets\RulesView-BRA7GEY9.css" SelfReg="false"/>
+    <ROW File="RulesViewDQ2MhbSo.js" Component_="AiAssistViewaXVYNpvY.css" FileName="RULESV~1.JS|RulesView-DQ2MhbSo.js" Attributes="0" SourcePath="payload\web\assets\RulesView-DQ2MhbSo.js" SelfReg="false"/>
+    <ROW File="SamplePurchaseViewD0vtKQVB.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SAMPLE~1.CSS|SamplePurchaseView-D0vtKQVB.css" Attributes="0" SourcePath="payload\web\assets\SamplePurchaseView-D0vtKQVB.css" SelfReg="false"/>
+    <ROW File="SamplePurchaseViewD3FFSz4T.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SAMPLE~1.JS|SamplePurchaseView-D3FFSz4T.js" Attributes="0" SourcePath="payload\web\assets\SamplePurchaseView-D3FFSz4T.js" SelfReg="false"/>
+    <ROW File="SampleRequestViewUTW51oc.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SAMPLE~2.CSS|SampleRequestView--UTW51oc.css" Attributes="0" SourcePath="payload\web\assets\SampleRequestView--UTW51oc.css" SelfReg="false"/>
+    <ROW File="SampleRequestViewCKC7tqq1.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SAMPLE~2.JS|SampleRequestView-CKC7tqq1.js" Attributes="0" SourcePath="payload\web\assets\SampleRequestView-CKC7tqq1.js" SelfReg="false"/>
+    <ROW File="SchemeViewCEab_6Of.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SCHEME~1.CSS|SchemeView-CEab_6Of.css" Attributes="0" SourcePath="payload\web\assets\SchemeView-CEab_6Of.css" SelfReg="false"/>
+    <ROW File="SchemeViewkAJMbskh.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SCHEME~1.JS|SchemeView-kAJMbskh.js" Attributes="0" SourcePath="payload\web\assets\SchemeView-kAJMbskh.js" SelfReg="false"/>
+    <ROW File="ScoreViewD4K6BzkX.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SCOREV~1.CSS|ScoreView-D4K6BzkX.css" Attributes="0" SourcePath="payload\web\assets\ScoreView-D4K6BzkX.css" SelfReg="false"/>
+    <ROW File="ScoreViewDNvWM6HN.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SCOREV~1.JS|ScoreView-DNvWM6HN.js" Attributes="0" SourcePath="payload\web\assets\ScoreView-DNvWM6HN.js" SelfReg="false"/>
+    <ROW File="SemanticTabsBa7Lyhtj.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SEMANT~1.CSS|SemanticTabs-Ba7Lyhtj.css" Attributes="0" SourcePath="payload\web\assets\SemanticTabs-Ba7Lyhtj.css" SelfReg="false"/>
+    <ROW File="SemanticTabsD3JkNEGp.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SEMANT~1.JS|SemanticTabs-D3JkNEGp.js" Attributes="0" SourcePath="payload\web\assets\SemanticTabs-D3JkNEGp.js" SelfReg="false"/>
+    <ROW File="SoftDeliverViewF7TAWMuy.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SOFTDE~1.JS|SoftDeliverView-F7TAWMuy.js" Attributes="0" SourcePath="payload\web\assets\SoftDeliverView-F7TAWMuy.js" SelfReg="false"/>
+    <ROW File="SoftwareReleaseViewBIpcAuQ0.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SOFTWA~1.JS|SoftwareReleaseView-BIpcAuQ0.js" Attributes="0" SourcePath="payload\web\assets\SoftwareReleaseView-BIpcAuQ0.js" SelfReg="false"/>
+    <ROW File="SoftwareReleaseViewRI4smC7X.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SOFTWA~1.CSS|SoftwareReleaseView-RI4smC7X.css" Attributes="0" SourcePath="payload\web\assets\SoftwareReleaseView-RI4smC7X.css" SelfReg="false"/>
+    <ROW File="SopViewDmcjKJn.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SOPVIE~1.CSS|SopView-DmcjK-Jn.css" Attributes="0" SourcePath="payload\web\assets\SopView-DmcjK-Jn.css" SelfReg="false"/>
+    <ROW File="SopViewDszE_Mjl.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SOPVIE~1.JS|SopView-DszE_Mjl.js" Attributes="0" SourcePath="payload\web\assets\SopView-DszE_Mjl.js" SelfReg="false"/>
+    <ROW File="SupplierView4HoMKirJ.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SUPPLI~1.JS|SupplierView-4HoMKirJ.js" Attributes="0" SourcePath="payload\web\assets\SupplierView-4HoMKirJ.js" SelfReg="false"/>
+    <ROW File="SupplierViewItYm9ZRv.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SUPPLI~1.CSS|SupplierView-ItYm9ZRv.css" Attributes="0" SourcePath="payload\web\assets\SupplierView-ItYm9ZRv.css" SelfReg="false"/>
+    <ROW File="SvgGanttAxDp1ALg.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SVGGAN~1.CSS|SvgGantt-AxDp1ALg.css" Attributes="0" SourcePath="payload\web\assets\SvgGantt-AxDp1ALg.css" SelfReg="false"/>
+    <ROW File="SvgGanttiC3aUKmf.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SVGGAN~1.JS|SvgGantt-iC3aUKmf.js" Attributes="0" SourcePath="payload\web\assets\SvgGantt-iC3aUKmf.js" SelfReg="false"/>
+    <ROW File="SvgLineBxTMAls4.css" Component_="AiAssistViewaXVYNpvY.css" FileName="SVGLIN~1.CSS|SvgLine-BxTMAls4.css" Attributes="0" SourcePath="payload\web\assets\SvgLine-BxTMAls4.css" SelfReg="false"/>
+    <ROW File="SvgLineLLjuxqPl.js" Component_="AiAssistViewaXVYNpvY.css" FileName="SVGLIN~1.JS|SvgLine-LLjuxqPl.js" Attributes="0" SourcePath="payload\web\assets\SvgLine-LLjuxqPl.js" SelfReg="false"/>
+    <ROW File="TenderViewBOUY9jX0.js" Component_="AiAssistViewaXVYNpvY.css" FileName="TENDER~1.JS|TenderView-BOUY9jX0.js" Attributes="0" SourcePath="payload\web\assets\TenderView-BOUY9jX0.js" SelfReg="false"/>
+    <ROW File="TenderViewDStY56s7.css" Component_="AiAssistViewaXVYNpvY.css" FileName="TENDER~1.CSS|TenderView-DStY56s7.css" Attributes="0" SourcePath="payload\web\assets\TenderView-DStY56s7.css" SelfReg="false"/>
+    <ROW File="TodayViewB0l2geLq.css" Component_="AiAssistViewaXVYNpvY.css" FileName="TODAYV~1.CSS|TodayView-B0l2geLq.css" Attributes="0" SourcePath="payload\web\assets\TodayView-B0l2geLq.css" SelfReg="false"/>
+    <ROW File="TodayViewB8hUwxUr.js" Component_="AiAssistViewaXVYNpvY.css" FileName="TODAYV~1.JS|TodayView-B8hUwxUr.js" Attributes="0" SourcePath="payload\web\assets\TodayView-B8hUwxUr.js" SelfReg="false"/>
+    <ROW File="TraceViewCdYeRhCJ.js" Component_="AiAssistViewaXVYNpvY.css" FileName="TRACEV~1.JS|TraceView-CdYeRhCJ.js" Attributes="0" SourcePath="payload\web\assets\TraceView-CdYeRhCJ.js" SelfReg="false"/>
+    <ROW File="TraceViewkRCxVLY7.css" Component_="AiAssistViewaXVYNpvY.css" FileName="TRACEV~1.CSS|TraceView-kRCxVLY7.css" Attributes="0" SourcePath="payload\web\assets\TraceView-kRCxVLY7.css" SelfReg="false"/>
+    <ROW File="VersionViewBKi5JIgB.js" Component_="AiAssistViewaXVYNpvY.css" FileName="VERSIO~1.JS|VersionView-BKi5JIgB.js" Attributes="0" SourcePath="payload\web\assets\VersionView-BKi5JIgB.js" SelfReg="false"/>
+    <ROW File="WbsViewBwjJk5yy.css" Component_="AiAssistViewaXVYNpvY.css" FileName="WBSVIE~1.CSS|WbsView-BwjJk5yy.css" Attributes="0" SourcePath="payload\web\assets\WbsView-BwjJk5yy.css" SelfReg="false"/>
+    <ROW File="WbsViewEgSs8hF.js" Component_="AiAssistViewaXVYNpvY.css" FileName="WBSVIE~1.JS|WbsView-EgSs8h-F.js" Attributes="0" SourcePath="payload\web\assets\WbsView-EgSs8h-F.js" SelfReg="false"/>
+    <ROW File="WorkflowFormShellDkFnqK0W.js" Component_="AiAssistViewaXVYNpvY.css" FileName="WORKFL~1.JS|WorkflowFormShell-DkFnqK0W.js" Attributes="0" SourcePath="payload\web\assets\WorkflowFormShell-DkFnqK0W.js" SelfReg="false"/>
+    <ROW File="WorkflowFormShellDyNQEsR.css" Component_="AiAssistViewaXVYNpvY.css" FileName="WORKFL~1.CSS|WorkflowFormShell-DyNQEs-R.css" Attributes="0" SourcePath="payload\web\assets\WorkflowFormShell-DyNQEs-R.css" SelfReg="false"/>
+    <ROW File="WorkOrderViewCZuwXc3s.js" Component_="AiAssistViewaXVYNpvY.css" FileName="WORKOR~1.JS|WorkOrderView-CZuwXc3s.js" Attributes="0" SourcePath="payload\web\assets\WorkOrderView-CZuwXc3s.js" SelfReg="false"/>
+    <ROW File="xlsxCbTSpprj.js" Component_="AiAssistViewaXVYNpvY.css" FileName="XLSX-C~1.JS|xlsx-CbTSpprj.js" Attributes="0" SourcePath="payload\web\assets\xlsx-CbTSpprj.js" SelfReg="false"/>
+    <ROW File="index.html" Component_="index.html" FileName="INDEX~1.HTM|index.html" Attributes="0" SourcePath="payload\web\index.html" SelfReg="false"/>
+    <ROW File="READMEPORTABLE.md" Component_="READMEPORTABLE.md" FileName="README~1.MD|README-PORTABLE.md" Attributes="0" SourcePath="payload\README-PORTABLE.md" SelfReg="false"/>
+    <ROW File="STARTPORTABLE.bat" Component_="STARTPORTABLE.bat" FileName="START-~1.BAT|START-PORTABLE.bat" Attributes="0" SourcePath="payload\START-PORTABLE.bat" SelfReg="false"/>
+    <ROW File="keep" Component_="keep" FileName="KEEP~1|.keep" Attributes="0" SourcePath="data-template\data\.keep" SelfReg="false"/>
+    <ROW File="keep_1" Component_="keep_1" FileName="KEEP~1|.keep" Attributes="0" SourcePath="data-template\log\.keep" SelfReg="false"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.BootstrOptComponent">
+    <ROW BootstrOptKey="GlobalOptions" DownloadFolder="[AppDataFolder][|Manufacturer]\[|ProductName]\prerequisites" Options="2"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.BuildComponent">
+    <ROW BuildKey="DefaultBuild" BuildName="DefaultBuild" BuildOrder="1" BuildType="0" Languages="zh" InstallationType="4" CabsLocation="1" UseLargeSchema="true" MsiPackageType="x64" UACExecutionLevel="2"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.DictionaryComponent">
+    <ROW Path="&lt;AI_DICTS&gt;ui.ail"/>
+    <ROW Path="&lt;AI_DICTS&gt;ui_zh.ail"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.FragmentComponent">
+    <ROW Fragment="CommonUI.aip" Path="&lt;AI_FRAGS&gt;CommonUI.aip"/>
+    <ROW Fragment="FolderDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\FolderDlg.aip"/>
+    <ROW Fragment="MaintenanceTypeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\MaintenanceTypeDlg.aip"/>
+    <ROW Fragment="MaintenanceWelcomeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\MaintenanceWelcomeDlg.aip"/>
+    <ROW Fragment="SequenceDialogs.aip" Path="&lt;AI_THEMES&gt;classic\fragments\SequenceDialogs.aip"/>
+    <ROW Fragment="Sequences.aip" Path="&lt;AI_FRAGS&gt;Sequences.aip"/>
+    <ROW Fragment="StaticUIStrings.aip" Path="&lt;AI_FRAGS&gt;StaticUIStrings.aip"/>
+    <ROW Fragment="Themes.aip" Path="&lt;AI_FRAGS&gt;Themes.aip"/>
+    <ROW Fragment="UI.aip" Path="&lt;AI_THEMES&gt;classic\fragments\UI.aip"/>
+    <ROW Fragment="Validation.aip" Path="&lt;AI_FRAGS&gt;Validation.aip"/>
+    <ROW Fragment="VerifyRemoveDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\VerifyRemoveDlg.aip"/>
+    <ROW Fragment="VerifyRepairDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\VerifyRepairDlg.aip"/>
+    <ROW Fragment="WelcomeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\WelcomeDlg.aip"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiBinaryComponent">
+    <ROW Name="aicustact.dll" SourcePath="&lt;AI_CUSTACTS&gt;aicustact.dll"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiControlEventComponent">
+    <ROW Dialog_="WelcomeDlg" Control_="Next" Event="NewDialog" Argument="FolderDlg" Condition="AI_INSTALL" Ordering="1"/>
+    <ROW Dialog_="FolderDlg" Control_="Next" Event="NewDialog" Argument="VerifyReadyDlg" Condition="AI_INSTALL" Ordering="201"/>
+    <ROW Dialog_="FolderDlg" Control_="Back" Event="NewDialog" Argument="WelcomeDlg" Condition="AI_INSTALL" Ordering="1"/>
+    <ROW Dialog_="MaintenanceWelcomeDlg" Control_="Next" Event="NewDialog" Argument="MaintenanceTypeDlg" Condition="AI_MAINT" Ordering="99"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_MAINT" Ordering="198"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Back" Event="NewDialog" Argument="CustomizeDlg" Condition="AI_MAINT" Ordering="202"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_INSTALL" Ordering="197"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Back" Event="NewDialog" Argument="FolderDlg" Condition="AI_INSTALL" Ordering="201"/>
+    <ROW Dialog_="CustomizeDlg" Control_="Next" Event="NewDialog" Argument="VerifyReadyDlg" Condition="AI_MAINT" Ordering="101"/>
+    <ROW Dialog_="CustomizeDlg" Control_="Back" Event="NewDialog" Argument="MaintenanceTypeDlg" Condition="AI_MAINT" Ordering="1"/>
+    <ROW Dialog_="MaintenanceTypeDlg" Control_="ChangeButton" Event="NewDialog" Argument="CustomizeDlg" Condition="AI_MAINT" Ordering="501"/>
+    <ROW Dialog_="MaintenanceTypeDlg" Control_="Back" Event="NewDialog" Argument="MaintenanceWelcomeDlg" Condition="AI_MAINT" Ordering="1"/>
+    <ROW Dialog_="MaintenanceTypeDlg" Control_="RemoveButton" Event="NewDialog" Argument="VerifyRemoveDlg" Condition="AI_MAINT AND InstallMode=&quot;Remove&quot;" Ordering="601"/>
+    <ROW Dialog_="VerifyRemoveDlg" Control_="Back" Event="NewDialog" Argument="MaintenanceTypeDlg" Condition="AI_MAINT AND InstallMode=&quot;Remove&quot;" Ordering="1"/>
+    <ROW Dialog_="MaintenanceTypeDlg" Control_="RepairButton" Event="NewDialog" Argument="VerifyRepairDlg" Condition="AI_MAINT AND InstallMode=&quot;Repair&quot;" Ordering="601"/>
+    <ROW Dialog_="VerifyRepairDlg" Control_="Back" Event="NewDialog" Argument="MaintenanceTypeDlg" Condition="AI_MAINT AND InstallMode=&quot;Repair&quot;" Ordering="1"/>
+    <ROW Dialog_="VerifyRepairDlg" Control_="Repair" Event="EndDialog" Argument="Return" Condition="AI_MAINT AND InstallMode=&quot;Repair&quot;" Ordering="399" Options="1"/>
+    <ROW Dialog_="VerifyRemoveDlg" Control_="Remove" Event="EndDialog" Argument="Return" Condition="AI_MAINT AND InstallMode=&quot;Remove&quot;" Ordering="299" Options="1"/>
+    <ROW Dialog_="PatchWelcomeDlg" Control_="Next" Event="NewDialog" Argument="VerifyReadyDlg" Condition="AI_PATCH" Ordering="201"/>
+    <ROW Dialog_="ResumeDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_RESUME" Ordering="299"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_PATCH" Ordering="199"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Back" Event="NewDialog" Argument="PatchWelcomeDlg" Condition="AI_PATCH" Ordering="203"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiCreateFolderComponent">
+    <ROW Directory_="APPDIR" Component_="APPDIR" ManualDelete="true"/>
+    <ROW Directory_="SHORTCUTDIR" Component_="SHORTCUTDIR" ManualDelete="false"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiCustActComponent">
+    <ROW Action="AI_BACKUP_AI_SETUPEXEPATH" Type="51" Source="AI_SETUPEXEPATH_ORIGINAL" Target="[AI_SETUPEXEPATH]"/>
+    <ROW Action="AI_DOWNGRADE" Type="19" Target="4010"/>
+    <ROW Action="AI_DpiContentScale" Type="1" Source="aicustact.dll" Target="DpiContentScale"/>
+    <ROW Action="AI_EnableDebugLog" Type="321" Source="aicustact.dll" Target="EnableDebugLog"/>
+    <ROW Action="AI_InstallModeCheck" Type="1" Source="aicustact.dll" Target="UpdateInstallMode" WithoutSeq="true"/>
+    <ROW Action="AI_PREPARE_UPGRADE" Type="65" Source="aicustact.dll" Target="PrepareUpgrade"/>
+    <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Type="51" Source="AI_SETUPEXEPATH" Target="[AI_SETUPEXEPATH_ORIGINAL]"/>
+    <ROW Action="AI_RESTORE_LOCATION" Type="65" Source="aicustact.dll" Target="RestoreLocation"/>
+    <ROW Action="AI_ResolveKnownFolders" Type="1" Source="aicustact.dll" Target="AI_ResolveKnownFolders"/>
+    <ROW Action="AI_RestartElevated" Type="1" Source="aicustact.dll" Target="RestartElevated"/>
+    <ROW Action="AI_STORE_LOCATION" Type="51" Source="ARPINSTALLLOCATION" Target="[APPDIR]"/>
+    <ROW Action="SET_APPDIR" Type="307" Source="APPDIR" Target="[ProgramFilesFolder][Manufacturer]\[ProductName]" MultiBuildTarget="DefaultBuild:[ProgramFilesFolder]MOFENG-RDP"/>
+    <ROW Action="SET_SHORTCUTDIR" Type="307" Source="SHORTCUTDIR" Target="[ProgramMenuFolder][ProductName]"/>
+    <ROW Action="SET_TARGETDIR_TO_APPDIR" Type="51" Source="TARGETDIR" Target="[APPDIR]"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiFeatCompsComponent">
+    <ROW Feature_="MainFeature" Component_="APPDIR"/>
+    <ROW Feature_="MainFeature" Component_="ProductInformation"/>
+    <ROW Feature_="MainFeature" Component_="nginx.conf.template"/>
+    <ROW Feature_="MainFeature" Component_="USERGUIDE20261201.md"/>
+    <ROW Feature_="MainFeature" Component_="node.exe"/>
+    <ROW Feature_="MainFeature" Component_="auditT1001.json"/>
+    <ROW Feature_="MainFeature" Component_="env.example"/>
+    <ROW Feature_="MainFeature" Component_="firstruninit.cmd"/>
+    <ROW Feature_="MainFeature" Component_="AiAssistViewaXVYNpvY.css"/>
+    <ROW Feature_="MainFeature" Component_="index.html"/>
+    <ROW Feature_="MainFeature" Component_="READMEPORTABLE.md"/>
+    <ROW Feature_="MainFeature" Component_="keep"/>
+    <ROW Feature_="MainFeature" Component_="keep_1"/>
+    <ROW Feature_="MainFeature" Component_="STARTPORTABLE.bat"/>
+    <ROW Feature_="MainFeature" Component_="start.bat"/>
+    <ROW Feature_="MainFeature" Component_="stop.bat"/>
+    <ROW Feature_="MainFeature" Component_="SHORTCUTDIR"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiInstExSeqComponent">
+    <ROW Action="AI_DOWNGRADE" Condition="AI_NEWERPRODUCTFOUND AND (UILevel &lt;&gt; 5)" Sequence="210"/>
+    <ROW Action="AI_RESTORE_LOCATION" Condition="APPDIR=&quot;&quot;" Sequence="749"/>
+    <ROW Action="AI_STORE_LOCATION" Condition="(Not Installed) OR REINSTALL" Sequence="1501"/>
+    <ROW Action="AI_PREPARE_UPGRADE" Condition="AI_UPGRADE=&quot;No&quot; AND (Not Installed)" Sequence="1397"/>
+    <ROW Action="AI_ResolveKnownFolders" Sequence="52"/>
+    <ROW Action="AI_EnableDebugLog" Sequence="51"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiInstallUISequenceComponent">
+    <ROW Action="AI_RESTORE_LOCATION" Condition="APPDIR=&quot;&quot;" Sequence="749"/>
+    <ROW Action="AI_ResolveKnownFolders" Sequence="54"/>
+    <ROW Action="AI_DpiContentScale" Sequence="53"/>
+    <ROW Action="AI_EnableDebugLog" Sequence="52"/>
+    <ROW Action="AI_BACKUP_AI_SETUPEXEPATH" Sequence="99"/>
+    <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Condition="AI_SETUPEXEPATH_ORIGINAL" Sequence="101"/>
+    <ROW Action="AI_RestartElevated" Sequence="51" Builds="DefaultBuild"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiLaunchConditionsComponent">
+    <ROW Condition="((VersionNT &lt;&gt; 501) AND (VersionNT &lt;&gt; 502))" Description="[ProductName] 无法安装在 [WindowsTypeNT5XDisplay]." DescriptionLocId="AI.LaunchCondition.NoNT5X" IsPredefined="true" Builds="DefaultBuild"/>
+    <ROW Condition="(VersionNT &lt;&gt; 400)" Description="[ProductName] 无法安装在 [WindowsTypeNT40Display]." DescriptionLocId="AI.LaunchCondition.NoNT40" IsPredefined="true" Builds="DefaultBuild"/>
+    <ROW Condition="(VersionNT &lt;&gt; 500)" Description="[ProductName] 无法安装在 [WindowsTypeNT50Display]." DescriptionLocId="AI.LaunchCondition.NoNT50" IsPredefined="true" Builds="DefaultBuild"/>
+    <ROW Condition="VersionNT" Description="[ProductName] 无法安装在 [WindowsType9XDisplay]." DescriptionLocId="AI.LaunchCondition.No9X" IsPredefined="true" Builds="DefaultBuild"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiRegsComponent">
+    <ROW Registry="Path" Root="-1" Key="Software\[Manufacturer]\[ProductName]" Name="Path" Value="[APPDIR]" Component_="ProductInformation"/>
+    <ROW Registry="Version" Root="-1" Key="Software\[Manufacturer]\[ProductName]" Name="Version" Value="[ProductVersion]" Component_="ProductInformation"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiShortsComponent">
+    <ROW Shortcut="_" Directory_="DesktopFolder" Name="魔程化解" Component_="STARTPORTABLE.bat" Target="[#STARTPORTABLE.bat]" Hotkey="0" IconIndex="0" ShowCmd="1"/>
+    <ROW Shortcut="__1" Directory_="DesktopFolder" Name="首次运行初始化" Component_="firstruninit.cmd" Target="[#firstruninit.cmd]" Hotkey="0" IconIndex="0" ShowCmd="1"/>
+    <ROW Shortcut="__2" Directory_="ProgramMenuFolder" Name="魔程化解" Component_="STARTPORTABLE.bat" Target="[#STARTPORTABLE.bat]" Hotkey="0" IconIndex="0" ShowCmd="1"/>
+    <ROW Shortcut="__3" Directory_="ProgramMenuFolder" Name="启动服务" Component_="start.bat" Target="[#start.bat]" Hotkey="0" IconIndex="0" ShowCmd="1"/>
+    <ROW Shortcut="__4" Directory_="ProgramMenuFolder" Name="停止服务" Component_="stop.bat" Target="[#stop.bat]" Hotkey="0" IconIndex="0" ShowCmd="1"/>
+    <ROW Shortcut="__5" Directory_="ProgramMenuFolder" Name="使用指南" Component_="USERGUIDE20261201.md" Target="[#USERGUIDE20261201.md]" Hotkey="0" IconIndex="0" ShowCmd="1"/>
+    <ROW Shortcut="__6" Directory_="ProgramMenuFolder" Name="首次运行初始化" Component_="firstruninit.cmd" Target="[#firstruninit.cmd]" Hotkey="0" IconIndex="0" ShowCmd="1"/>
+    <ROW Shortcut="__7" Directory_="SHORTCUTDIR" Name="魔程化解" Component_="STARTPORTABLE.bat" Target="[#STARTPORTABLE.bat]" Hotkey="0" IconIndex="0" ShowCmd="1"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiThemeComponent">
+    <ATTRIBUTE name="UsedTheme" value="classic"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiUpgradeComponent">
+    <ROW UpgradeCode="[|UpgradeCode]" VersionMin="0.0.1" VersionMax="[|ProductVersion]" Attributes="257" ActionProperty="OLDPRODUCTS"/>
+    <ROW UpgradeCode="[|UpgradeCode]" VersionMin="[|ProductVersion]" Attributes="2" ActionProperty="AI_NEWERPRODUCTFOUND"/>
+  </COMPONENT>
+</DOCUMENT>

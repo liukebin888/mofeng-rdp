@@ -1,0 +1,113 @@
+{
+  "generatedAt": "2026-12-02T16:50:51.751Z",
+  "baselineLevel": "asInvoker",
+  "setAppdir": {
+    "exit": 0,
+    "appdirRows": [
+      "<ROW Property=\"ProductName\" Value=\"魔程化解\"/>",
+      "<ROW Action=\"SET_APPDIR\" Type=\"307\" Source=\"APPDIR\" Target=\"[ProgramFilesFolder][Manufacturer]\\[ProductName]\" MultiBuildTarget=\"DefaultBuild:[ProgramFilesFolder]MOFENG-RDP\"/>"
+    ],
+    "hasBadProgramFiles64Folder": false
+  },
+  "productNameReadback": "魔程化解",
+  "uacResults": [
+    {
+      "name": "UACExecutionLevel",
+      "value": "requireAdministrator",
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520442
+    },
+    {
+      "name": "UACExecutionLevel",
+      "value": "highestAvailable",
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "UACExecutionLevel",
+      "value": "1",
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "UACExecutionLevel",
+      "value": "2",
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "UACExecutionLevel",
+      "value": "0",
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "UACExecutionLevel",
+      "value": "asInvoker",
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "ExecLevel",
+      "value": "requireAdministrator",
+      "exit": 4294967295,
+      "error": "The attribute name 'ExecLevel' of element 'ROW' does not match the Build table schema.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "ExecLevel",
+      "value": "highestAvailable",
+      "exit": 4294967295,
+      "error": "The attribute name 'ExecLevel' of element 'ROW' does not match the Build table schema.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "ExecLevel",
+      "value": "1",
+      "exit": 4294967295,
+      "error": "The attribute name 'ExecLevel' of element 'ROW' does not match the Build table schema.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "ExecLevel",
+      "value": "2",
+      "exit": 4294967295,
+      "error": "The attribute name 'ExecLevel' of element 'ROW' does not match the Build table schema.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "ExecLevel",
+      "value": "0",
+      "exit": 4294967295,
+      "error": "The attribute name 'ExecLevel' of element 'ROW' does not match the Build table schema.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "name": "ExecLevel",
+      "value": "asInvoker",
+      "exit": 4294967295,
+      "error": "The attribute name 'ExecLevel' of element 'ROW' does not match the Build table schema.",
+      "level": null,
+      "bytes": 0
+    }
+  ],
+  "hit": null,
+  "note": "静态解析 PE 内嵌 manifest；不做实机安装。"
+}

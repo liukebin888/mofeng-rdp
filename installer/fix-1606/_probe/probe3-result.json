@@ -1,0 +1,153 @@
+{
+  "generatedAt": "2026-12-02T16:47:42.643Z",
+  "baselineLevel": "asInvoker",
+  "phaseA": {
+    "setProperties": [
+      {
+        "name": "AI_REQUIRE_ADMIN",
+        "value": "1",
+        "exit": 0,
+        "out": ""
+      },
+      {
+        "name": "AI_RUNASADMIN",
+        "value": "1",
+        "exit": 0,
+        "out": ""
+      },
+      {
+        "name": "AI_BOOTSTRAPPER_RUNASADMIN",
+        "value": "1",
+        "exit": 0,
+        "out": ""
+      },
+      {
+        "name": "SETUPEXE_RUNASADMIN",
+        "value": "1",
+        "exit": 0,
+        "out": ""
+      },
+      {
+        "name": "MSIUSEREALADMINDETECTION",
+        "value": "1",
+        "exit": 0,
+        "out": ""
+      },
+      {
+        "name": "Privileged",
+        "value": "1",
+        "exit": 0,
+        "out": ""
+      },
+      {
+        "name": "AdminUser",
+        "value": "1",
+        "exit": 0,
+        "out": ""
+      },
+      {
+        "name": "RequireAdministrator",
+        "value": "1",
+        "exit": 0,
+        "out": ""
+      }
+    ],
+    "build": {
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4520972
+    }
+  },
+  "phaseB": [
+    {
+      "installationType": 0,
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "installationType": 1,
+      "exit": 3758162020,
+      "error": "Failed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-1606\\_probe\\probe3-SetupFiles\\Disk1\\probe3.exe] is not being used by another process and the elements used by the bootstrapper can b",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "installationType": 2,
+      "exit": 0,
+      "error": "",
+      "level": "asInvoker",
+      "bytes": 4517688
+    },
+    {
+      "installationType": 3,
+      "exit": 3758162020,
+      "error": "Failed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-1606\\_probe\\probe3-SetupFiles\\probe3.exe] is not being used by another process and the elements used by the bootstrapper can be acce",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "installationType": 5,
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "installationType": 6,
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    },
+    {
+      "installationType": 7,
+      "exit": 3758162020,
+      "error": "Build finished because an error was encountered.",
+      "level": null,
+      "bytes": 0
+    }
+  ],
+  "cliSwitches": {
+    "stubs\\res\\setup-res.dll": {
+      "/exebasicui": 0,
+      "/exenoui": 0,
+      "/exelog": 0,
+      "/quiet": 0,
+      "/passive": 0,
+      "/norestart": 0,
+      "/L*V": 0,
+      "/q ": 0,
+      "TARGETDIR": 0,
+      "ALLUSERS": 0
+    },
+    "bin\\x86\\advinst.exe": {
+      "/exebasicui": 0,
+      "/exenoui": 0,
+      "/exelog": 0,
+      "/quiet": 0,
+      "/passive": 0,
+      "/norestart": 0,
+      "/L*V": 0,
+      "/q ": 1,
+      "TARGETDIR": 0,
+      "ALLUSERS": 0
+    },
+    "stubs\\x86\\ExternalUi.exe": {
+      "/exebasicui": 0,
+      "/exenoui": 0,
+      "/exelog": 0,
+      "/quiet": 0,
+      "/passive": 0,
+      "/norestart": 0,
+      "/L*V": 0,
+      "/q ": 0,
+      "TARGETDIR": 0,
+      "ALLUSERS": 0
+    }
+  },
+  "hit": false,
+  "note": "静态解析 PE 内嵌 manifest；不做实机安装。"
+}

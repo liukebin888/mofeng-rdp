@@ -1,0 +1,470 @@
+{
+  "generatedAt": "2026-12-03T00:08:39.220Z",
+  "assetId": "MOFENG-RDP-PROBE-DEF02-PREFLIGHT-2.1.2",
+  "releaseCaveat": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "compiler": "C:\\Program Files (x86)\\Caphyon\\Advanced Installer 19.1\\bin\\x86\\AdvancedInstaller.com",
+  "purpose": "确定 DEF-02 最低风险修复路径；验证 -lang zh + ExeInside 真实构建可行性",
+  "cases": {
+    "pre_p1_en_pl2052": {
+      "tag": "pre_p1_en_pl2052",
+      "lang": "en",
+      "outputType": "MsiOutside",
+      "uacRequested": false,
+      "cmds": [
+        {
+          "label": "/newproject -lang en",
+          "exit": 0
+        },
+        {
+          "label": "ProductName",
+          "args": [
+            "/SetProperty",
+            "ProductName=魔程化解"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetVersion 2.1.2",
+          "args": [
+            "/SetVersion",
+            "2.1.2"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "ProductLanguage 2052",
+          "args": [
+            "/SetProperty",
+            "ProductLanguage=2052"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "AddFile",
+          "args": [
+            "/AddFile",
+            "APPDIR",
+            "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\pre_p1_en_pl2052_payload.txt"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "NewShortcut (中文名)",
+          "args": [
+            "/NewShortcut",
+            "-name",
+            "魔程化解",
+            "-dir",
+            "DesktopFolder",
+            "-target",
+            "APPDIR\\pre_p1_en_pl2052_payload.txt"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetOutputType MsiOutside",
+          "args": [
+            "/SetOutputType",
+            "MsiOutside"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetPackageType x64",
+          "args": [
+            "/SetPackageType",
+            "x64"
+          ],
+          "exit": 0,
+          "out": ""
+        }
+      ],
+      "readback": {
+        "productName": {
+          "exit": 0,
+          "value": "魔程化解"
+        },
+        "productLanguage": {
+          "exit": 0,
+          "value": "2052"
+        }
+      },
+      "aip": {
+        "docHead": "<DOCUMENT Type=\"Advanced Installer\" CreateVersion=\"19.1\" version=\"19.1\" Modules=\"professional\" RootPath=\".\" Language=\"en\" Id=\"{4F9F1BB5-D59D-4011-8BA7-7BFF6A95687B}\">",
+        "productLanguageRow": "<ROW Property=\"ProductLanguage\" Value=\"2052\"/>",
+        "productCodeRow": "<ROW Property=\"ProductCode\" Value=\"1033:{276DD737-C935-40D4-992A-B1D4F79E667B} \" Type=\"16\"/>",
+        "buildRow": "<ROW BuildKey=\"DefaultBuild\" BuildName=\"DefaultBuild\" BuildOrder=\"1\" BuildType=\"0\" Languages=\"en\" InstallationType=\"4\" CabsLocation=\"1\" UseLargeSchema=\"true\" MsiPackageType=\"x64\"/>",
+        "dictionaries": [
+          "<ROW Path=\"&lt;AI_DICTS&gt;ui.ail\"",
+          "<ROW Path=\"&lt;AI_DICTS&gt;ui_en.ail\""
+        ],
+        "shortcutRows": [
+          "<ROW Shortcut=\"_\" Directory_=\"DesktopFolder\" Name=\"魔程化解\" Component_=\"pre_p1_en_pl2052_payload.txt\" Target=\"[#pre_p1_en_pl2052_payload.txt]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>"
+        ],
+        "brandScan": {
+          "bytes": 13348,
+          "sha256": "71fb6082c87b11147c47c1ab5d29f6138a9467e4a9677346b7894cccb7fcbe16",
+          "gbk": 0,
+          "del4": 0,
+          "utf8": 2,
+          "utf16le": 0
+        }
+      },
+      "uac": {
+        "injected": false,
+        "matches": 0,
+        "before": "",
+        "after": ""
+      },
+      "build": {
+        "ok": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "exit": 0,
+            "hasSuccessPhrase": true,
+            "tail": "[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\pre_p1_en_pl2052-SetupFiles\\pre_p1_en_pl2052.msi \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nCreating CAB file(s) \nCreating MSI database \nWriting Summary Information \nValidating MSI \n \nTotal build time: 1 sec.\n \nBuild finished successfully.\n"
+          }
+        ],
+        "keyLines": [
+          "Build finished successfully."
+        ]
+      },
+      "produced": [
+        {
+          "file": "pre_p1_en_pl2052-SetupFiles/pre_p1_en_pl2052.msi",
+          "bytes": 831488,
+          "scan": {
+            "bytes": 831488,
+            "sha256": "e88ed18363e972c45b931c8bf311dfd2bd9738eb673f01b9528fadcff2d9f596",
+            "gbk": 0,
+            "del4": 10,
+            "utf8": 0,
+            "utf16le": 0
+          },
+          "peHeader2": null
+        },
+        {
+          "file": "pre_p1_en_pl2052-SetupFiles/pre_p1_en_pl20521.cab",
+          "bytes": 155,
+          "scan": null,
+          "peHeader2": null
+        }
+      ]
+    },
+    "pre_p2_zh_pl2052": {
+      "tag": "pre_p2_zh_pl2052",
+      "lang": "zh",
+      "outputType": "MsiOutside",
+      "uacRequested": false,
+      "cmds": [
+        {
+          "label": "/newproject -lang zh",
+          "exit": 0
+        },
+        {
+          "label": "ProductName",
+          "args": [
+            "/SetProperty",
+            "ProductName=魔程化解"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetVersion 2.1.2",
+          "args": [
+            "/SetVersion",
+            "2.1.2"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "ProductLanguage 2052",
+          "args": [
+            "/SetProperty",
+            "ProductLanguage=2052"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "AddFile",
+          "args": [
+            "/AddFile",
+            "APPDIR",
+            "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\pre_p2_zh_pl2052_payload.txt"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "NewShortcut (中文名)",
+          "args": [
+            "/NewShortcut",
+            "-name",
+            "魔程化解",
+            "-dir",
+            "DesktopFolder",
+            "-target",
+            "APPDIR\\pre_p2_zh_pl2052_payload.txt"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetOutputType MsiOutside",
+          "args": [
+            "/SetOutputType",
+            "MsiOutside"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetPackageType x64",
+          "args": [
+            "/SetPackageType",
+            "x64"
+          ],
+          "exit": 0,
+          "out": ""
+        }
+      ],
+      "readback": {
+        "productName": {
+          "exit": 0,
+          "value": "魔程化解"
+        },
+        "productLanguage": {
+          "exit": 0,
+          "value": "2052"
+        }
+      },
+      "aip": {
+        "docHead": "<DOCUMENT Type=\"Advanced Installer\" CreateVersion=\"19.1\" version=\"19.1\" Modules=\"professional\" RootPath=\".\" Language=\"zh\" Id=\"{FC9A665C-FAB8-4A83-8A3C-7C632BFD0CC9}\">",
+        "productLanguageRow": "<ROW Property=\"ProductLanguage\" Value=\"2052\"/>",
+        "productCodeRow": "<ROW Property=\"ProductCode\" Value=\"2052:{F92BC705-8CB7-493C-A746-BBF4E4B63303} \" Type=\"16\"/>",
+        "buildRow": "<ROW BuildKey=\"DefaultBuild\" BuildName=\"DefaultBuild\" BuildOrder=\"1\" BuildType=\"0\" Languages=\"zh\" InstallationType=\"4\" CabsLocation=\"1\" UseLargeSchema=\"true\" MsiPackageType=\"x64\"/>",
+        "dictionaries": [
+          "<ROW Path=\"&lt;AI_DICTS&gt;ui.ail\"",
+          "<ROW Path=\"&lt;AI_DICTS&gt;ui_zh.ail\""
+        ],
+        "shortcutRows": [
+          "<ROW Shortcut=\"_\" Directory_=\"DesktopFolder\" Name=\"魔程化解\" Component_=\"pre_p2_zh_pl2052_payload.txt\" Target=\"[#pre_p2_zh_pl2052_payload.txt]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>"
+        ],
+        "brandScan": {
+          "bytes": 13314,
+          "sha256": "aa90ab458d676c2ffb196b104d5e17064988cfb55712c356033d9835fc067b78",
+          "gbk": 0,
+          "del4": 0,
+          "utf8": 2,
+          "utf16le": 0
+        }
+      },
+      "uac": {
+        "injected": false,
+        "matches": 0,
+        "before": "",
+        "after": ""
+      },
+      "build": {
+        "ok": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "exit": 0,
+            "hasSuccessPhrase": true,
+            "tail": "[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\pre_p2_zh_pl2052-SetupFiles\\pre_p2_zh_pl2052.msi \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nCreating CAB file(s) \nCreating MSI database \nWriting Summary Information \nValidating MSI \n \nTotal build time: 1 sec.\n \nBuild finished successfully.\n"
+          }
+        ],
+        "keyLines": [
+          "Build finished successfully."
+        ]
+      },
+      "produced": [
+        {
+          "file": "pre_p2_zh_pl2052-SetupFiles/pre_p2_zh_pl2052.msi",
+          "bytes": 821248,
+          "scan": {
+            "bytes": 821248,
+            "sha256": "6ba594e4b0665996f702f41a3a70a42a6d74f4ac34fde78b23ab5d1d2e71f358",
+            "gbk": 4,
+            "del4": 5,
+            "utf8": 0,
+            "utf16le": 0
+          },
+          "peHeader2": null
+        },
+        {
+          "file": "pre_p2_zh_pl2052-SetupFiles/pre_p2_zh_pl20521.cab",
+          "bytes": 155,
+          "scan": null,
+          "peHeader2": null
+        }
+      ]
+    },
+    "pre_p3_zh_exe": {
+      "tag": "pre_p3_zh_exe",
+      "lang": "zh",
+      "outputType": "ExeInside",
+      "uacRequested": true,
+      "cmds": [
+        {
+          "label": "/newproject -lang zh",
+          "exit": 0
+        },
+        {
+          "label": "ProductName",
+          "args": [
+            "/SetProperty",
+            "ProductName=魔程化解"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetVersion 2.1.2",
+          "args": [
+            "/SetVersion",
+            "2.1.2"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "ProductLanguage 2052",
+          "args": [
+            "/SetProperty",
+            "ProductLanguage=2052"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "AddFile",
+          "args": [
+            "/AddFile",
+            "APPDIR",
+            "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\pre_p3_zh_exe_payload.txt"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "NewShortcut (中文名)",
+          "args": [
+            "/NewShortcut",
+            "-name",
+            "魔程化解",
+            "-dir",
+            "DesktopFolder",
+            "-target",
+            "APPDIR\\pre_p3_zh_exe_payload.txt"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetOutputType ExeInside",
+          "args": [
+            "/SetOutputType",
+            "ExeInside"
+          ],
+          "exit": 0,
+          "out": ""
+        },
+        {
+          "label": "SetPackageType x64",
+          "args": [
+            "/SetPackageType",
+            "x64"
+          ],
+          "exit": 0,
+          "out": ""
+        }
+      ],
+      "readback": {
+        "productName": {
+          "exit": 0,
+          "value": "魔程化解"
+        },
+        "productLanguage": {
+          "exit": 0,
+          "value": "2052"
+        }
+      },
+      "aip": {
+        "docHead": "<DOCUMENT Type=\"Advanced Installer\" CreateVersion=\"19.1\" version=\"19.1\" Modules=\"professional\" RootPath=\".\" Language=\"zh\" Id=\"{FE72A4AF-10E9-4DBB-9372-2E7E65F6C920}\">",
+        "productLanguageRow": "<ROW Property=\"ProductLanguage\" Value=\"2052\"/>",
+        "productCodeRow": "<ROW Property=\"ProductCode\" Value=\"2052:{F6DC6136-D82C-4A48-ABD7-6B68A751D635} \" Type=\"16\"/>",
+        "buildRow": "<ROW BuildKey=\"DefaultBuild\" BuildName=\"DefaultBuild\" BuildOrder=\"1\" BuildType=\"0\" Languages=\"zh\" InstallationType=\"4\" CabsLocation=\"1\" PackageType=\"1\" FilesInsideExe=\"true\" ExtractionFolder=\"[AppDataFolder][|Manufacturer]\\[|ProductName] [|ProductVersion]\\install\" UseLargeSchema=\"true\" MsiPackageType=\"x64\" UACExecutionLevel=\"2\"/>",
+        "dictionaries": [
+          "<ROW Path=\"&lt;AI_DICTS&gt;ui.ail\"",
+          "<ROW Path=\"&lt;AI_DICTS&gt;ui_zh.ail\""
+        ],
+        "shortcutRows": [
+          "<ROW Shortcut=\"_\" Directory_=\"DesktopFolder\" Name=\"魔程化解\" Component_=\"pre_p3_zh_exe_payload.txt\" Target=\"[#pre_p3_zh_exe_payload.txt]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>"
+        ],
+        "brandScan": {
+          "bytes": 19029,
+          "sha256": "b3ddfd3a7f60f6e1bf110f51d1e29e2dd62998ec07020687b20e062bbd982676",
+          "gbk": 0,
+          "del4": 0,
+          "utf8": 2,
+          "utf16le": 0
+        }
+      },
+      "uac": {
+        "injected": true,
+        "matches": 1,
+        "before": "<ROW BuildKey=\"DefaultBuild\" BuildName=\"DefaultBuild\" BuildOrder=\"1\" BuildType=\"0\" Languages=\"zh\" InstallationType=\"4\" CabsLocation=\"1\" PackageType=\"1\" FilesInsideExe=\"true\" ExtractionFolder=\"[AppDataFolder][|Manufacturer]\\[|ProductName] [|ProductVersion]\\install\" UseLargeSchema=\"true\" MsiPackageType=\"x64\"/>",
+        "after": "<ROW BuildKey=\"DefaultBuild\" BuildName=\"DefaultBuild\" BuildOrder=\"1\" BuildType=\"0\" Languages=\"zh\" InstallationType=\"4\" CabsLocation=\"1\" PackageType=\"1\" FilesInsideExe=\"true\" ExtractionFolder=\"[AppDataFolder][|Manufacturer]\\[|ProductName] [|ProductVersion]\\install\" UseLargeSchema=\"true\" MsiPackageType=\"x64\" UACExecutionLevel=\"2\"/>"
+      },
+      "build": {
+        "ok": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "exit": 3758162020,
+            "hasSuccessPhrase": false,
+            "tail": "[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\pre_p3_zh_exe-SetupFiles\\pre_p3_zh_exe.exe \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nCreating CAB file(s) \nCreating MSI database \nWriting Summary Information \nCreating EXE file \nFailed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\pre_p3_zh_exe-SetupFiles\\pre_p3_zh_exe.exe] is not being used by another process and the elements used by the bootstrapper can be accessed.\nGetLastError() returned: 系统无法打开指定的设备或文件。 \n \nBuild finished because an error was encountered.\n"
+          },
+          {
+            "attempt": 2,
+            "exit": 0,
+            "hasSuccessPhrase": true,
+            "tail": "Building package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\pre_p3_zh_exe-SetupFiles\\pre_p3_zh_exe.exe \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nReusing archives from cache \nCreating MSI database \nWriting Summary Information \nCreating EXE file \nValidating MSI \n \nTotal build time: 1 sec.\n \nBuild finished successfully.\n"
+          }
+        ],
+        "keyLines": [
+          "Creating EXE file",
+          "Build finished successfully."
+        ]
+      },
+      "produced": [
+        {
+          "file": "pre_p3_zh_exe-SetupFiles/pre_p3_zh_exe.exe",
+          "bytes": 4503509,
+          "scan": null,
+          "peHeader2": "MZ"
+        }
+      ]
+    }
+  },
+  "conclusion": {
+    "p1EnProductLanguage2052Gives936": false,
+    "p2ZhGives936": true,
+    "p3ZhExeInsideBuildsRealExe": true,
+    "recommendedStrategy": "B: 采用 -lang zh + ProductLanguage=2052 全量中文项目（已验证 ExeInside 真实构建成功）",
+    "note": "codepage 判据为 GBK 品牌字节命中；最终 ARP DisplayName 实机呈现仍须 QA 回归核销"
+  }
+}

@@ -1,0 +1,1540 @@
+{
+  "generatedAt": "2026-12-03T01:10:09.384Z",
+  "assetId": "MOFENG-RDP-BUGFIX-2.1.2",
+  "releaseCaveat": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "scope": "在独立新目录修复 DEF-01~06 全 6 项缺陷并真实重编译 2.1.2 单文件 EXE；本脚本不做实机安装/卸载（交由 QA 任务 #5）",
+  "buildSucceeded": true,
+  "fatalError": null,
+  "guards": {
+    "startHardcoded": [
+      {
+        "file": "server/data/state-T-1001.json",
+        "expected": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+        "actual": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "server/data/audit-T-1001.json",
+        "expected": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+        "actual": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "docs/README.md",
+        "expected": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+        "actual": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "docs/DECISION-LIST.md",
+        "expected": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+        "actual": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "docs/DEPLOYMENT.md",
+        "expected": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+        "actual": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "installer/MOFENG-RDP.iss",
+        "expected": "47e3a915f2123aed7991e6531e8a3f83763fcd0027b857794ac21a369440bfcb",
+        "actual": "47e3a915f2123aed7991e6531e8a3f83763fcd0027b857794ac21a369440bfcb",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "installer/build-setup.bat",
+        "expected": "5c7453818a97f4ae6a6f9e0fef8db2313eef09cb6559121fb38af0f2ff4591c5",
+        "actual": "5c7453818a97f4ae6a6f9e0fef8db2313eef09cb6559121fb38af0f2ff4591c5",
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "installer/MOFENG-RDP-Setup-2.1.0.exe",
+        "expected": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+        "actual": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+        "bytes": 39330607,
+        "expectedBytes": 39330607,
+        "stage": "开工前",
+        "ok": true
+      },
+      {
+        "file": "installer/MOFENG-RDP-Setup-2.1.1.exe",
+        "expected": "9d7fd054fbd180d3506900f2cd8b6309fca89c4918fa91b23870fc461efca0ac",
+        "actual": "9d7fd054fbd180d3506900f2cd8b6309fca89c4918fa91b23870fc461efca0ac",
+        "bytes": 39330643,
+        "expectedBytes": 39330643,
+        "stage": "开工前",
+        "ok": true
+      }
+    ],
+    "startSnapshotCount": 523,
+    "endHardcoded": [
+      {
+        "file": "server/data/state-T-1001.json",
+        "expected": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+        "actual": "85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "server/data/audit-T-1001.json",
+        "expected": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+        "actual": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "docs/README.md",
+        "expected": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+        "actual": "075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "docs/DECISION-LIST.md",
+        "expected": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+        "actual": "922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "docs/DEPLOYMENT.md",
+        "expected": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+        "actual": "3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "installer/MOFENG-RDP.iss",
+        "expected": "47e3a915f2123aed7991e6531e8a3f83763fcd0027b857794ac21a369440bfcb",
+        "actual": "47e3a915f2123aed7991e6531e8a3f83763fcd0027b857794ac21a369440bfcb",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "installer/build-setup.bat",
+        "expected": "5c7453818a97f4ae6a6f9e0fef8db2313eef09cb6559121fb38af0f2ff4591c5",
+        "actual": "5c7453818a97f4ae6a6f9e0fef8db2313eef09cb6559121fb38af0f2ff4591c5",
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "installer/MOFENG-RDP-Setup-2.1.0.exe",
+        "expected": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+        "actual": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+        "bytes": 39330607,
+        "expectedBytes": 39330607,
+        "stage": "完工后",
+        "ok": true
+      },
+      {
+        "file": "installer/MOFENG-RDP-Setup-2.1.1.exe",
+        "expected": "9d7fd054fbd180d3506900f2cd8b6309fca89c4918fa91b23870fc461efca0ac",
+        "actual": "9d7fd054fbd180d3506900f2cd8b6309fca89c4918fa91b23870fc461efca0ac",
+        "bytes": 39330643,
+        "expectedBytes": 39330643,
+        "stage": "完工后",
+        "ok": true
+      }
+    ],
+    "endSnapshotCount": 523,
+    "snapshotDiff": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "zeroRewrite": true,
+    "oldExesProtected": true
+  },
+  "newProject": {
+    "args": [
+      "/newproject",
+      "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\MOFENG-RDP-2.1.2.aip",
+      "-type",
+      "professional",
+      "-lang",
+      "zh",
+      "-overwrite"
+    ],
+    "exit": 0
+  },
+  "editCommands": [
+    {
+      "label": "产品版本 2.1.2",
+      "args": [
+        "/SetVersion",
+        "2.1.2"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "产品名（中文品牌，原样写入）",
+      "args": [
+        "/SetProperty",
+        "ProductName=魔程化解"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "发行商 MOFENG-RDP",
+      "args": [
+        "/SetProperty",
+        "Manufacturer=MOFENG-RDP"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "语言 ProductLanguage=2052（配合 -lang zh）",
+      "args": [
+        "/SetProperty",
+        "ProductLanguage=2052"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "换新 ProductCode {7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64}",
+      "args": [
+        "/SetProductCode",
+        "-langid",
+        "2052",
+        "-guid",
+        "{7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64}"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "输出类型 ExeInside（单文件 EXE，MSI 内嵌）",
+      "args": [
+        "/SetOutputType",
+        "ExeInside"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "x64 包类型",
+      "args": [
+        "/SetPackageType",
+        "x64"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "安装目录 /SetAppdir = [ProgramFilesFolder]MOFENG-RDP",
+      "args": [
+        "/SetAppdir",
+        "-buildname",
+        "DefaultBuild",
+        "-path",
+        "[ProgramFilesFolder]MOFENG-RDP"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本递归子目录 conf",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\conf"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本递归子目录 docs",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\docs"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本递归子目录 runtime",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\runtime"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本递归子目录 seed",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\seed"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本递归子目录 server",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\server"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本递归子目录 tools",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\tools"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本递归子目录 web",
+      "args": [
+        "/AddFolder",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本根文件 README-PORTABLE.md",
+      "args": [
+        "/AddFile",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\README-PORTABLE.md"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "载荷副本根文件 START-PORTABLE.bat",
+      "args": [
+        "/AddFile",
+        "APPDIR",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\START-PORTABLE.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "卸载保留数据目录 data",
+      "args": [
+        "/AddFolder",
+        "CommonAppDataFolder\\MOFENG-RDP",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\data-template\\data"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "卸载不删除 data（如实记录零 diff）",
+      "args": [
+        "/SetFolderOperations",
+        "CommonAppDataFolder\\MOFENG-RDP\\data",
+        "-remove_folder",
+        "no"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "卸载保留数据目录 log",
+      "args": [
+        "/AddFolder",
+        "CommonAppDataFolder\\MOFENG-RDP",
+        "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\data-template\\log"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": true,
+      "out": ""
+    },
+    {
+      "label": "卸载不删除 log（如实记录零 diff）",
+      "args": [
+        "/SetFolderOperations",
+        "CommonAppDataFolder\\MOFENG-RDP\\log",
+        "-remove_folder",
+        "no"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "DEF-05 组件 keep 设为 Permanent",
+      "args": [
+        "/SetComponentAttribute",
+        "-feature_name",
+        "MainFeature",
+        "-component_name",
+        "keep",
+        "-permanent"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "DEF-05 组件 keep_1 设为 Permanent",
+      "args": [
+        "/SetComponentAttribute",
+        "-feature_name",
+        "MainFeature",
+        "-component_name",
+        "keep_1",
+        "-permanent"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 DesktopFolder/魔程化解",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "魔程化解",
+        "-dir",
+        "DesktopFolder",
+        "-target",
+        "APPDIR\\START-PORTABLE.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 DesktopFolder/首次运行初始化",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "首次运行初始化",
+        "-dir",
+        "DesktopFolder",
+        "-target",
+        "APPDIR\\tools\\first-run-init.cmd"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 ProgramMenuFolder/魔程化解",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "魔程化解",
+        "-dir",
+        "ProgramMenuFolder",
+        "-target",
+        "APPDIR\\START-PORTABLE.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 ProgramMenuFolder/启动服务",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "启动服务",
+        "-dir",
+        "ProgramMenuFolder",
+        "-target",
+        "APPDIR\\tools\\start.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 ProgramMenuFolder/停止服务",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "停止服务",
+        "-dir",
+        "ProgramMenuFolder",
+        "-target",
+        "APPDIR\\tools\\stop.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 ProgramMenuFolder/使用指南",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "使用指南",
+        "-dir",
+        "ProgramMenuFolder",
+        "-target",
+        "APPDIR\\docs\\USER-GUIDE-2026-12-01.md"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 ProgramMenuFolder/首次运行初始化",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "首次运行初始化",
+        "-dir",
+        "ProgramMenuFolder",
+        "-target",
+        "APPDIR\\tools\\first-run-init.cmd"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    },
+    {
+      "label": "快捷方式 SHORTCUTDIR/魔程化解",
+      "args": [
+        "/NewShortcut",
+        "-name",
+        "魔程化解",
+        "-dir",
+        "SHORTCUTDIR",
+        "-target",
+        "APPDIR\\START-PORTABLE.bat"
+      ],
+      "exit": 0,
+      "ok": true,
+      "critical": false,
+      "out": ""
+    }
+  ],
+  "propertyReadback": {
+    "ProductName": {
+      "exit": 0,
+      "value": "魔程化解"
+    },
+    "ProductVersion": {
+      "exit": 0,
+      "value": "2.1.2"
+    },
+    "ProductLanguage": {
+      "exit": 0,
+      "value": "2052"
+    },
+    "APPDIR": {
+      "exit": 0,
+      "value": ""
+    }
+  },
+  "uacInjection": {
+    "before": "<ROW BuildKey=\"DefaultBuild\" BuildName=\"DefaultBuild\" BuildOrder=\"1\" BuildType=\"0\" Languages=\"zh\" InstallationType=\"4\" CabsLocation=\"1\" PackageType=\"1\" FilesInsideExe=\"true\" ExtractionFolder=\"[AppDataFolder][|Manufacturer]\\[|ProductName] [|ProductVersion]\\install\" UseLargeSchema=\"true\" MsiPackageType=\"x64\"/>",
+    "after": "<ROW BuildKey=\"DefaultBuild\" BuildName=\"DefaultBuild\" BuildOrder=\"1\" BuildType=\"0\" Languages=\"zh\" InstallationType=\"4\" CabsLocation=\"1\" PackageType=\"1\" FilesInsideExe=\"true\" ExtractionFolder=\"[AppDataFolder][|Manufacturer]\\[|ProductName] [|ProductVersion]\\install\" UseLargeSchema=\"true\" MsiPackageType=\"x64\" UACExecutionLevel=\"2\"/>",
+    "injected": true,
+    "matches": 1
+  },
+  "productCodeFix": {
+    "method": "already-new",
+    "before": "<ROW Property=\"ProductCode\" Value=\"2052:{7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64} \" Type=\"16\"/>",
+    "after": "<ROW Property=\"ProductCode\" Value=\"2052:{7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64} \" Type=\"16\"/>",
+    "changed": false,
+    "rowCount": 1
+  },
+  "aipStructureChecks": [
+    {
+      "id": "A01 无 [ProgramFiles64Folder] 字面串",
+      "pass": true,
+      "detail": "occurrences=0",
+      "blocking": true
+    },
+    {
+      "id": "A02 MSI Property 表无 APPDIR 字面方括号串",
+      "pass": true,
+      "detail": "noLiteralAppdirProperty=true",
+      "blocking": true
+    },
+    {
+      "id": "A03 存在 SET_APPDIR Type 307 运行时解析动作",
+      "pass": true,
+      "detail": "hasSET_APPDIR=true",
+      "blocking": true
+    },
+    {
+      "id": "A04 SET_APPDIR 目标使用 ProgramFilesFolder",
+      "pass": true,
+      "detail": "multibuildTargetOk",
+      "blocking": true
+    },
+    {
+      "id": "A05 已注入 UACExecutionLevel=2",
+      "pass": true,
+      "detail": "value=2",
+      "blocking": true
+    },
+    {
+      "id": "A06 MsiPackageType=x64",
+      "pass": true,
+      "detail": "hasX64",
+      "blocking": true
+    },
+    {
+      "id": "A07 ProductName 为 UTF-8 中文品牌（一字不改）",
+      "pass": true,
+      "detail": "brand=魔程化解",
+      "blocking": true
+    },
+    {
+      "id": "A08 ProductVersion=2.1.2",
+      "pass": true,
+      "detail": "version=2.1.2",
+      "blocking": true
+    },
+    {
+      "id": "A09 单文件 EXE（FilesInsideExe=true）",
+      "pass": true,
+      "detail": "filesInsideExe",
+      "blocking": true
+    },
+    {
+      "id": "A10 DEF-02 项目语言 zh",
+      "pass": true,
+      "detail": "docLanguage=zh",
+      "blocking": true
+    },
+    {
+      "id": "A11 DEF-02 ProductLanguage=2052",
+      "pass": true,
+      "detail": "productLanguage=2052",
+      "blocking": true
+    },
+    {
+      "id": "A12 DEF-02 使用中文 UI 字典 ui_zh.ail",
+      "pass": true,
+      "detail": "ui_zh.ail",
+      "blocking": true
+    },
+    {
+      "id": "A13 ProductCode 为 2.1.2 新 GUID 且不含 2.1.1 旧 GUID",
+      "pass": true,
+      "detail": "new={7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64}",
+      "blocking": true
+    },
+    {
+      "id": "A14 DEF-03 快捷方式行数 >= 8",
+      "pass": true,
+      "detail": "shortcutRows=8",
+      "blocking": false
+    },
+    {
+      "id": "A15 DEF-03 落点含 ProgramMenuFolder 与 SHORTCUTDIR",
+      "pass": true,
+      "detail": "multiDir=true",
+      "blocking": false
+    },
+    {
+      "id": "A16 DEF-03 含「首次运行初始化」引导入口",
+      "pass": true,
+      "detail": "firstRunShortcut=true",
+      "blocking": false
+    },
+    {
+      "id": "A17 DEF-05 keep/keep_1 组件 Attributes=16 (Permanent)",
+      "pass": true,
+      "detail": "keepRows=[\"<ROW Component=\\\"keep\\\" ComponentId=\\\"{A2F4D89C-F8E1-496E-AAB0-A13A5A8C59B9}\\\" Directory_=\\\"data_Dir\\\" Attributes=\\\"16\\\" KeyPath=\\\"keep\\\" Type=\\\"0\\\"/>\",\"<ROW Component=\\\"keep_1\\\" ComponentId=\\\"{9F152B7F-D7DA-48A1-974F-B79F960E3BDA}\\\" Directory_=\\\"log_Dir\\\" Attributes=\\\"16\\\" KeyPath=\\\"keep_1\\\" Type=\\\"0\\\"/>\"]",
+      "blocking": false
+    },
+    {
+      "id": "A18 载荷条目数 >= 212",
+      "pass": true,
+      "detail": "fileNameRows=214",
+      "blocking": true
+    },
+    {
+      "id": "A19 无多余 payload\\ 目录层",
+      "pass": true,
+      "detail": "hasPayloadLayer=false",
+      "blocking": true
+    },
+    {
+      "id": "A20 DEF-06 未注入安装时同步 CustomAction（静默挂起红线）",
+      "pass": true,
+      "detail": "noInstallTimeCA=true",
+      "blocking": true
+    }
+  ],
+  "aipStructureBlocking": {
+    "passed": 16,
+    "total": 16,
+    "ok": true
+  },
+  "aipStructureInformationalFailures": [],
+  "aipKeyRows": {
+    "productCode": [
+      "<ROW Property=\"ProductCode\" Value=\"2052:{7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64} \" Type=\"16\"/>"
+    ],
+    "productVersion": [
+      "<ROW Property=\"ProductVersion\" Value=\"2.1.2\" Type=\"32\"/>"
+    ],
+    "productName": [
+      "<ROW Property=\"ProductName\" Value=\"魔程化解\"/>"
+    ],
+    "productLanguage": [
+      "<ROW Property=\"ProductLanguage\" Value=\"2052\"/>"
+    ],
+    "allUsers": [
+      "<ROW Property=\"ALLUSERS\" Value=\"1\"/>"
+    ],
+    "arp": [
+      "<ROW Property=\"ARPCOMMENTS\" Value=\"此 Installer 数据库包含了安装 [|ProductName] 所需的逻辑和数据。\" ValueLocId=\"*\"/>",
+      "<ROW Property=\"ARPNOREPAIR\" MultiBuildValue=\"DefaultBuild:1\"/>"
+    ],
+    "documentHead": [
+      "<DOCUMENT Type=\"Advanced Installer\" CreateVersion=\"19.1\" version=\"19.1\" Modules=\"professional\" RootPath=\".\" Language=\"zh\" Id=\"{77CFEBB3-36D4-4D2C-ACB4-F172D171EFA8}\">"
+    ],
+    "dictionaries": [
+      "<ROW Path=\"&lt;AI_DICTS&gt;ui.ail\"/>",
+      "<ROW Path=\"&lt;AI_DICTS&gt;ui_zh.ail\"/>"
+    ],
+    "build": [
+      "<ROW BuildKey=\"DefaultBuild\" BuildName=\"DefaultBuild\" BuildOrder=\"1\" BuildType=\"0\" Languages=\"zh\" InstallationType=\"4\" CabsLocation=\"1\" PackageType=\"1\" FilesInsideExe=\"true\" ExtractionFolder=\"[AppDataFolder][|Manufacturer]\\[|ProductName] [|ProductVersion]\\install\" UseLargeSchema=\"true\" MsiPackageType=\"x64\" UACExecutionLevel=\"2\"/>"
+    ],
+    "setAppdir": [
+      "<ROW Action=\"SET_APPDIR\" Type=\"307\" Source=\"APPDIR\" Target=\"[ProgramFilesFolder][Manufacturer]\\[ProductName]\" MultiBuildTarget=\"DefaultBuild:[ProgramFilesFolder]MOFENG-RDP\"/>"
+    ],
+    "setShortcutdir": [
+      "<ROW Action=\"SET_SHORTCUTDIR\" Type=\"307\" Source=\"SHORTCUTDIR\" Target=\"[ProgramMenuFolder][ProductName]\"/>"
+    ],
+    "shortcuts": [
+      "<ROW Shortcut=\"_\" Directory_=\"DesktopFolder\" Name=\"魔程化解\" Component_=\"STARTPORTABLE.bat\" Target=\"[#STARTPORTABLE.bat]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>",
+      "<ROW Shortcut=\"__1\" Directory_=\"DesktopFolder\" Name=\"首次运行初始化\" Component_=\"firstruninit.cmd\" Target=\"[#firstruninit.cmd]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>",
+      "<ROW Shortcut=\"__2\" Directory_=\"ProgramMenuFolder\" Name=\"魔程化解\" Component_=\"STARTPORTABLE.bat\" Target=\"[#STARTPORTABLE.bat]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>",
+      "<ROW Shortcut=\"__3\" Directory_=\"ProgramMenuFolder\" Name=\"启动服务\" Component_=\"start.bat\" Target=\"[#start.bat]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>",
+      "<ROW Shortcut=\"__4\" Directory_=\"ProgramMenuFolder\" Name=\"停止服务\" Component_=\"stop.bat\" Target=\"[#stop.bat]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>",
+      "<ROW Shortcut=\"__5\" Directory_=\"ProgramMenuFolder\" Name=\"使用指南\" Component_=\"USERGUIDE20261201.md\" Target=\"[#USERGUIDE20261201.md]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>",
+      "<ROW Shortcut=\"__6\" Directory_=\"ProgramMenuFolder\" Name=\"首次运行初始化\" Component_=\"firstruninit.cmd\" Target=\"[#firstruninit.cmd]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>",
+      "<ROW Shortcut=\"__7\" Directory_=\"SHORTCUTDIR\" Name=\"魔程化解\" Component_=\"STARTPORTABLE.bat\" Target=\"[#STARTPORTABLE.bat]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>"
+    ],
+    "customActions": [],
+    "installExecuteSequenceTail": [
+      "<ROW Action=\"AI_DeleteLzma\" Condition=\"SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)\" Sequence=\"6599\" Builds=\"DefaultBuild\"/>"
+    ],
+    "componentsKeep": [
+      "<ROW Component=\"keep\" ComponentId=\"{A2F4D89C-F8E1-496E-AAB0-A13A5A8C59B9}\" Directory_=\"data_Dir\" Attributes=\"16\" KeyPath=\"keep\" Type=\"0\"/>",
+      "<ROW Component=\"keep_1\" ComponentId=\"{9F152B7F-D7DA-48A1-974F-B79F960E3BDA}\" Directory_=\"log_Dir\" Attributes=\"16\" KeyPath=\"keep_1\" Type=\"0\"/>"
+    ],
+    "createFolder": [
+      "<ROW Directory_=\"APPDIR\" Component_=\"APPDIR\" ManualDelete=\"true\"/>"
+    ],
+    "directoryRows": [
+      "<ROW Directory=\"CommonAppDataFolder\" Directory_Parent=\"TARGETDIR\" DefaultDir=\"COMMON~1|CommonAppDataFolder\" IsPseudoRoot=\"1\"/>",
+      "<ROW Directory=\"DesktopFolder\" Directory_Parent=\"TARGETDIR\" DefaultDir=\"DESKTO~1|DesktopFolder\" IsPseudoRoot=\"1\"/>",
+      "<ROW Directory=\"MOFENGRDP_Dir\" Directory_Parent=\"CommonAppDataFolder\" DefaultDir=\"MOFENG~1|MOFENG-RDP\"/>",
+      "<ROW Directory=\"ProgramMenuFolder\" Directory_Parent=\"TARGETDIR\" DefaultDir=\"PROGRA~1|ProgramMenuFolder\" IsPseudoRoot=\"1\"/>",
+      "<ROW Directory=\"SHORTCUTDIR\" Directory_Parent=\"TARGETDIR\" DefaultDir=\"SHORTC~1|SHORTCUTDIR\" IsPseudoRoot=\"1\"/>"
+    ]
+  },
+  "product": {
+    "name": "魔程化解",
+    "version": "2.1.2",
+    "manufacturer": "MOFENG-RDP",
+    "projectLanguage": "zh",
+    "productLanguage": "2052",
+    "productCode": "{7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64}",
+    "previousProductCode211": "{FFCB89E6-C120-415D-B363-2C0E3AB12C72}",
+    "outputType": "ExeInside（单文件 EXE，MSI 内嵌）",
+    "packageType": "x64 (MsiPackageType=x64)",
+    "buildName": "DefaultBuild",
+    "aip": "installer/fix-2.1.2/MOFENG-RDP-2.1.2.aip",
+    "aipBytes": 70764
+  },
+  "payloadChain": {
+    "srcPayloadDir": "installer/payload/（只读源，零改写）",
+    "copyPayloadDir": "installer/fix-2.1.2/payload/（本轮新建副本）",
+    "srcFileCount": 211,
+    "copyFileCount": 212,
+    "aipFileNameRows": 214,
+    "sourceVerification": {
+      "ok": true,
+      "total": 217,
+      "realPayloadSources": 214,
+      "builtinResources": [
+        "&lt;AI_CUSTACTS&gt;Prereq.dll",
+        "&lt;AI_CUSTACTS&gt;aicustact.dll",
+        "&lt;AI_CUSTACTS&gt;lzmaextractor.dll"
+      ],
+      "missing": [],
+      "escaped": [],
+      "startPortable": {
+        "raw": "payload\\START-PORTABLE.bat",
+        "resolved": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\START-PORTABLE.bat",
+        "sha": "0cd6d467f14a6a5dbec70a0c68f3af3a99691151b41cc7c20b6178982b875267",
+        "srcPayloadSha": "44f132ee9a4d5418c68211012061fd4c74c6bf496078225cebc9d036af0d6061",
+        "isModifiedCopy": true,
+        "firstRunCmdInAip": true
+      },
+      "builtinNote": "Advanced Installer 内置 CustomAction DLL 伪路径（编译器自带，非磁盘文件、非载荷），单独分类不计入 missing/escaped"
+    },
+    "diffManifest": {
+      "generatedAt": "2026-12-03T00:08:29.722Z",
+      "assetId": "MOFENG-RDP-PAYLOAD-DIFF-2.1.2",
+      "releaseCaveat": "内测 / 演示版，未达正式生产发布门槛",
+      "watermark": "供参考 · 不替代人工放行 / 确认",
+      "srcPayload": "installer/payload/（只读源，零改写）",
+      "dstPayload": "installer/fix-2.1.2/payload/（本轮新建副本）",
+      "srcFileCount": 211,
+      "copiedFileCount": 211,
+      "identicalBeforeEdits": true,
+      "idempotentRerun": true,
+      "finalFileCount": 212,
+      "modifiedFiles": [
+        "README-PORTABLE.md",
+        "START-PORTABLE.bat"
+      ],
+      "addedFiles": [
+        "tools/first-run-init.cmd"
+      ],
+      "changes": [
+        {
+          "rel": "README-PORTABLE.md",
+          "kind": "modified",
+          "srcSha": "5c478f0fef148a34b972f79573c1ee9e0276ab4ad6d5d4c9bd57ba75e16a53ac",
+          "dstSha": "dfca3ece6ff2d2d8fef94d6544b7eb43521cb8d2f1034e9b411d123465687ed6"
+        },
+        {
+          "rel": "START-PORTABLE.bat",
+          "kind": "modified",
+          "srcSha": "44f132ee9a4d5418c68211012061fd4c74c6bf496078225cebc9d036af0d6061",
+          "dstSha": "0cd6d467f14a6a5dbec70a0c68f3af3a99691151b41cc7c20b6178982b875267"
+        }
+      ],
+      "dataTemplateCopied": [
+        "data/.keep",
+        "log/.keep"
+      ],
+      "unifiedCfgDir": "%ProgramData%\\MOFENG-RDP",
+      "rationale": {
+        "def04": "START-PORTABLE.bat 不再覆盖为 %PARENT%\\MOFENG-RDP-Data，改用与 tools/start.bat 相同的 %ProgramData%\\MOFENG-RDP；安装版与绿色版共用唯一权威目录，凭据不再落 Program Files 旁，卸载保留设计才有意义",
+        "def04Tradeoff": "ProgramData 对标准用户默认可创建子目录；但若该目录已由管理员安装版创建且 ACL 受限，非管理员绿色版首次写入可能失败。取舍：统一目录优先（消除凭据残留），此限制如实披露，待 QA 实机核销",
+        "def01": "副本 README-PORTABLE.md 新增唯一实测可用命令与日志开关静态依据",
+        "def06": "新增 tools/first-run-init.cmd（ASCII、幂等、不启服务/不弹浏览器）作为首次运行引导备用入口"
+      }
+    }
+  },
+  "build": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "exit": 3758162020,
+        "keyLines": [
+          "Creating CAB file(s)",
+          "Creating MSI database",
+          "Creating EXE file",
+          "Failed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\MOFENG-RDP-2.1.2-SetupFiles\\MOFENG-RDP-2.1.2.exe] is not being used by another process and the elements used by the bootstrapper can be accessed.",
+          "GetLastError() returned: 系统无法打开指定的设备或文件。",
+          "Build finished because an error was encountered."
+        ],
+        "hasSuccessPhrase": false,
+        "rawTail": "Build required. \n\n[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\MOFENG-RDP-2.1.2-SetupFiles\\MOFENG-RDP-2.1.2.exe \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nCreating CAB file(s) \nCreating MSI database \nWriting Summary Information \nCreating EXE file \nFailed to localize one or more elements in the EXE bootstrapper. Make sure that [F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\MOFENG-RDP-2.1.2-SetupFiles\\MOFENG-RDP-2.1.2.exe] is not being used by another process and the elements used by the bootstrapper can be accessed.\nGetLastError() returned: 系统无法打开指定的设备或文件。 \n \nBuild finished because an error was encountered.\n"
+      },
+      {
+        "attempt": 2,
+        "exit": 0,
+        "keyLines": [
+          "Creating MSI database",
+          "Creating EXE file",
+          "Build finished successfully."
+        ],
+        "hasSuccessPhrase": true,
+        "rawTail": "\n[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\MOFENG-RDP-2.1.2-SetupFiles\\MOFENG-RDP-2.1.2.exe \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nReusing archives from cache \nCreating MSI database \nWriting Summary Information \nCreating EXE file \nValidating MSI \n \nTotal build time: 2 sec.\n \nBuild finished successfully.\n"
+      }
+    ],
+    "succeeded": true,
+    "retryCount": 1,
+    "keyLogLines": [
+      "Creating MSI database",
+      "Creating EXE file",
+      "Build finished successfully."
+    ],
+    "sourceExe": "installer/fix-2.1.2/MOFENG-RDP-2.1.2-SetupFiles/MOFENG-RDP-2.1.2.exe",
+    "sourceExeBytes": 39316216
+  },
+  "finalExe": {
+    "absolutePath": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\MOFENG-RDP-Setup-2.1.2.exe",
+    "bytes": 39316216,
+    "sha256": "6a8f06d5ff40fbc492322219797ccc947fa1734b17569bcf63d1a62548c97587",
+    "peHeader2": "MZ",
+    "peHeaderHex": "4d5a",
+    "isRealPe": true,
+    "manifestLevel": "requireAdministrator",
+    "manifestUiAccess": "false",
+    "brandUtf16Hits": 4,
+    "brandUtf8Hits": 0,
+    "brandGbkHits": 6,
+    "del4Hits": 15,
+    "badLiteralHits": 0
+  },
+  "exeChecks": [
+    {
+      "id": "E01 真实 PE（MZ 头）",
+      "pass": true,
+      "detail": "header2=4d5a"
+    },
+    {
+      "id": "E02 EXE 请求管理员权限",
+      "pass": true,
+      "detail": "level=requireAdministrator"
+    },
+    {
+      "id": "E03 中文品牌进入产物（UTF-16LE 或 UTF-8）",
+      "pass": true,
+      "detail": "utf16=4 utf8=0"
+    },
+    {
+      "id": "E04 产物不含坏 APPDIR 字面串",
+      "pass": true,
+      "detail": "hits=0"
+    },
+    {
+      "id": "E05 单文件 EXE 体积合理（>10MB）",
+      "pass": true,
+      "detail": "bytes=39316216"
+    }
+  ],
+  "codepageProbe": {
+    "attempted": true,
+    "ok": true,
+    "reason": null,
+    "msi": "installer/fix-2.1.2/MOFENG-RDP-2.1.2-codepage-SetupFiles/MOFENG-RDP-2.1.2-codepage.msi",
+    "msiBytes": 842240,
+    "buildAttempt": 1,
+    "brandGbkHits": 4,
+    "del4Hits": 5,
+    "brandUtf8Hits": 0,
+    "inferredCodepage": 936,
+    "criterion": "GBK 品牌字节命中>0 <=> codepage 936（probe-msi.json 的 _StringPool 精确解析已验证该判据）"
+  },
+  "decisionListHas1222": 0,
+  "jsonCountAll": 19,
+  "jsonCountScan": 17,
+  "gitStatusPorcelain": {
+    "exit": 0,
+    "text": " M .workbuddy/memory/2026-12-02.md\n?? .workbuddy/memory/2026-12-03.md\n?? deploy/setup-bugfix-1606-verdict.cjs\n?? deploy/setup-exe-verdict.cjs\n?? docs/WINDOWS-SETUP-BUGFIX-1606-2026-12-03.json\n?? docs/WINDOWS-SETUP-BUGFIX-1606-2026-12-03.md\n?? docs/WINDOWS-SETUP-EXE-BUILD-2026-12-02.json\n?? docs/WINDOWS-SETUP-EXE-BUILD-2026-12-02.md\n?? installer/MOFENG-RDP-Setup-2.1.0.exe\n?? installer/MOFENG-RDP-Setup-2.1.1.exe\n?? installer/MOFENG-RDP-Setup-2.1.2.exe\n?? installer/advanced-installer/\n?? installer/evidence/SETUP-BUGFIX-1606-VERDICT-2026-12-03.json\n?? installer/evidence/SETUP-EXE-VERDICT-2026-12-02.json\n?? installer/fix-1606/\n?? installer/fix-2.1.2/\n"
+  },
+  "collectors": [
+    {
+      "rel": "deploy/auth-ballot-verdict.cjs",
+      "exit": 0,
+      "tail": "VERDICT=AUTH_BALLOT_RECORDED_NO_IMPLEMENTATION\nRULES=12/12 MUTATION=9/9\nMETRICS={\"grantedScope\":9,\"excluded\":1,\"internalConflict\":false,\"items\":9,\"conflicts\":5,\"itemsImplemented\":0,\"watchedZeroRewrite\":9,\"a11yEvidenceZeroRewrite\":6,\"demoAndChainZeroRewrite\":4,\"priorZeroRewrite\":14,\"decisionListHistoryPrefixSha\":\"adf0e9ac5df55b9ba77cc2514500da103c82391a694ccc4d5b534eea32e227d3\",\"decisionListCurrentSha\":\"922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98\",\"jsonCount\":17}\nOUT=(check-only, 未写文件)"
+    },
+    {
+      "rel": "deploy/assessment-gap-verdict.cjs",
+      "exit": 0,
+      "tail": "VERDICT=ASSESSMENT_GAP_APPEND_ONLY_VERIFIED\nRULES=12/12 MUTATION=9/9\nMETRICS={\"qaTotal\":17,\"archTotal\":28,\"externalDependencies\":5,\"redlines\":2,\"techDebts\":8,\"itemsImplemented\":0,\"watchedZeroRewrite\":9,\"a11yEvidenceZeroRewrite\":6,\"demoAndChainZeroRewrite\":4,\"priorZeroRewrite\":14,\"decisionListFullSha\":\"922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98\",\"decisionListUnappended\":true,\"authorityVerdictPassed\":12,\"jsonCount\":17}\nOUT=(check-only, 未写文件)"
+    },
+    {
+      "rel": "installer/verify-consistency.cjs",
+      "exit": 0,
+      "tail": "  [PASS] R09 凭据键名与网关注入跨 4 文件同源（PIT-03） :: {\"initPs1:MOFENG_API_TOKEN\":true,\"initPs1:PRESIGN_SECRET\":true,\"initPs1:MOFENG_DATA_DIR\":true,\"serveJs:MOFENG_API_TOKEN\":true,\"securityJs:MOFENG_API_TOKEN\":true,\"securityJs:PRESIGN_SECRET\":true,\"startBat:NODE_ENV\":true,\"initPs1:NODE_ENV\":true,\"serveJs:overrideBearer\":true}\n  [PASS] R10 安装版/绿色版数据目录命名各自在册（差异另列 F-01） :: {\"issCommonAppData\":true,\"startProgramData\":true,\"portableSibling\":true,\"readmeSibling\":true}\n  [PASS] R11 dry-run 使用隔离端口 18787/18080（不与生产端口混同） :: 18787=true 18080=true\n  [PASS] R12 build-setup.bat 无编译器降级分支静态齐备 :: {\"isccProbes\":true,\"hasBranch\":true,\"hasReason\":true,\"hasExit2\":true}\n  [PASS] R13 降级分支不产出伪造 exe（无 copy/ren 到 .exe） :: proseGuard=true copyRenExe=false\n  [PASS] R14 成功路径三道护栏齐备（载荷检查/编译失败/完成回显） :: {\"payloadGuard\":true,\"errorlevelGuard\":true,\"doneEcho\":true}\n  [PASS] R15 分类发现 ≥4 项且逐项有证据（防静默零缺陷） :: findings=4 detected=4\n[verify-consistency] findings=F-01(设计差异（刻意）,detected=true) F-02(口径差异（需如实披露）,detected=true) F-03(隔离口径,detected=true) F-04(发布口径,detected=true)\n[verify-consistency] mutations=9/9 detected; negativeControl=PASS\n[verify-consistency] passed=16/16 failed=0 writeMode=check-only(zero-write)"
+    },
+    {
+      "rel": "deploy/setup-exe-verdict.cjs",
+      "exit": 0,
+      "tail": "  [PASS] R05 :: guards=5 zeroRewrite=5 bad=none\n  [PASS] R06 :: chain=2 zeroRewrite=2 bad=none\n  [PASS] R07 :: all=19 expect=19 scan=17 expect=17\n  [PASS] R08 :: has12.22=0 fullShaMatch=true\n  [PASS] R09 :: evidence=6 zeroRewrite=6 bad=none\n  [PASS] R10 :: issMatch=true batMatch=true\n  [PASS] R11 :: itemsRepaired=0 gateReruns=0 dlAppended=false git=false ext=false\n  [PASS] R12 :: blocking=0 important=2 noFakeExe=true importantFindings=2 unfixed=true\n[setup-exe-verdict] mutations=9/9 detected; negativeControl=PASS; probeSensitive=true\n[setup-exe-verdict] OUT=(check-only, 未写文件)"
+    },
+    {
+      "rel": "deploy/setup-bugfix-1606-verdict.cjs",
+      "exit": 0,
+      "tail": "  [PASS] R06 :: evidence=6 zeroRewrite=6 bad=none\n  [PASS] R07 :: issMatch=true batMatch=true\n  [PASS] R08 :: has12.22=0 fullShaMatch=true all=19 scan=17\n  [PASS] R09 :: closedLoop=true new1606=0 new1603=0 new11606=0 hist11606=23\n  [PASS] R10 :: importantFindings=6 qaImportant=6 allUnfixed=true\n  [PASS] R11 :: needsAuth=true autoCleanup=false items=2\n  [PASS] R12 :: itemsRepaired=0 gateReruns=0 git=false dlAppended=false ext=false\n  [PASS] R13 :: findings=6 residuals=2 calibers=2 disclosed=10\n[setup-bugfix-1606-verdict] mutations=9/9 detected; negativeControl=PASS; probeSensitive=true\n[setup-bugfix-1606-verdict] OUT=(check-only, 未写文件)"
+    }
+  ],
+  "collectorsAllGreen": true,
+  "defects": {
+    "DEF-01": {
+      "title": "交付安装/卸载命令在本机不可用",
+      "status": "已修",
+      "evidence": "QA 2026-12-03 实机：带 /exelog /L*V 组合多次静默挂起/退出/零安装痕迹；唯一可用为 /exenoui /q /norestart（2.78s，EXIT 成功）",
+      "fix": "2.1.1 自检 qaGuidance 误把 msiexec 专用 /L*V 当 EXE 开关、并把 /exebasicui /exelog 列为首选。2.1.2 交付命令统一改为唯一实测可用的最简形式；副本 README-PORTABLE.md 新增「安装版交付命令与日志限制」章节，给出事件日志 / 卸载 msiexec /L*V / 统一 log 目录三种替代取日志方式",
+      "staticVerification": "stubs/x86/ExternalUi.exe UTF-16 明文开关表（probe-discovery.json S7）：含 /exenoui /q /norestart /x /exelog；/L*V 在 UTF-16 与 ASCII 均 0 命中（属 msiexec 开关）",
+      "qaHandoff": "QA 实机回归用 MOFENG-RDP-Setup-2.1.2.exe /exenoui /q /norestart；成功路径不生成 install-exe.log / install-msi.log 属预期"
+    },
+    "DEF-02": {
+      "title": "中文产品名未生效",
+      "status": "部分修",
+      "evidence": "2.1.1 为 -lang en 项目，MSI _StringPool codepage=1252；probe-msi.json 显示 enc_en.msi 品牌 UTF-8/UTF-16LE/GBK 全 0 命中、DEL×4 命中 10 次（正是 QA 观察到的「4 个 DEL 控制字符 + .lnk」与 ARP DisplayName 为空）",
+      "fix": "/newproject -lang zh + /SetProperty ProductLanguage=2052（probe-def02-preflight 决定性结论策略 B）。-lang en 仅加 ProductLanguage=2052 的 P1 无效（GBK=0/DEL4=10）；-lang zh 的 P2 有效（GBK=4/DEL4=5），P3 证明 zh + ExeInside + UAC 能真实产出 MZ EXE",
+      "staticVerification": {
+        "aipDocumentLanguage": "zh",
+        "productLanguage": "2052",
+        "uiDictionary": "ui_zh.ail；断言 A10={\"pass\":true,\"detail\":\"docLanguage=zh\"} A11={\"pass\":true,\"detail\":\"productLanguage=2052\"} A12={\"pass\":true,\"detail\":\"ui_zh.ail\"}",
+        "productNameReadback": "魔程化解",
+        "probeMsiCodepage": "probe-msi.json enc_zh.msi _StringPool codepage=936 / GBK=5 / DEL4=5；enc_en.msi codepage=1252 / GBK=0 / DEL4=10",
+        "thisBuildCodepageProbe": {
+          "attempted": true,
+          "ok": true,
+          "reason": null,
+          "msi": "installer/fix-2.1.2/MOFENG-RDP-2.1.2-codepage-SetupFiles/MOFENG-RDP-2.1.2-codepage.msi",
+          "msiBytes": 842240,
+          "buildAttempt": 1,
+          "brandGbkHits": 4,
+          "del4Hits": 5,
+          "brandUtf8Hits": 0,
+          "inferredCodepage": 936,
+          "criterion": "GBK 品牌字节命中>0 <=> codepage 936（probe-msi.json 的 _StringPool 精确解析已验证该判据）"
+        }
+      },
+      "residual": "zh 项目 MSI 内仍有 DEL×4 残留命中（P2=5、enc_zh=5），系部分 UI/字符串池条目；不夸大。未手动注入 ProjectSummaryComponent（已知会致编译器 ACCESS_VIOLATION 0xc0000005，属红线）",
+      "qaHandoff": "ARP「程序和功能」DisplayName 是否为「魔程化解」、快捷方式名是否仍含 DEL 控制字符，必须由 QA 实机回归核销"
+    },
+    "DEF-03": {
+      "title": "快捷方式数量/位置不足",
+      "status": "部分修",
+      "evidence": "QA 实机：仅公共桌面 1 个、开始菜单 0 个；2.1.1 .aip 静态虽有 5 行 Shortcut，但 StartMenuFolder 是 TARGETDIR 下 pseudo-root，实机未落开始菜单",
+      "fix": "快捷方式 5→8；落点由单一 StartMenuFolder 扩展为 DesktopFolder + ProgramMenuFolder + SHORTCUTDIR + StartMenuFolder（probe-discovery S6 四种 -dir 均 exit=0）；新增 2 个「首次运行初始化」引导入口",
+      "staticVerification": "Shortcut 行数 8；断言 A14={\"pass\":true,\"detail\":\"shortcutRows=8\"} A15={\"pass\":true,\"detail\":\"multiDir=true\"} A16={\"pass\":true,\"detail\":\"firstRunShortcut=true\"}；全部 target 在载荷副本内存在（prepare-payload.cjs 已逐个核实）",
+      "residual": "2.1.1 已证明「.aip 静态行数 ≠ 实机落点数」，故 MSI 静态层不能替代实机；per-machine(ALLUSERS=1) / per-user 差异与快捷方式目录策略未做实机验证",
+      "qaHandoff": "QA 实机清点公共桌面/所有用户开始菜单/产品子菜单的快捷方式数量与位置"
+    },
+    "DEF-04": {
+      "title": "IMP-01 目录分叉 + 卸载残留（含 .env 凭据）",
+      "status": "已修（载荷层，静态实证）",
+      "evidence": "QA 实机：START-PORTABLE.bat 写 %PARENT%\\MOFENG-RDP-Data，导致 .env(302B)/state/audit 落在 C:\\Program Files (x86)\\MOFENG-RDP-Data\\ 并在卸载后残留；C:\\ProgramData\\MOFENG-RDP 始终仅 2 个 .keep",
+      "fix": "载荷副本 START-PORTABLE.bat 改为 if not defined MOFENG_CFG_DIR set \"MOFENG_CFG_DIR=%ProgramData%\\MOFENG-RDP\"，与 tools/start.bat(:11)、.aip 的 CommonAppDataFolder\\MOFENG-RDP 三处统一；README-PORTABLE.md 同步修订口径",
+      "staticVerification": {
+        "sourceVerification": {
+          "ok": true,
+          "total": 217,
+          "realPayloadSources": 214,
+          "builtinResources": [
+            "&lt;AI_CUSTACTS&gt;Prereq.dll",
+            "&lt;AI_CUSTACTS&gt;aicustact.dll",
+            "&lt;AI_CUSTACTS&gt;lzmaextractor.dll"
+          ],
+          "missing": [],
+          "escaped": [],
+          "startPortable": {
+            "raw": "payload\\START-PORTABLE.bat",
+            "resolved": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\START-PORTABLE.bat",
+            "sha": "0cd6d467f14a6a5dbec70a0c68f3af3a99691151b41cc7c20b6178982b875267",
+            "srcPayloadSha": "44f132ee9a4d5418c68211012061fd4c74c6bf496078225cebc9d036af0d6061",
+            "isModifiedCopy": true,
+            "firstRunCmdInAip": true
+          },
+          "builtinNote": "Advanced Installer 内置 CustomAction DLL 伪路径（编译器自带，非磁盘文件、非载荷），单独分类不计入 missing/escaped"
+        },
+        "note": "本脚本 verifyAipPayloadSources() 逐条解析 .aip 的 SourcePath，断言全部落在修改后的载荷副本内、无一条逃逸到只读源 installer/payload/；START-PORTABLE.bat 源 sha=0cd6d467f14a6a5dbec70a0c68f3af3a99691151b41cc7c20b6178982b875267（副本修改后）≠ 源目录 sha=44f132ee9a4d5418c68211012061fd4c74c6bf496078225cebc9d036af0d6061；first-run-init.cmd 亦已进入 .aip",
+        "diff": [
+          "tools/first-run-init.cmd"
+        ]
+      },
+      "residual": "绿色版「no admin required」与 ProgramData ACL 潜在冲突：若管理员安装版已创建并加固该目录，非管理员绿色版首次写入可能失败。取舍为统一目录优先（消除凭据残留），此限制如实披露",
+      "qaHandoff": "QA 实机启动一次后确认 .env/state/audit 落在 %ProgramData%\\MOFENG-RDP，且 C:\\Program Files (x86)\\MOFENG-RDP-Data 不再产生"
+    },
+    "DEF-05": {
+      "title": "卸载保留 data/log 设计未生效",
+      "status": "部分修",
+      "evidence": "QA 实机：C:\\ProgramData\\MOFENG-RDP 整目录在卸载后被删除（keepDataDesignFailed=true）；2.1.1 依赖 /SetFolderOperations -remove_folder no，但 probe-discovery S5 / probe-build A_diff 实证对 .aip 零 diff",
+      "fix": "改用官方 /SetComponentAttribute -feature_name MainFeature -component_name keep|keep_1 -permanent，令 keep/keep_1 组件 Attributes=16 (msidbComponentAttributesPermanent)；/SetFolderOperations 保留为如实记录（预期零 diff）",
+      "staticVerification": "断言 A17={\"pass\":true,\"detail\":\"keepRows=[\\\"<ROW Component=\\\\\\\"keep\\\\\\\" ComponentId=\\\\\\\"{A2F4D89C-F8E1-496E-AAB0-A13A5A8C59B9}\\\\\\\" Directory_=\\\\\\\"data_Dir\\\\\\\" Attributes=\\\\\\\"16\\\\\\\" KeyPath=\\\\\\\"keep\\\\\\\" Type=\\\\\\\"0\\\\\\\"/>\\\",\\\"<ROW Component=\\\\\\\"keep_1\\\\\\\" ComponentId=\\\\\\\"{9F152B7F-D7DA-48A1-974F-B79F960E3BDA}\\\\\\\" Directory_=\\\\\\\"log_Dir\\\\\\\" Attributes=\\\\\\\"16\\\\\\\" KeyPath=\\\\\\\"keep_1\\\\\\\" Type=\\\\\\\"0\\\\\\\"/>\\\"]\"}；keep/keep_1 实际行：[\"<ROW Component=\\\"keep\\\" ComponentId=\\\"{A2F4D89C-F8E1-496E-AAB0-A13A5A8C59B9}\\\" Directory_=\\\"data_Dir\\\" Attributes=\\\"16\\\" KeyPath=\\\"keep\\\" Type=\\\"0\\\"/>\",\"<ROW Component=\\\"keep_1\\\" ComponentId=\\\"{9F152B7F-D7DA-48A1-974F-B79F960E3BDA}\\\" Directory_=\\\"log_Dir\\\" Attributes=\\\"16\\\" KeyPath=\\\"keep_1\\\" Type=\\\"0\\\"/>\"]",
+      "residual": "Permanent 组件仅保证组件资源不被卸载删除，不能静态保证整个 ProgramData 目录被保留；QA 2.1.1 观察到的是整目录删除，其实机效果无法由本脚本（不实机卸载）验证",
+      "qaHandoff": "QA 实机安装→启动→卸载后，确认 %ProgramData%\\MOFENG-RDP 及 data/log/.env 是否保留"
+    },
+    "DEF-06": {
+      "title": "IMP-02 无首次运行引导",
+      "status": "部分修",
+      "evidence": "QA 实机：安装后 4 项全否（无 .env / 无 seed / 未启动服务 / 浏览器窗口 0）；命令行 /? 全表无 /NewCustomAction，AI_LaunchApp 仅存在于 9 个主题 ExitDialog UI 控制事件，静默安装不触发",
+      "crlfAwareReprobe": {
+        "finding": "installer/fix-2.1.2/_probe/probe-ca-crlf.json：修正上一轮 marker(\\n vs CRLF) 与注入位置 bug 后，编译器【接受】手工注入的 MsiCustActComponent + MsiInstExSeqComponent，/build EXIT=0，产出 MSI 内 MOFENG_INIT_RUNTIME 命中 1 次、first-run-init.cmd 命中 1 次",
+        "correction": "上一轮 probe-build.cjs 的 injected=false/false 系探针实现 bug，并非编译器拒绝；其 3 次 EXIT=3758162020 首跑原文为「Resources referred by the project are missing: _probe\\data-template\\*.keep」，与 CA 无关",
+        "decision": "虽技术可行，仍【主动不注入】安装时同步 CustomAction"
+      },
+      "decisionRationale": "规格硬红线「不得导致静默安装挂起」；QA 回归命令 /exenoui /q /norestart 走 msiexec /qn，安装时同步 CA 会启动 CMD/PowerShell 子进程并阻塞安装事务；本轮不做实机安装，无法验证其不挂起。按「不硬改、不伪造、触发红线如实说明」纪律，采用规格明确允许的间接实现",
+      "fix": "新增 tools/first-run-init.cmd（ASCII、幂等、.env 已存在即跳过、不启服务、不弹浏览器，调 init-runtime.ps1 -CfgDir %ProgramData%\\MOFENG-RDP -ImportSeed）+ 桌面/开始菜单「首次运行初始化」快捷方式 + tools/start.bat 既有 .env 不存在即自举逻辑（QA 已实机验证该自举能生成 .env + seed）+ README 引导章节",
+      "staticVerification": "断言 A16={\"pass\":true,\"detail\":\"firstRunShortcut=true\"} A20={\"pass\":true,\"detail\":\"noInstallTimeCA=true\"}；.aip 含 first-run-init.cmd 快捷方式且不含 MOFENG_INIT_RUNTIME（确认无安装时同步 CA）；载荷副本内该脚本内容已核实为 ASCII + 幂等 + 不启服务/浏览器",
+      "residual": "安装后不自动生成 .env/seed，需首次运行任一启动入口或点击「首次运行初始化」；这与「安装后自动引导」仍有差距，如实判部分修",
+      "qaHandoff": "QA 实机点击「首次运行初始化」或直接启动一次，确认 %ProgramData%\\MOFENG-RDP\\.env + seed 生成，且安装过程零挂起"
+    }
+  },
+  "qaGuidance": {
+    "note": "QA 任务 #5 独立做实机安装/启动/卸载回归；以下为本轮静态层给出的命令与依据，非最终判定",
+    "requiresAdministrator": true,
+    "requiresAdministratorReason": "EXE manifest = requireAdministrator，且目标写 C:\\Program Files；未数字签名，UAC / SmartScreen 可能提示",
+    "silentInstall": "MOFENG-RDP-Setup-2.1.2.exe /exenoui /q /norestart",
+    "silentInstallRationale": "本机唯一实测可用（QA 2026-12-03，pid 46452，2.78s）；禁止再加 /exelog 或 /L*V（前者组合曾多次挂起，后者是 msiexec 开关而非 EXE bootstrapper 开关）",
+    "uninstallByProductCode": "msiexec /x {7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64} /qn /norestart /L*V <绝对路径\\uninstall.log>",
+    "uninstallByExe": "MOFENG-RDP-Setup-2.1.2.exe /x /q",
+    "productCodeFromThisBuild": "{7C2A9E15-4D38-4B6F-A027-9E5C3B8D1F64}",
+    "productCodeLookup": [
+      "本自检报告 product.productCode 字段（从新版 .aip 的 <ROW Property=\"ProductCode\" .../> 读出）",
+      "实机安装后注册表 HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* 中 DisplayName 等于「魔程化解」项的 PSChildName"
+    ],
+    "logAlternatives": [
+      "Windows 事件日志 Application / MsiInstaller",
+      "卸载时 msiexec /x <ProductCode> /qn /norestart /L*V <log>（QA 上轮实测生成 326,656 B 日志）",
+      "安装后查看 %ProgramData%\\MOFENG-RDP\\log\\（本版统一数据目录，见 DEF-04）"
+    ],
+    "switchEvidence": "stubs/x86/ExternalUi.exe UTF-16 开关表（probe-discovery.json S7）；成功路径不生成 install-exe.log / install-msi.log 属预期",
+    "importantNote": "2.1.2 使用全新 ProductCode，与 2.1.1 是不同 MSI 产品，不会自动升级替换；QA 回归前须确认 2.1.1 已卸载复位"
+  },
+  "limits": [
+    "EXE bootstrapper 偶发文件锁（EXIT=3758162020）以最多 3 次有限重试应对，逐次记录原文；不换路径、不换命令、不绕过、不静默降级为 MSI",
+    "未对 EXE 内嵌 MSI+CAB 解包（本机无 7za.exe）；DEF-02 的 codepage 证据来自同配置独立 MSI 探针（probe-msi.json _StringPool 精确解析）与本轮旁证 MSI 字节扫描",
+    "DEF-06 主动不注入安装时同步 CustomAction（静默挂起红线），采间接引导；详见 defects.DEF-06.crlfAwareReprobe",
+    "DEF-03/DEF-05/DEF-06 的实机落点/卸载保留/首次运行效果均须 QA 任务 #5 核销；本脚本仅做静态/结构层自检，不夸大",
+    "未实机安装/卸载、未清理任何系统或个人目录残留、未运行任何写入型历史脚本、未执行 git 写操作、未联网、未 append docs/DECISION-LIST.md",
+    "未新增任何 docs/ 资产，jsonCount 全量/扫描域保持 19/17，DECISION-LIST.md 的 12.22 命中保持 0",
+    "发布口径恒为「内测 / 演示版，未达正式生产发布门槛」；水印「供参考 · 不替代人工放行 / 确认」"
+  ],
+  "knownIssuesStillPresent": {
+    "def02Del4Residual": "zh 项目 MSI 内仍有 DEL×4 残留命中（探针 P2=5 / enc_zh=5），如实披露，ARP 呈现交 QA 核销",
+    "def03StaticVsReal": "MSI 静态 Shortcut 行数不等于实机落点数（2.1.1 已证明），实机清点交 QA",
+    "def05DirectoryRetention": "Permanent 组件不静态等价于整目录保留，实机卸载保留交 QA",
+    "def06NoInstallTimeAutomation": "安装后无自动初始化，需首次运行触发（红线取舍）",
+    "programDataAcl": "绿色版非管理员写入 ProgramData 的潜在 ACL 冲突（DEF-04 取舍），如实披露"
+  },
+  "createdFiles": [
+    "installer/fix-2.1.2/build-log-2.1.2.txt",
+    "installer/fix-2.1.2/build-setup-2.1.2.cjs",
+    "installer/fix-2.1.2/data-template/data/.keep",
+    "installer/fix-2.1.2/data-template/log/.keep",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-cache/cacheIndex.txt",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-cache/part1/MOFENG-RDP-2.1.21.cab",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-cache/part1/output-info.ini",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-codepage-cache/cacheIndex.txt",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-codepage-cache/part1/output-info.ini",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-codepage-SetupFiles/MOFENG-RDP-2.1.2-codepage.msi",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-codepage-SetupFiles/MOFENG-RDP-2.1.2-codepage1.cab",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-codepage.aip",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2-SetupFiles/MOFENG-RDP-2.1.2.exe",
+    "installer/fix-2.1.2/MOFENG-RDP-2.1.2.aip",
+    "installer/fix-2.1.2/payload/conf/nginx.conf.template",
+    "installer/fix-2.1.2/payload/docs/USER-GUIDE-2026-12-01.md",
+    "installer/fix-2.1.2/payload/docs/WINDOWS-SETUP-PACKAGE-2026-12-01.md",
+    "installer/fix-2.1.2/payload/README-PORTABLE.md",
+    "installer/fix-2.1.2/payload/runtime/node/node.exe",
+    "installer/fix-2.1.2/payload/seed/audit-T-1001.json",
+    "installer/fix-2.1.2/payload/seed/state-T-1001.json",
+    "installer/fix-2.1.2/payload/server/.env.example",
+    "installer/fix-2.1.2/payload/server/index.js",
+    "installer/fix-2.1.2/payload/server/security.js",
+    "installer/fix-2.1.2/payload/START-PORTABLE.bat",
+    "installer/fix-2.1.2/payload/tools/first-run-init.cmd",
+    "installer/fix-2.1.2/payload/tools/init-runtime.ps1",
+    "installer/fix-2.1.2/payload/tools/serve.js",
+    "installer/fix-2.1.2/payload/tools/start.bat",
+    "installer/fix-2.1.2/payload/tools/stop.bat",
+    "installer/fix-2.1.2/payload/tools/wait-ready.cjs",
+    "installer/fix-2.1.2/payload/web/assets/AiAssistView-aXVYNpvY.css",
+    "installer/fix-2.1.2/payload/web/assets/AiAssistView-BSMNQhfo.js",
+    "installer/fix-2.1.2/payload/web/assets/AiChatPanel-CYYrdCfF.js",
+    "installer/fix-2.1.2/payload/web/assets/AiChatPanel-FdGv8Y9b.css",
+    "installer/fix-2.1.2/payload/web/assets/AnalysisView-BH__APWc.css",
+    "installer/fix-2.1.2/payload/web/assets/AnalysisView-DILJXidW.js",
+    "installer/fix-2.1.2/payload/web/assets/ApplyView-BXUs4PZQ.css",
+    "installer/fix-2.1.2/payload/web/assets/ApplyView-D22BXzc5.js",
+    "installer/fix-2.1.2/payload/web/assets/ApprovalsView-B_W6i2qD.css",
+    "installer/fix-2.1.2/payload/web/assets/ApprovalsView-CP5jUcZq.js",
+    "installer/fix-2.1.2/payload/web/assets/ApqpFlowView-Bxy-nM87.css",
+    "installer/fix-2.1.2/payload/web/assets/ApqpFlowView-CiMaP5Fx.js",
+    "installer/fix-2.1.2/payload/web/assets/AuditLogView-BILZdlFR.css",
+    "installer/fix-2.1.2/payload/web/assets/AuditLogView-_SJK86a4.js",
+    "installer/fix-2.1.2/payload/web/assets/AuditReportView-DvhH-qf0.js",
+    "installer/fix-2.1.2/payload/web/assets/AuditReportView-DZXSD1bW.css",
+    "installer/fix-2.1.2/payload/web/assets/BaselineView-B0sDXkzb.js",
+    "installer/fix-2.1.2/payload/web/assets/BaselineView-DzoUl_kG.css",
+    "installer/fix-2.1.2/payload/web/assets/CalendarView-CcScAh26.js",
+    "installer/fix-2.1.2/payload/web/assets/CalendarView-lW8EYB4L.css",
+    "installer/fix-2.1.2/payload/web/assets/ChangeView-D0r-v1kL.css",
+    "installer/fix-2.1.2/payload/web/assets/ChangeView-DbJacXN-.js",
+    "installer/fix-2.1.2/payload/web/assets/ConfigView-BWleTTF5.css",
+    "installer/fix-2.1.2/payload/web/assets/ConfigView-rij8CVa_.js",
+    "installer/fix-2.1.2/payload/web/assets/ConsistencyProbeView-CCAKEeGt.js",
+    "installer/fix-2.1.2/payload/web/assets/ConsistencyProbeView-DntbNETe.css",
+    "installer/fix-2.1.2/payload/web/assets/CostSheetView-BsMtgHms.js",
+    "installer/fix-2.1.2/payload/web/assets/CostSheetView-RGEcnvvE.css",
+    "installer/fix-2.1.2/payload/web/assets/CriteriaView-C9_cwJLa.js",
+    "installer/fix-2.1.2/payload/web/assets/CriteriaView-CVu_YzYe.css",
+    "installer/fix-2.1.2/payload/web/assets/CustomerView-C7ygp2M4.js",
+    "installer/fix-2.1.2/payload/web/assets/CustomerView-YgE6PbuP.css",
+    "installer/fix-2.1.2/payload/web/assets/DashboardView-DIS-a3zG.css",
+    "installer/fix-2.1.2/payload/web/assets/DashboardView-DrWaPzVG.js",
+    "installer/fix-2.1.2/payload/web/assets/DeliverableControlView-BCOvoc8t.js",
+    "installer/fix-2.1.2/payload/web/assets/DeliverableControlView-COrz7Uh2.css",
+    "installer/fix-2.1.2/payload/web/assets/DeliverableView-DbXdqWn3.js",
+    "installer/fix-2.1.2/payload/web/assets/DeliverableView-DqayScMJ.css",
+    "installer/fix-2.1.2/payload/web/assets/DeviationView-5rMu_sOO.css",
+    "installer/fix-2.1.2/payload/web/assets/DeviationView-AMFLBQZJ.js",
+    "installer/fix-2.1.2/payload/web/assets/DictView-BEcNfmSR.js",
+    "installer/fix-2.1.2/payload/web/assets/DictView-NlCJg4GL.css",
+    "installer/fix-2.1.2/payload/web/assets/DocView-BauKjF91.css",
+    "installer/fix-2.1.2/payload/web/assets/DocView-BXLu4s2E.js",
+    "installer/fix-2.1.2/payload/web/assets/EbomView-6PCY6gea.js",
+    "installer/fix-2.1.2/payload/web/assets/EbomView-bi479G-V.css",
+    "installer/fix-2.1.2/payload/web/assets/EcrView-48Kv94sJ.js",
+    "installer/fix-2.1.2/payload/web/assets/EcrView-iE3ghBGY.css",
+    "installer/fix-2.1.2/payload/web/assets/EpsView-B8sdXC5Y.js",
+    "installer/fix-2.1.2/payload/web/assets/EvmView-CFWxqTUc.js",
+    "installer/fix-2.1.2/payload/web/assets/EvmView-CWbprNzv.css",
+    "installer/fix-2.1.2/payload/web/assets/exportCsv-Dl1jhKIW.js",
+    "installer/fix-2.1.2/payload/web/assets/exportXlsx-ZNMQBTok.js",
+    "installer/fix-2.1.2/payload/web/assets/ExternalPartApprovalView-CTSfybpR.js",
+    "installer/fix-2.1.2/payload/web/assets/ExternalPartApprovalView-DvAtXnUT.css",
+    "installer/fix-2.1.2/payload/web/assets/GateConsistencyView-BEkMhumJ.js",
+    "installer/fix-2.1.2/payload/web/assets/GateConsistencyView-DmdJ35rX.css",
+    "installer/fix-2.1.2/payload/web/assets/GateView-C7Ktpcws.css",
+    "installer/fix-2.1.2/payload/web/assets/GateView-CO1WyY0L.js",
+    "installer/fix-2.1.2/payload/web/assets/grading-DW4oCfuy.js",
+    "installer/fix-2.1.2/payload/web/assets/GradingView-BFcHR_Mx.js",
+    "installer/fix-2.1.2/payload/web/assets/GradingView-E6JY7Tzt.css",
+    "installer/fix-2.1.2/payload/web/assets/HoursView-CnUhpw17.js",
+    "installer/fix-2.1.2/payload/web/assets/InboxView-71p7ZlN9.css",
+    "installer/fix-2.1.2/payload/web/assets/InboxView-BdQL9K-5.js",
+    "installer/fix-2.1.2/payload/web/assets/index-B65P0NHv.css",
+    "installer/fix-2.1.2/payload/web/assets/index-ryUMyIE3.js",
+    "installer/fix-2.1.2/payload/web/assets/InspectView-D5xK9eoo.js",
+    "installer/fix-2.1.2/payload/web/assets/InspectView-DqKQ72ol.css",
+    "installer/fix-2.1.2/payload/web/assets/InterfacePlanView-C9ncLp6W.css",
+    "installer/fix-2.1.2/payload/web/assets/InterfacePlanView-mjewtU8-.js",
+    "installer/fix-2.1.2/payload/web/assets/IssueView-C2v3OEig.js",
+    "installer/fix-2.1.2/payload/web/assets/IssueView-CdetTIN9.css",
+    "installer/fix-2.1.2/payload/web/assets/kitting-Cmrdnfm0.js",
+    "installer/fix-2.1.2/payload/web/assets/KittingView-DX0T8pBu.js",
+    "installer/fix-2.1.2/payload/web/assets/KittingView-hJbNJrY_.css",
+    "installer/fix-2.1.2/payload/web/assets/KnowledgeView-BPtWLpwz.js",
+    "installer/fix-2.1.2/payload/web/assets/KnowledgeView-DKaYuPqY.css",
+    "installer/fix-2.1.2/payload/web/assets/KpiCard-B03jMfDF.js",
+    "installer/fix-2.1.2/payload/web/assets/KpiCard-IIIk4uVP.css",
+    "installer/fix-2.1.2/payload/web/assets/LightTaskBoardView-BZm4NQX9.js",
+    "installer/fix-2.1.2/payload/web/assets/LightTaskBoardView-DlSmIyAi.css",
+    "installer/fix-2.1.2/payload/web/assets/MasterPlanTemplateLibraryView-CXoMs47W.js",
+    "installer/fix-2.1.2/payload/web/assets/MasterPlanTemplateLibraryView-nR0pRb8Q.css",
+    "installer/fix-2.1.2/payload/web/assets/mocheng-logo-DYzu9dIS.png",
+    "installer/fix-2.1.2/payload/web/assets/NamingView-DF8RzqFt.js",
+    "installer/fix-2.1.2/payload/web/assets/NamingView-lg3QfNN8.css",
+    "installer/fix-2.1.2/payload/web/assets/nonconformity-CJWr68BG.js",
+    "installer/fix-2.1.2/payload/web/assets/NonconformityView-Cmsh2em3.js",
+    "installer/fix-2.1.2/payload/web/assets/NonconformityView-DHLLWm4U.css",
+    "installer/fix-2.1.2/payload/web/assets/OpsMonitorView-B5w4QRY0.js",
+    "installer/fix-2.1.2/payload/web/assets/OpsMonitorView-Q-Tzzsha.css",
+    "installer/fix-2.1.2/payload/web/assets/OrgView-DTMc46O0.js",
+    "installer/fix-2.1.2/payload/web/assets/OrgView-sIBajlqZ.css",
+    "installer/fix-2.1.2/payload/web/assets/OtsApprovalView-C7g5cVfT.js",
+    "installer/fix-2.1.2/payload/web/assets/OtsApprovalView-CFDGDE0K.css",
+    "installer/fix-2.1.2/payload/web/assets/OtsAttachmentA-CNlG230P.css",
+    "installer/fix-2.1.2/payload/web/assets/OtsAttachmentA-DX4UKUEG.js",
+    "installer/fix-2.1.2/payload/web/assets/OtsAttachmentB-bQQCOZzg.css",
+    "installer/fix-2.1.2/payload/web/assets/OtsAttachmentB-BtiwhM1M.js",
+    "installer/fix-2.1.2/payload/web/assets/OtsAttachmentC-04t4R7jT.css",
+    "installer/fix-2.1.2/payload/web/assets/OtsAttachmentC-9-j8mKfD.js",
+    "installer/fix-2.1.2/payload/web/assets/OtsView-CHaawa3w.js",
+    "installer/fix-2.1.2/payload/web/assets/PartNumberApplyView-BzGb-Efu.css",
+    "installer/fix-2.1.2/payload/web/assets/PartNumberApplyView-CuYbUE1h.js",
+    "installer/fix-2.1.2/payload/web/assets/PdcaView-DZkhcvRO.js",
+    "installer/fix-2.1.2/payload/web/assets/PersonSelect-84L1-EQr.css",
+    "installer/fix-2.1.2/payload/web/assets/PersonSelect-DI2GB-nR.js",
+    "installer/fix-2.1.2/payload/web/assets/Placeholder--WF6LM1Q.js",
+    "installer/fix-2.1.2/payload/web/assets/PlanAlertView-BmCpJy1Z.css",
+    "installer/fix-2.1.2/payload/web/assets/PlanAlertView-MB4cpGOe.js",
+    "installer/fix-2.1.2/payload/web/assets/planTemplate-DhAGYox6.js",
+    "installer/fix-2.1.2/payload/web/assets/PoolView-CrTi5UTb.css",
+    "installer/fix-2.1.2/payload/web/assets/PoolView-t16wuUpW.js",
+    "installer/fix-2.1.2/payload/web/assets/PortalView-DcjKtcpz.js",
+    "installer/fix-2.1.2/payload/web/assets/PortfolioDashboardView-B47JndFg.css",
+    "installer/fix-2.1.2/payload/web/assets/PortfolioDashboardView-DcAkDR2O.js",
+    "installer/fix-2.1.2/payload/web/assets/PpapView-D7zefIER.js",
+    "installer/fix-2.1.2/payload/web/assets/PpapView-DjuHxEAk.css",
+    "installer/fix-2.1.2/payload/web/assets/PresaleAnalysisView-dhlpDUuN.js",
+    "installer/fix-2.1.2/payload/web/assets/PresaleAnalysisView-DiDWwJ93.css",
+    "installer/fix-2.1.2/payload/web/assets/PresaleApplyView-DglmhpW_.js",
+    "installer/fix-2.1.2/payload/web/assets/PresaleApplyView-Dm9l4wY5.css",
+    "installer/fix-2.1.2/payload/web/assets/PreSaleFlowView-Cs2sdvay.js",
+    "installer/fix-2.1.2/payload/web/assets/PreSaleFlowView-Dec8w6rr.css",
+    "installer/fix-2.1.2/payload/web/assets/productCode-CB3Xb24u.js",
+    "installer/fix-2.1.2/payload/web/assets/ProductCodeView-D1EqtGvf.js",
+    "installer/fix-2.1.2/payload/web/assets/ProductCodeView-DwTOn2HZ.css",
+    "installer/fix-2.1.2/payload/web/assets/ProductView-B_gZSvOW.js",
+    "installer/fix-2.1.2/payload/web/assets/ProductView-Dr6D24JL.css",
+    "installer/fix-2.1.2/payload/web/assets/ProjectListView-D9HMrFYS.css",
+    "installer/fix-2.1.2/payload/web/assets/ProjectListView-DK59uxYh.js",
+    "installer/fix-2.1.2/payload/web/assets/ProjectMasterPlanEditorView-Pw6UZesn.js",
+    "installer/fix-2.1.2/payload/web/assets/ProjectMasterPlanEditorView-sOzKA5e7.css",
+    "installer/fix-2.1.2/payload/web/assets/ProjectMasterPlanView--l40U35Y.css",
+    "installer/fix-2.1.2/payload/web/assets/ProjectMasterPlanView-BIdTq7Uc.js",
+    "installer/fix-2.1.2/payload/web/assets/ProjectReviewView-AwB-bscv.css",
+    "installer/fix-2.1.2/payload/web/assets/ProjectReviewView-Cgc8MtC2.js",
+    "installer/fix-2.1.2/payload/web/assets/ProjectTaskView-DESYbxE0.css",
+    "installer/fix-2.1.2/payload/web/assets/ProjectTaskView-DGfsFmIW.js",
+    "installer/fix-2.1.2/payload/web/assets/PurchasePlanView-B-SGHkee.js",
+    "installer/fix-2.1.2/payload/web/assets/PurchasePlanView-DkQPeFCb.css",
+    "installer/fix-2.1.2/payload/web/assets/QualityReportView-Ce-6dUaL.css",
+    "installer/fix-2.1.2/payload/web/assets/QualityReportView-Dr3hL0yO.js",
+    "installer/fix-2.1.2/payload/web/assets/QualityView-BPiQGQWE.css",
+    "installer/fix-2.1.2/payload/web/assets/QualityView-DVr0x_sG.js",
+    "installer/fix-2.1.2/payload/web/assets/QuoteApplyView-BnLIJ0cl.js",
+    "installer/fix-2.1.2/payload/web/assets/QuoteApplyView-DmuABy4U.css",
+    "installer/fix-2.1.2/payload/web/assets/RejectionPolicyView-CasMYnw9.js",
+    "installer/fix-2.1.2/payload/web/assets/RejectionPolicyView-DnXwWaKd.css",
+    "installer/fix-2.1.2/payload/web/assets/RequirementsView-Dx-qPXx9.css",
+    "installer/fix-2.1.2/payload/web/assets/RequirementsView-TjhP7RSB.js",
+    "installer/fix-2.1.2/payload/web/assets/ResourceView-DxoFd4NG.js",
+    "installer/fix-2.1.2/payload/web/assets/ResourceView-nC8lZ-ca.css",
+    "installer/fix-2.1.2/payload/web/assets/RiskView-C6CsLBuM.css",
+    "installer/fix-2.1.2/payload/web/assets/RiskView-CenxpTvH.js",
+    "installer/fix-2.1.2/payload/web/assets/RolesView-Bi5Mi87W.css",
+    "installer/fix-2.1.2/payload/web/assets/RolesView-C9ZxG3WA.js",
+    "installer/fix-2.1.2/payload/web/assets/RulesView-BRA7GEY9.css",
+    "installer/fix-2.1.2/payload/web/assets/RulesView-DQ2MhbSo.js",
+    "installer/fix-2.1.2/payload/web/assets/SamplePurchaseView-D0vtKQVB.css",
+    "installer/fix-2.1.2/payload/web/assets/SamplePurchaseView-D3FFSz4T.js",
+    "installer/fix-2.1.2/payload/web/assets/SampleRequestView--UTW51oc.css",
+    "installer/fix-2.1.2/payload/web/assets/SampleRequestView-CKC7tqq1.js",
+    "installer/fix-2.1.2/payload/web/assets/SchemeView-CEab_6Of.css",
+    "installer/fix-2.1.2/payload/web/assets/SchemeView-kAJMbskh.js",
+    "installer/fix-2.1.2/payload/web/assets/ScoreView-D4K6BzkX.css",
+    "installer/fix-2.1.2/payload/web/assets/ScoreView-DNvWM6HN.js",
+    "installer/fix-2.1.2/payload/web/assets/SemanticTabs-Ba7Lyhtj.css",
+    "installer/fix-2.1.2/payload/web/assets/SemanticTabs-D3JkNEGp.js",
+    "installer/fix-2.1.2/payload/web/assets/SoftDeliverView-F7TAWMuy.js",
+    "installer/fix-2.1.2/payload/web/assets/SoftwareReleaseView-BIpcAuQ0.js",
+    "installer/fix-2.1.2/payload/web/assets/SoftwareReleaseView-RI4smC7X.css",
+    "installer/fix-2.1.2/payload/web/assets/SopView-DmcjK-Jn.css",
+    "installer/fix-2.1.2/payload/web/assets/SopView-DszE_Mjl.js",
+    "installer/fix-2.1.2/payload/web/assets/SupplierView-4HoMKirJ.js",
+    "installer/fix-2.1.2/payload/web/assets/SupplierView-ItYm9ZRv.css",
+    "installer/fix-2.1.2/payload/web/assets/SvgGantt-AxDp1ALg.css",
+    "installer/fix-2.1.2/payload/web/assets/SvgGantt-iC3aUKmf.js",
+    "installer/fix-2.1.2/payload/web/assets/SvgLine-BxTMAls4.css",
+    "installer/fix-2.1.2/payload/web/assets/SvgLine-LLjuxqPl.js",
+    "installer/fix-2.1.2/payload/web/assets/TenderView-BOUY9jX0.js",
+    "installer/fix-2.1.2/payload/web/assets/TenderView-DStY56s7.css",
+    "installer/fix-2.1.2/payload/web/assets/TodayView-B0l2geLq.css",
+    "installer/fix-2.1.2/payload/web/assets/TodayView-B8hUwxUr.js",
+    "installer/fix-2.1.2/payload/web/assets/TraceView-CdYeRhCJ.js",
+    "installer/fix-2.1.2/payload/web/assets/TraceView-kRCxVLY7.css",
+    "installer/fix-2.1.2/payload/web/assets/VersionView-BKi5JIgB.js",
+    "installer/fix-2.1.2/payload/web/assets/WbsView-BwjJk5yy.css",
+    "installer/fix-2.1.2/payload/web/assets/WbsView-EgSs8h-F.js",
+    "installer/fix-2.1.2/payload/web/assets/WorkflowFormShell-DkFnqK0W.js",
+    "installer/fix-2.1.2/payload/web/assets/WorkflowFormShell-DyNQEs-R.css",
+    "installer/fix-2.1.2/payload/web/assets/WorkOrderView-CZuwXc3s.js",
+    "installer/fix-2.1.2/payload/web/assets/xlsx-CbTSpprj.js",
+    "installer/fix-2.1.2/payload/web/index.html",
+    "installer/fix-2.1.2/payload-diff-manifest.json",
+    "installer/fix-2.1.2/prepare-payload.cjs",
+    "installer/fix-2.1.2/self-check-2.1.2.json",
+    "installer/fix-2.1.2/_probe/ca_crlf-cache/cacheIndex.txt",
+    "installer/fix-2.1.2/_probe/ca_crlf-cache/part1/output-info.ini",
+    "installer/fix-2.1.2/_probe/ca_crlf-SetupFiles/ca_crlf.msi",
+    "installer/fix-2.1.2/_probe/ca_crlf-SetupFiles/ca_crlf1.cab",
+    "installer/fix-2.1.2/_probe/ca_crlf.aip",
+    "installer/fix-2.1.2/_probe/ca_type3106.aip",
+    "installer/fix-2.1.2/_probe/ca_type34.aip",
+    "installer/fix-2.1.2/_probe/data-template/data/.keep",
+    "installer/fix-2.1.2/_probe/data-template/log/.keep",
+    "installer/fix-2.1.2/_probe/edits_folderops.aip",
+    "installer/fix-2.1.2/_probe/edits_lang.aip",
+    "installer/fix-2.1.2/_probe/edits_permanent.aip",
+    "installer/fix-2.1.2/_probe/edits_shortcuts.aip",
+    "installer/fix-2.1.2/_probe/enc_en-cache/cacheIndex.txt",
+    "installer/fix-2.1.2/_probe/enc_en-cache/part1/output-info.ini",
+    "installer/fix-2.1.2/_probe/enc_en-SetupFiles/enc_en.msi",
+    "installer/fix-2.1.2/_probe/enc_en-SetupFiles/enc_en1.cab",
+    "installer/fix-2.1.2/_probe/enc_en.aip",
+    "installer/fix-2.1.2/_probe/enc_en_payload.txt",
+    "installer/fix-2.1.2/_probe/enc_zh-cache/cacheIndex.txt",
+    "installer/fix-2.1.2/_probe/enc_zh-cache/part1/output-info.ini",
+    "installer/fix-2.1.2/_probe/enc_zh-SetupFiles/enc_zh.msi",
+    "installer/fix-2.1.2/_probe/enc_zh-SetupFiles/enc_zh1.cab",
+    "installer/fix-2.1.2/_probe/enc_zh.aip",
+    "installer/fix-2.1.2/_probe/enc_zh_payload.txt",
+    "installer/fix-2.1.2/_probe/lang_en.aip",
+    "installer/fix-2.1.2/_probe/lang_ja.aip",
+    "installer/fix-2.1.2/_probe/lang_zh.aip",
+    "installer/fix-2.1.2/_probe/pre_p1_en_pl2052-cache/cacheIndex.txt",
+    "installer/fix-2.1.2/_probe/pre_p1_en_pl2052-cache/part1/output-info.ini",
+    "installer/fix-2.1.2/_probe/pre_p1_en_pl2052-SetupFiles/pre_p1_en_pl2052.msi",
+    "installer/fix-2.1.2/_probe/pre_p1_en_pl2052-SetupFiles/pre_p1_en_pl20521.cab",
+    "installer/fix-2.1.2/_probe/pre_p1_en_pl2052.aip",
+    "installer/fix-2.1.2/_probe/pre_p1_en_pl2052_payload.txt",
+    "installer/fix-2.1.2/_probe/pre_p2_zh_pl2052-cache/cacheIndex.txt",
+    "installer/fix-2.1.2/_probe/pre_p2_zh_pl2052-cache/part1/output-info.ini",
+    "installer/fix-2.1.2/_probe/pre_p2_zh_pl2052-SetupFiles/pre_p2_zh_pl2052.msi",
+    "installer/fix-2.1.2/_probe/pre_p2_zh_pl2052-SetupFiles/pre_p2_zh_pl20521.cab",
+    "installer/fix-2.1.2/_probe/pre_p2_zh_pl2052.aip",
+    "installer/fix-2.1.2/_probe/pre_p2_zh_pl2052_payload.txt",
+    "installer/fix-2.1.2/_probe/pre_p3_zh_exe-cache/cacheIndex.txt",
+    "installer/fix-2.1.2/_probe/pre_p3_zh_exe-cache/part1/output-info.ini",
+    "installer/fix-2.1.2/_probe/pre_p3_zh_exe-cache/part1/pre_p3_zh_exe1.cab",
+    "installer/fix-2.1.2/_probe/pre_p3_zh_exe-SetupFiles/pre_p3_zh_exe.exe",
+    "installer/fix-2.1.2/_probe/pre_p3_zh_exe.aip",
+    "installer/fix-2.1.2/_probe/pre_p3_zh_exe_payload.txt",
+    "installer/fix-2.1.2/_probe/probe-build.cjs",
+    "installer/fix-2.1.2/_probe/probe-build.json",
+    "installer/fix-2.1.2/_probe/probe-ca-crlf.cjs",
+    "installer/fix-2.1.2/_probe/probe-ca-crlf.json",
+    "installer/fix-2.1.2/_probe/probe-def02-preflight.cjs",
+    "installer/fix-2.1.2/_probe/probe-def02-preflight.json",
+    "installer/fix-2.1.2/_probe/probe-discovery.cjs",
+    "installer/fix-2.1.2/_probe/probe-discovery.json",
+    "installer/fix-2.1.2/_probe/probe-msi.cjs",
+    "installer/fix-2.1.2/_probe/probe-msi.json",
+    "installer/MOFENG-RDP-Setup-2.1.2.exe"
+  ],
+  "createdFilesUnderProbe": 56,
+  "createdFilesUnderPayloadCopy": 212,
+  "encodingEvidence": {
+    "generatedAt": "2026-12-03T01:12:38.608Z",
+    "assetId": "MOFENG-RDP-ENCODING-EVIDENCE-2.1.2",
+    "releaseCaveat": "内测 / 演示版，未达正式生产发布门槛",
+    "watermark": "供参考 · 不替代人工放行 / 确认",
+    "purpose": "澄清 EXE 内 DEL×4 命中为 LZMA 压缩字节巧合，确立 MSI 表流才是 codepage 判据，并给出 2.1.2 产物级中文 GBK 直接证据",
+    "method": "纯 Node 只读字节扫描（UTF-8 / UTF-16LE / GBK(936) / DEL×4）；不实机安装、不解码 MSI、不改任何 EXE/MSI",
+    "exes": [
+      {
+        "rel": "installer/MOFENG-RDP-Setup-2.1.0.exe",
+        "exists": true,
+        "bytes": 39330607,
+        "container": "EXE(LZMA-compressed)",
+        "gbk": 0,
+        "del4": 22,
+        "utf16le": 4,
+        "utf8": 0
+      },
+      {
+        "rel": "installer/MOFENG-RDP-Setup-2.1.1.exe",
+        "exists": true,
+        "bytes": 39330643,
+        "container": "EXE(LZMA-compressed)",
+        "gbk": 0,
+        "del4": 22,
+        "utf16le": 4,
+        "utf8": 0
+      },
+      {
+        "rel": "installer/MOFENG-RDP-Setup-2.1.2.exe",
+        "exists": true,
+        "bytes": 39316216,
+        "container": "EXE(LZMA-compressed)",
+        "gbk": 6,
+        "del4": 15,
+        "utf16le": 4,
+        "utf8": 0
+      }
+    ],
+    "msis": [
+      {
+        "rel": "installer/fix-2.1.2/MOFENG-RDP-2.1.2-codepage-SetupFiles/MOFENG-RDP-2.1.2-codepage.msi",
+        "exists": true,
+        "bytes": 842240,
+        "container": "MSI(CFB table streams)",
+        "gbk": 4,
+        "del4": 5,
+        "utf16le": 0,
+        "utf8": 0
+      },
+      {
+        "rel": "installer/fix-2.1.2/_probe/enc_en-SetupFiles/enc_en.msi",
+        "exists": true,
+        "bytes": 830976,
+        "container": "MSI(CFB table streams)",
+        "gbk": 0,
+        "del4": 10,
+        "utf16le": 0,
+        "utf8": 0
+      },
+      {
+        "rel": "installer/fix-2.1.2/_probe/enc_zh-SetupFiles/enc_zh.msi",
+        "exists": true,
+        "bytes": 821248,
+        "container": "MSI(CFB table streams)",
+        "gbk": 5,
+        "del4": 5,
+        "utf16le": 0,
+        "utf8": 0
+      }
+    ],
+    "conclusion": {
+      "del4OnExeIsCompressionNoise": true,
+      "del4NoiseArgument": "2.1.0/2.1.1 EXE 的 DEL×4 命中(22/22) 均 >= 2.1.2 的 15；若 DEL×4 代表中文退化，中文最正常的旧版反而应最低，故其在 EXE 压缩容器内只是字节巧合，不作判据",
+      "authoritativeCriterion": "MSI 表流 _StringPool codepage（probe-msi.json 纯 Node CFB 精确解析：enc_en=1252 / enc_zh=936）；快速判据为 GBK 品牌字节命中>0 <=> 936",
+      "gbkBrandEnteredFinalProduct": true,
+      "gbkArgument": "2.1.0/2.1.1 EXE 内 GBK 品牌命中 0/0，2.1.2 为 6：-lang zh 让中文品牌以 GBK 字节真实进入单文件 EXE，是 DEF-02 修复的产物级直接证据",
+      "msiTableStreamMatchesZh936": true,
+      "msiArgument": "2.1.2 旁证 MSI GBK=4/DEL4=5 与 enc_zh.msi 的 5/5 一致，与 enc_en.msi 的 0/10 形成对照",
+      "residualDisclosure": "zh 项目 MSI 内仍有 DEL×4 残留命中（旁证 MSI=5、enc_zh=5），系部分 UI/字符串池条目；DEF-02 仍如实判「部分修」，ARP DisplayName 实机呈现交 QA 核销",
+      "notACompletionClaim": "本证据只证明编码层从 1252 翻到 936、中文品牌字节进入产物，不宣称 ARP/快捷方式名实机一定正确显示"
+    },
+    "writeTarget": "installer/fix-2.1.2/self-check-2.1.2.json（本轮新建的自有产物，非既有资产）",
+    "deliveryExeShaUnchanged": true,
+    "note": "本步骤在 build-setup-2.1.2.cjs 完工守卫校验之后执行，只给自建报告补充只读扫描结论；不重跑 build、不触碰任何既有资产、不改变零改写结论"
+  }
+}

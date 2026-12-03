@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-02T16:57:04.039Z",
+  "brand": "魔程化解",
+  "productNameReadback": "魔程化解",
+  "baseHasProjectSummaryComponent": false,
+  "finalConfigBuildExit": 3758162020,
+  "builtFiles": [],
+  "msiScan": [],
+  "exeScan": [],
+  "summarySchemaRejected": [],
+  "summarySchemaLegal": [
+    "Title",
+    "Subject",
+    "Author",
+    "Keywords",
+    "Comments",
+    "Template",
+    "LastAuthor",
+    "RevisionNumber",
+    "PageCount",
+    "WordCount",
+    "CharCount",
+    "CreatingApp",
+    "LastSavedBy"
+  ],
+  "schemaTrace": [
+    {
+      "pass": 0,
+      "exit": 4294967295,
+      "badName": null,
+      "remaining": 13
+    }
+  ],
+  "titledMsiScan": null,
+  "note": "纯 Node 二进制只读扫描；不调用 MSI API、不安装、不改系统状态。"
+}

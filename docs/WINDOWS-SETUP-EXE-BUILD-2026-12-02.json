@@ -1,0 +1,288 @@
+{
+  "schemaVersion": "1.0",
+  "assetId": "WINDOWS-SETUP-EXE-BUILD-2026-12-02",
+  "verdict": "SETUP_EXE_REAL_BUILD_VERIFIED_QA_INDEPENDENT",
+  "generatedAt": "2026-12-02T13:33:54Z",
+  "generatedAtLocal": "2026-12-02 21:33:54 +0800",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "releaseCaliber": "内测 / 演示版，未达正式生产发布门槛",
+  "userAuthorization": {
+    "raw": "继续完成SETUP打包，电脑安装了打包软件。",
+    "interpretedScope": "真实产出 Setup.exe 二进制；沿用既有项目铁律",
+    "explicitlyExcluded": [
+      "修复 QA 发现的 2 项重要问题（属新实施，须另起一轮逐项书面授权）",
+      "git add / commit / push",
+      "append docs/DECISION-LIST.md 主索引",
+      "改写 installer/MOFENG-RDP.iss / build-setup.bat / payload / 历史证据 / 演示数据",
+      "任何外部传输（联网下载工具链或依赖）",
+      "实机双击安装测试"
+    ],
+    "note": "后台通知 / 团队成员消息 / 系统事件 ≠ 用户授权"
+  },
+  "expertTeam": {
+    "teamName": "software-mofeng-setup-exe",
+    "workflow": "快速模式（TeamCreate → 工程师实现 → QA 独立验收 → 主理人汇总）",
+    "members": [
+      { "role": "工程师", "agentId": "software-engineer", "task": "#1 用 Advanced Installer 19.1 真实编译产出 MOFENG-RDP-Setup-2.1.0.exe", "status": "completed" },
+      { "role": "QA工程师", "agentId": "software-qa-engineer", "task": "#2 独立验收 exe 真实性与零污染", "status": "completed" },
+      { "role": "主理人", "agentId": "team-lead", "task": "#3 落盘独立证据、终检、登记记忆、汇总", "status": "completed" }
+    ],
+    "leadPrinciple": "成员结论为准；跨成员信息流经主理人中转；主理人不代写成员专业产出"
+  },
+  "toolchain": {
+    "installedSoftware": "Advanced Installer 19.1 (Caphyon)",
+    "registryEvidence": "HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Inno Setup 6_is1 absent; Advanced Installer 19.1 | ver=19.1 | loc=C:\\Program Files (x86)\\Caphyon\\Advanced Installer 19.1\\",
+    "compiler": "C:\\Program Files (x86)\\Caphyon\\Advanced Installer 19.1\\bin\\x86\\AdvancedInstaller.com",
+    "compilerBytes": 163808,
+    "compilerMtime": "2022-01-20 12:11",
+    "innoSetupISCC": false,
+    "sevenZipSfx": false,
+    "nsisMakensis": false,
+    "sevenZa": false,
+    "licenseRegistryValueNames": ["Advanced Installer Path", "Advanced Installer 19.1", "InstallRoot", "Version"],
+    "licenseSerialFound": false,
+    "buildCapabilityProven": true,
+    "criticalDisclosure": "用户安装的打包软件是 Advanced Installer，不是 Inno Setup 6。既有 installer/MOFENG-RDP.iss 为 Inno Setup 专用脚本格式，Advanced Installer 无法编译；按 append-only 铁律该 .iss 严禁改写。本轮改用新建独立 .aip 项目完成编译，属于工具链适配而非既有资产复用。",
+    "cliCapabilities": {
+      "newproject": "AdvancedInstaller.com /newproject <aip> [-type project_type] [-lang] [-overwrite]",
+      "edit": "AdvancedInstaller.com /edit <aip> <command>（60+ 命令，含 SetVersion/SetPackageName/AddFile/AddFolder/NewShortcut/NewEnvironment/SetProperty/SetOutputType/SetPackageType）",
+      "execute": "AdvancedInstaller.com /execute <aip> <command_file> [-nofail]",
+      "build": "AdvancedInstaller.com /build <aip>",
+      "setOutputTypeValues": ["MsiInside", "MsiOutside", "ExeInside", "ExeOutside", "WebInstaller"],
+      "setPackageTypeValues": ["x86", "x64", "Intel64"],
+      "projectTypeProbe": {
+        "valid": ["professional", "enterprise", "architect", "patch", "express"],
+        "invalid": ["simple", "java", "msi", "msix"],
+        "note": "patch 项目不支持 SetOutputType；默认项目类型（不带 -type）设置 ExeInside 会报 Project Upgrade Required (EXIT=-536805276)。本轮采用 -type professional。"
+      }
+    }
+  },
+  "feasibilityProbe": {
+    "location": "%TEMP%\\mofeng-ai-probe-20261202（系统临时目录，零项目污染，未落任何项目资产）",
+    "purpose": "在正式实施前证明 Advanced Installer 命令行 build 通路与单文件 EXE 输出能力真实可用，避免团队在不确定环境下空转",
+    "steps": [
+      { "step": 1, "cmd": "/newproject probe.aip -overwrite", "exit": 0, "result": "probe.aip 12355 B" },
+      { "step": 2, "cmd": "/build probe.aip", "exit": 0, "result": "Building package: probe.msi; Build finished successfully; probe.msi 829440 B" },
+      { "step": 3, "cmd": "/edit probe.aip /SetOutputType ExeInside", "exit": -536805276, "result": "Project Upgrade Required（默认项目类型不支持 EXE 输出）" },
+      { "step": 4, "cmd": "/newproject t_professional.aip -type professional -overwrite", "exit": 0, "result": "OK" },
+      { "step": 5, "cmd": "/edit t_professional.aip /SetOutputType ExeInside", "exit": 0, "result": "OK" },
+      { "step": 6, "cmd": "/build t_professional.aip", "exit": 0, "result": "Creating EXE file; Build finished successfully; t_professional.exe 4517208 B; PE magic MZ" }
+    ],
+    "conclusion": "技术路径 100% 打通：-type professional + /SetOutputType ExeInside + /build 真实产出单文件 PE EXE"
+  },
+  "build": {
+    "projectFile": "installer/advanced-installer/MOFENG-RDP.aip",
+    "projectBytes": 70369,
+    "projectType": "professional",
+    "outputType": "ExeInside（.aip 落地字段 InstallationType=\"4\" FilesInsideExe=\"true\"）",
+    "packageType": "x64（.aip 落地字段 MsiPackageType=\"x64\"）",
+    "productName": "魔程化解",
+    "productVersion": "2.1.0",
+    "appDir": "[ProgramFiles64Folder]MOFENG-RDP",
+    "editCommands": {
+      "engineerNarrative": 26,
+      "buildReportJson": 25,
+      "disclosure": "工程师叙述称 26 条 /edit，build-report.json 实测 editCommands=25，两者差 1；未擅自统一，如实登记为叙述/报告口径差异（提示级）"
+    },
+    "shortcuts": 5,
+    "uninstallRetainedDirs": ["CommonAppDataFolder\\MOFENG-RDP\\data", "CommonAppDataFolder\\MOFENG-RDP\\log"],
+    "buildScript": "installer/advanced-installer/build-setup-ai.cjs",
+    "buildScriptBytes": 19583,
+    "buildScriptStyle": "纯 Node child_process.execFileSync 直调编译器绝对路径；windowsHide:true；不 cmd 中转、不启 GUI、不联网、不执行 git 操作",
+    "attempts": [
+      { "n": 1, "exit": 3758162020, "message": "Failed to localize one or more elements in the EXE bootstrapper ... GetLastError() returned: 系统无法打开指定的设备或文件。" },
+      { "n": 2, "exit": 3758162020, "message": "Failed to localize one or more elements in the EXE bootstrapper ... GetLastError() returned: 拒绝访问。" },
+      { "n": 3, "exit": 0, "message": "Creating CAB file(s) → Creating MSI database → Writing Summary Information → Creating EXE file → Build finished successfully." }
+    ],
+    "failureRootCause": "Advanced Installer EXE bootstrapper 偶发文件锁（%TEMP% 对照探测亦复现同类偶发失败）；脚本内有限重试（最多 3 次、间隔 1500ms、逐次记录原文），不换路径、不换命令、不绕过、不静默降级成 MSI",
+    "rawOutput": "installer/advanced-installer/MOFENG-RDP-SetupFiles/MOFENG-RDP.exe",
+    "rawOutputSha256": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+    "rawOutputIdenticalToFinal": true,
+    "buildReport": "installer/advanced-installer/build-report.json",
+    "buildReportBytes": 17064
+  },
+  "finalExe": {
+    "path": "installer/MOFENG-RDP-Setup-2.1.0.exe",
+    "bytes": 39330607,
+    "sha256": "bcd7505242b27d1018392846e802f3a760a9561aa2f371594c71129e71179462",
+    "pe": {
+      "header2Bytes": "MZ",
+      "headerHex": "4d5a",
+      "e_lfanew": "0x118",
+      "peSignature": "50450000",
+      "machine": "0x14c (i386)",
+      "numberOfSections": 5,
+      "optionalMagic": "0x10b (PE32)",
+      "sections": [".text", ".rdata", ".data", ".rsrc", ".reloc"],
+      "maxSectionRawEnd": 3053056,
+      "overlayBytes": 36277551,
+      "utf16BrandHits": 4
+    },
+    "antiFake": {
+      "notZip": true,
+      "notOleMsi": true,
+      "notPlaceholder": true,
+      "compiledByAdvancedInstaller": true,
+      "note": "非 zip 改名、非 MSI/OLE 改名、非占位文件；由 /build 真实产出"
+    },
+    "installTested": false,
+    "exePayloadListing": {
+      "status": "未核验",
+      "reason": "无法从 EXE 本体解包列出内含载荷清单（全文件搜 MSCF/OLE/PK/7z 特征均为 0 命中，MSI/CAB 被压缩内嵌）",
+      "indirectEvidenceOnly": true,
+      "prohibition": "严禁声称「EXE 内含 211/213 个文件」；211/213 仅对应 .aip / CAB / 磁盘载荷链"
+    }
+  },
+  "payloadChain": {
+    "cab": {
+      "path": "installer/advanced-installer/MOFENG-RDP-cache/part1/MOFENG-RDP1.cab",
+      "bytes": 34790889,
+      "magic": "MSCF",
+      "version": "1.3",
+      "cFolders": 1,
+      "cFilesHeader": 213,
+      "coffFiles": 44,
+      "dataStart": 8579,
+      "traversalByHeader": 213,
+      "traversalByDataBoundary": 213,
+      "terminalEqualsDataStart": true
+    },
+    "outputInfoIni": { "path": "installer/advanced-installer/MOFENG-RDP-cache/part1/output-info.ini", "bytes": 74356, "sections": 216, "seq": 213, "src": 213, "doublePayloadLayer": 0, "keepPlaceholders": 2 },
+    "diskPayloadFiles": 211,
+    "keepPlaceholders": 2,
+    "total": 213,
+    "aipFileNameEntries": 213,
+    "aipSourcePathEntries": 216,
+    "aipSourcePathBreakdown": "211 payload + 2 keep + 3 <AI_CUSTACTS> DLL（非载荷，合理）",
+    "noExtraPayloadDirLayer": true,
+    "shortcutTargetsExisting": "4/4",
+    "crossCheck": "213 = CAB header = 两种独立 CFFILE 遍历 = output-info.ini Seq/Src = .aip FileName = 211 磁盘文件 + 2 keep（五重互证）",
+    "nameNormalization": "CAB 内文件名被规范化（去连字符/去前导点/去重加后缀），如 STARTPORTABLE.bat、initruntime.ps1、auditT1001.json、keep/keep_1；比对时未因命名差异误判缺失"
+  },
+  "qaVerification": {
+    "mode": "独立、纯只读、所有数字自行重测，不采信工程师自检报告",
+    "gradeA": "PASS · EXE 二进制真实性",
+    "gradeB": "PASS · 载荷链一致性",
+    "gradeC": "PASS · 构建脚本静态审查（确认未执行）",
+    "gradeD": "PASS · 报告自一致性",
+    "gradeE": "PASS · 零污染与治理口径",
+    "gradeF": "5 项已知限制均核实属实",
+    "blocking": 0,
+    "important": 2,
+    "advisory": 7,
+    "noFakeExe": true,
+    "noSilentMsiDowngrade": true,
+    "collectorZeroWriteProven": "三个 --check-only 采集器运行前后两次复核 git status / 5 守卫 sha / evidence 6 份 / DEPLOY 19 / 12.22=0 / EXE sha / HEAD 全部不变",
+    "conclusion": "产物真实性成立；建议可对外宣布「Setup.exe 已真实产出」，但措辞必须限定内测/演示版并同时披露边界；2 项重要问题列为放行前需用户确认"
+  },
+  "zeroPollution": {
+    "gitStatus": "## main...origin/main [ahead 3]",
+    "aheadBehind": "3 0",
+    "head": "0625eef",
+    "originMain": "df7cc30",
+    "staged": 0,
+    "guardedBaselinesUnchanged": [
+      "server/data/state-T-1001.json = 85af15a8c8e8a92fd5985303072116a53cf5f66d99c44d160a689af1759a3b4f",
+      "server/data/audit-T-1001.json = 3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5",
+      "docs/README.md = 075751a74f300bac25efc2b15018471593fffbe9dad39fb250f742e84ba892a2",
+      "docs/DECISION-LIST.md = 922b67ebf53bb69a41596e5fe3d2684c81d327c88df04b9e6f7030aef16daf98",
+      "docs/DEPLOYMENT.md = 3be39715ca029fd0a8de600c087437fabab225d78bd9d4c2540c8f4064324336"
+    ],
+    "evidenceChainUnchanged": [
+      "docs/DEPLOY-EVIDENCE-CHAIN-2026-11-27.json = 1ec190427f18a56818892a08508d5a658be163c7bf1f00ac01773bb0e7470544",
+      "docs/DEPLOY-GATE-ISOLATED-2026-11-26.json = 7745733dcccc1c2ae99e9826ab0139562294b57621f8abfebf969393a0a15003"
+    ],
+    "jsonCountAll": 19,
+    "jsonCountScanDomain": 17,
+    "has1222": 0,
+    "decisionListAppended": false,
+    "installerEvidenceCount": 6,
+    "installerEvidenceSha": {
+      "PAYLOAD-MANIFEST-2026-12-01.json": "dd71279c1cdc027b661c95b63e44d6622aa8fda3b85307c1cfcbf781e7c0ac44",
+      "PORTABLE-BUILD-2026-12-01.json": "1f84ca6793ee382bd3ddcb99bcc1b5219b11308170dd48f3c89ba0db54f4d150",
+      "SETUP-BUILD-VERDICT-2026-12-01.json": "17c6c1798efd137bbde7deeefe99ce32bd1aca2d7681f74b9cee92830073250d",
+      "SETUP-CONSISTENCY-2026-12-02.json": "2677f771fcb6574ef622f58970014a421115c08cf081293569ba912f317d0417",
+      "SETUP-DRYRUN-2026-12-01.json": "deae8fb3b8d7551dece99de76ca3dd1b3bba41edd233ac5dd0308ba1e2a91200",
+      "TOOLCHAIN-PROBE-2026-12-01.json": "477d2f44899e8c8d4680c6d5cece0fba0baba668f1335e48327295b62f9c8f6b"
+    },
+    "issUnchanged": "47e3a915f2123aed7991e6531e8a3f83763fcd0027b857794ac21a369440bfcb",
+    "buildSetupBatUnchanged": "5c7453818a97f4ae6a6f9e0fef8db2313eef09cb6559121fb38af0f2ff4591c5",
+    "authorityCollectors": {
+      "auth-ballot-verdict.cjs": "AUTH_BALLOT_RECORDED_NO_IMPLEMENTATION · 12/12 + 9/9",
+      "assessment-gap-verdict.cjs": "ASSESSMENT_GAP_APPEND_ONLY_VERIFIED · 12/12 + 9/9",
+      "verify-consistency.cjs": "SETUP_DELIVERABLES_CROSS_SCRIPT_CONSISTENCY_VERIFIED_PROBE_SENSITIVE · 16/16"
+    },
+    "gitAddCommitPush": false,
+    "externalTransfer": false
+  },
+  "findings": [
+    {
+      "id": "IMP-01",
+      "severity": "重要",
+      "title": "配置/数据目录三处分叉 + Program Files 写权限风险",
+      "detail": "START-PORTABLE.bat 设 MOFENG_CFG_DIR=%PARENT%\\MOFENG-RDP-Data（安装目录父目录，通常 C:\\Program Files\\MOFENG-RDP-Data）；「启动服务」快捷方式直指 start.bat（未定义该变量 → %ProgramData%\\MOFENG-RDP）；.aip 预设并「卸载保留」的 data/log 又在 CommonAppDataFolder\\MOFENG-RDP。两个入口可能写入两套不同的 .env / 数据目录，卸载保留目录未必是实际数据目录；且 START-PORTABLE.bat 自称 no admin required，与安装到 Program Files 的语义不匹配。",
+      "evidenceType": "静态代码推演，未实机安装验证",
+      "status": "已披露，本轮未修复（待用户逐项授权）"
+    },
+    {
+      "id": "IMP-02",
+      "severity": "重要",
+      "title": "无 [Run] 等价 CustomAction，安装后不自动初始化/启动/开浏览器；卸载不自动停服",
+      "detail": ".aip MsiCustActComponent 22 行全为 AI_*/SET_* 内置动作，non_builtin_actions=[]、run_like_lines=[]。原 .iss [Run] 4 项（init-runtime.ps1 生成凭据 / 可选 -ImportSeed / start.bat 启服务 / shellexec 打开 http://localhost:8080/）与 [UninstallRun] stop.bat 均无等价物。补偿链路：桌面/开始菜单「魔程化解」快捷方式指向 START-PORTABLE.bat → call tools\\start.bat，首启会自动 init-runtime.ps1 -ImportSeed 生成 .env + 导 seed、启动 API/Web 并打开浏览器，故功能未丢失，只是从「安装后自动」变成「用户首次双击时自动」。行为变化：seed 从可选/默认关变为首次无条件 -ImportSeed。",
+      "evidenceType": ".aip 静态解析 + 脚本链路推演",
+      "status": "已披露，本轮未修复（待用户逐项授权）"
+    },
+    { "id": "ADV-01", "severity": "提示", "title": "x86 bootstrapper (Machine=0x14c) + x64 内嵌 MSI；业界常规做法，x64 目标机理论可装，32 位目标机行为未验证" },
+    { "id": "ADV-02", "severity": "提示", "title": "EXE 内含载荷清单未从本体解包核验（status=未核验），严禁编造 211/213 为 EXE 内已清点" },
+    { "id": "ADV-03", "severity": "提示", "title": "字面口径差异：报告写 ExeInside/x64（命令行参数名），.aip 落地为 FilesInsideExe=\"true\"/MsiPackageType=\"x64\"，语义等价" },
+    { "id": "ADV-04", "severity": "提示", "title": "build-report.json PE 信息仅 MZ/4d5a，未记 e_lfanew/Machine/NumberOfSections（由 QA 实测补证）；createdFiles=9 vs 实际 10 未跟踪项，差 1 为报告自身，自洽" },
+    { "id": "ADV-05", "severity": "提示", "title": "新 EXE 未被 .gitignore 排除（不会漏提交），但 39 MB 二进制入库需用户决策；10 个未跟踪项尚未提交" },
+    { "id": "ADV-06", "severity": "提示", "title": "seed 导入行为从「可选/默认关」变为「首次无条件」；[UninstallRun] 缺失" },
+    { "id": "ADV-07", "severity": "提示", "title": "data-template 的 data/log（ProgramData）与主快捷方式实际写入目录不一致，「卸载保留」可能保的不是实际数据目录" },
+    { "id": "ADV-08", "severity": "提示", "title": "叙述/报告口径差异：工程师称 26 条 /edit，build-report.json 实测 editCommands=25，差 1，未擅自统一" }
+  ],
+  "boundaries": [
+    "未做实机双击安装测试（已披露的验收边界，非缺陷）；「可安装」尚未被运行时证明",
+    "未从 EXE 本体解包列出内含载荷清单",
+    "安装后不会自动初始化/启动/开浏览器，需用户手动双击一次快捷方式",
+    "32 位 bootstrapper + x64 内嵌 MSI；32 位目标机行为未验证",
+    "Setup.exe 为真实 PE 安装包，但发布口径恒为内测/演示版，未达正式生产发布门槛",
+    "QA 发现的 2 项重要问题为静态推演风险，未经实机验证，不得当作既成故障",
+    "本轮未重跑六门禁（未改 app/src），仅复跑 3 个 --check-only 只读采集器"
+  ],
+  "noImplementation": {
+    "itemsRepaired": 0,
+    "gateReruns": 0,
+    "collectorCheckOnlyReruns": 3,
+    "decisionListAppended": false,
+    "gitAddCommitPush": false,
+    "externalTransfer": false,
+    "existingAssetsRewritten": 0,
+    "reason": "修复 IMP-01/IMP-02 属新实施，会改动 .aip 与构建脚本、需重编译并改变 EXE sha256 基线；须另起一轮逐项书面授权，本轮零实施、不翻盘"
+  },
+  "pendingAuthorization": [
+    "实机静默安装 + 卸载回归（验证 IMP-01/IMP-02 及可安装性）",
+    "用 7za / Advanced Installer 解包核验 EXE 内含清单",
+    "统一快捷方式入口或统一 MOFENG_CFG_DIR，消除配置目录分叉（IMP-01）",
+    "补 [Run] 等价自定义动作，或在使用指南明确「首次需手动启动一次」（IMP-02）",
+    "10 个新增文件（含 39 MB EXE）是否纳入 git；需单独点单",
+    "Host 放行后单次 push（ahead 3）",
+    "沿用：5 项外部依赖 / 9 项已书面授权零实施 / 不 append 主索引"
+  ],
+  "deliverables": [
+    "installer/MOFENG-RDP-Setup-2.1.0.exe",
+    "installer/advanced-installer/MOFENG-RDP.aip",
+    "installer/advanced-installer/build-setup-ai.cjs",
+    "installer/advanced-installer/build-report.json",
+    "installer/advanced-installer/MOFENG-RDP-SetupFiles/MOFENG-RDP.exe",
+    "installer/advanced-installer/MOFENG-RDP-cache/part1/MOFENG-RDP1.cab",
+    "installer/advanced-installer/MOFENG-RDP-cache/part1/output-info.ini",
+    "installer/advanced-installer/MOFENG-RDP-cache/cacheIndex.txt",
+    "installer/advanced-installer/data-template/data/.keep",
+    "installer/advanced-installer/data-template/log/.keep",
+    "docs/WINDOWS-SETUP-EXE-BUILD-2026-12-02.md",
+    "docs/WINDOWS-SETUP-EXE-BUILD-2026-12-02.json",
+    "deploy/setup-exe-verdict.cjs",
+    "installer/evidence/SETUP-EXE-VERDICT-2026-12-02.json"
+  ]
+}

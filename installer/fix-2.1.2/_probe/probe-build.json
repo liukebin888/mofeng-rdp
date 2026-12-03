@@ -1,0 +1,457 @@
+{
+  "generatedAt": "2026-12-02T23:00:45.361Z",
+  "assetId": "MOFENG-RDP-PROBE-BUILD-2.1.2",
+  "releaseCaveat": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "compiler": "C:\\Program Files (x86)\\Caphyon\\Advanced Installer 19.1\\bin\\x86\\AdvancedInstaller.com",
+  "brand": "魔程化解",
+  "sections": {
+    "A_diff": {
+      "folderOps": {
+        "added": [],
+        "removed": []
+      },
+      "permanent": {
+        "added": [
+          "<ROW Component=\"keep\" ComponentId=\"{AF85791E-38BB-40BC-9468-0D0DF87FAE3F}\" Directory_=\"data_Dir\" Attributes=\"16\" KeyPath=\"keep\" Type=\"0\"/>",
+          "<ROW Component=\"keep_1\" ComponentId=\"{9F472E67-23F8-4DBE-8567-22C61E6AAAEB}\" Directory_=\"log_Dir\" Attributes=\"16\" KeyPath=\"keep_1\" Type=\"0\"/>"
+        ],
+        "removed": [
+          "<ROW Component=\"keep\" ComponentId=\"{AF85791E-38BB-40BC-9468-0D0DF87FAE3F}\" Directory_=\"data_Dir\" Attributes=\"0\" KeyPath=\"keep\" Type=\"0\"/>",
+          "<ROW Component=\"keep_1\" ComponentId=\"{9F472E67-23F8-4DBE-8567-22C61E6AAAEB}\" Directory_=\"log_Dir\" Attributes=\"0\" KeyPath=\"keep_1\" Type=\"0\"/>"
+        ]
+      }
+    },
+    "B_encoding": [
+      {
+        "lang": "en",
+        "cmds": [
+          {
+            "label": "/newproject -lang en",
+            "args": [
+              "/newproject",
+              "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\enc_en.aip",
+              "-type",
+              "professional",
+              "-lang",
+              "en",
+              "-overwrite"
+            ],
+            "exit": 0
+          },
+          {
+            "label": "ProductName",
+            "args": [
+              "/SetProperty",
+              "ProductName=魔程化解"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "ProductVersion",
+            "args": [
+              "/SetVersion",
+              "2.1.2"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "AddFile",
+            "args": [
+              "/AddFile",
+              "APPDIR",
+              "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\enc_en_payload.txt"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "NewShortcut",
+            "args": [
+              "/NewShortcut",
+              "-name",
+              "魔程化解",
+              "-dir",
+              "DesktopFolder",
+              "-target",
+              "APPDIR\\enc_en_payload.txt"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "SetOutputType MsiOutside",
+            "args": [
+              "/SetOutputType",
+              "MsiOutside"
+            ],
+            "exit": 0,
+            "out": ""
+          }
+        ],
+        "productNameReadback": {
+          "exit": 0,
+          "value": "魔程化解"
+        },
+        "productLanguageReadback": {
+          "exit": 0,
+          "value": "1033"
+        },
+        "aipBrandScan": {
+          "bytes": 13237,
+          "sha256": "58a0bb0a4c3f63437e865876246b8d3f6180b982838adb73e7b8fcd28edeb80e",
+          "encodingHits": {
+            "utf8": {
+              "label": "UTF-8",
+              "hex": "e9ad94e7a88be58c96e8a7a3",
+              "hits": 2
+            },
+            "utf16le": {
+              "label": "UTF-16LE",
+              "hex": "549b0b7a1653e389",
+              "hits": 0
+            },
+            "gbk": {
+              "label": "GBK(936)",
+              "hex": "c4a7b3ccbbafbde2",
+              "hits": 0
+            },
+            "del4": {
+              "label": "DEL×4",
+              "hex": "7f7f7f7f",
+              "hits": 0
+            },
+            "q4": {
+              "label": "'?'×4",
+              "hex": "3f3f3f3f",
+              "hits": 0
+            },
+            "sub4": {
+              "label": "SUB×4",
+              "hex": "1a1a1a1a",
+              "hits": 0
+            }
+          },
+          "xmlUtf8BrandAttributeHits": 0,
+          "hasRequestedExecutionLevel": false,
+          "manifestLevel": null
+        },
+        "aipXmlDeclaration": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>",
+        "aipDocumentHead": "<DOCUMENT Type=\"Advanced Installer\" CreateVersion=\"19.1\" version=\"19.1\" Modules=\"professional\" RootPath=\".\" Language=\"en\" Id=\"{B961F3FA-D789-4F4A-A47B-2F6484D68FEB}\">",
+        "aipShortcutRows": [
+          "<ROW Shortcut=\"_\" Directory_=\"DesktopFolder\" Name=\"魔程化解\" Component_=\"enc_en_payload.txt\" Target=\"[#enc_en_payload.txt]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>"
+        ],
+        "buildAttempts": [
+          {
+            "attempt": 1,
+            "exit": 0,
+            "tail": " \nChecking builds status \nBuild required. \n\n[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\enc_en-SetupFiles\\enc_en.msi \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nCreating CAB file(s) \nCreating MSI database \nWriting Summary Information \nValidating MSI \n \nTotal build time: 1 sec.\n \nBuild finished successfully.\n"
+          }
+        ],
+        "buildOk": true,
+        "msiFiles": [
+          {
+            "file": "enc_en-SetupFiles/enc_en.msi",
+            "bytes": 830976,
+            "sha256": "4bfb3544b232233954653495d87d9ffecfb97d12bcc715318d27b332b1523cd7",
+            "encodingHits": {
+              "utf8": {
+                "label": "UTF-8",
+                "hex": "e9ad94e7a88be58c96e8a7a3",
+                "hits": 0
+              },
+              "utf16le": {
+                "label": "UTF-16LE",
+                "hex": "549b0b7a1653e389",
+                "hits": 0
+              },
+              "gbk": {
+                "label": "GBK(936)",
+                "hex": "c4a7b3ccbbafbde2",
+                "hits": 0
+              },
+              "del4": {
+                "label": "DEL×4",
+                "hex": "7f7f7f7f",
+                "hits": 10
+              },
+              "q4": {
+                "label": "'?'×4",
+                "hex": "3f3f3f3f",
+                "hits": 0
+              },
+              "sub4": {
+                "label": "SUB×4",
+                "hex": "1a1a1a1a",
+                "hits": 0
+              }
+            },
+            "xmlUtf8BrandAttributeHits": 0,
+            "hasRequestedExecutionLevel": true,
+            "manifestLevel": null
+          }
+        ]
+      },
+      {
+        "lang": "zh",
+        "cmds": [
+          {
+            "label": "/newproject -lang zh",
+            "args": [
+              "/newproject",
+              "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\enc_zh.aip",
+              "-type",
+              "professional",
+              "-lang",
+              "zh",
+              "-overwrite"
+            ],
+            "exit": 0
+          },
+          {
+            "label": "ProductName",
+            "args": [
+              "/SetProperty",
+              "ProductName=魔程化解"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "ProductVersion",
+            "args": [
+              "/SetVersion",
+              "2.1.2"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "AddFile",
+            "args": [
+              "/AddFile",
+              "APPDIR",
+              "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\enc_zh_payload.txt"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "NewShortcut",
+            "args": [
+              "/NewShortcut",
+              "-name",
+              "魔程化解",
+              "-dir",
+              "DesktopFolder",
+              "-target",
+              "APPDIR\\enc_zh_payload.txt"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "SetOutputType MsiOutside",
+            "args": [
+              "/SetOutputType",
+              "MsiOutside"
+            ],
+            "exit": 0,
+            "out": ""
+          },
+          {
+            "label": "ProductLanguage 2052",
+            "args": [
+              "/SetProperty",
+              "ProductLanguage=2052"
+            ],
+            "exit": 0,
+            "out": ""
+          }
+        ],
+        "productNameReadback": {
+          "exit": 0,
+          "value": "魔程化解"
+        },
+        "productLanguageReadback": {
+          "exit": 0,
+          "value": "2052"
+        },
+        "aipBrandScan": {
+          "bytes": 13203,
+          "sha256": "e2e0ecf622003688d42fc5c57d77d9ef192298e271459a2bbfdd5927ca72977c",
+          "encodingHits": {
+            "utf8": {
+              "label": "UTF-8",
+              "hex": "e9ad94e7a88be58c96e8a7a3",
+              "hits": 2
+            },
+            "utf16le": {
+              "label": "UTF-16LE",
+              "hex": "549b0b7a1653e389",
+              "hits": 0
+            },
+            "gbk": {
+              "label": "GBK(936)",
+              "hex": "c4a7b3ccbbafbde2",
+              "hits": 0
+            },
+            "del4": {
+              "label": "DEL×4",
+              "hex": "7f7f7f7f",
+              "hits": 0
+            },
+            "q4": {
+              "label": "'?'×4",
+              "hex": "3f3f3f3f",
+              "hits": 0
+            },
+            "sub4": {
+              "label": "SUB×4",
+              "hex": "1a1a1a1a",
+              "hits": 0
+            }
+          },
+          "xmlUtf8BrandAttributeHits": 0,
+          "hasRequestedExecutionLevel": false,
+          "manifestLevel": null
+        },
+        "aipXmlDeclaration": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>",
+        "aipDocumentHead": "<DOCUMENT Type=\"Advanced Installer\" CreateVersion=\"19.1\" version=\"19.1\" Modules=\"professional\" RootPath=\".\" Language=\"zh\" Id=\"{B6DC462F-7784-4171-9A21-E475982748BF}\">",
+        "aipShortcutRows": [
+          "<ROW Shortcut=\"_\" Directory_=\"DesktopFolder\" Name=\"魔程化解\" Component_=\"enc_zh_payload.txt\" Target=\"[#enc_zh_payload.txt]\" Hotkey=\"0\" IconIndex=\"0\" ShowCmd=\"1\"/>"
+        ],
+        "buildAttempts": [
+          {
+            "attempt": 1,
+            "exit": 0,
+            "tail": " \nChecking builds status \nBuild required. \n\n[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\enc_zh-SetupFiles\\enc_zh.msi \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nCreating CAB file(s) \nCreating MSI database \nWriting Summary Information \nValidating MSI \n \nTotal build time: 1 sec.\n \nBuild finished successfully.\n"
+          }
+        ],
+        "buildOk": true,
+        "msiFiles": [
+          {
+            "file": "enc_zh-SetupFiles/enc_zh.msi",
+            "bytes": 821248,
+            "sha256": "5d10d9d8b3964a2db460b9df403a0751c6c4dc63106175620973db0f549a411d",
+            "encodingHits": {
+              "utf8": {
+                "label": "UTF-8",
+                "hex": "e9ad94e7a88be58c96e8a7a3",
+                "hits": 0
+              },
+              "utf16le": {
+                "label": "UTF-16LE",
+                "hex": "549b0b7a1653e389",
+                "hits": 0
+              },
+              "gbk": {
+                "label": "GBK(936)",
+                "hex": "c4a7b3ccbbafbde2",
+                "hits": 5
+              },
+              "del4": {
+                "label": "DEL×4",
+                "hex": "7f7f7f7f",
+                "hits": 5
+              },
+              "q4": {
+                "label": "'?'×4",
+                "hex": "3f3f3f3f",
+                "hits": 0
+              },
+              "sub4": {
+                "label": "SUB×4",
+                "hex": "1a1a1a1a",
+                "hits": 0
+              }
+            },
+            "xmlUtf8BrandAttributeHits": 0,
+            "hasRequestedExecutionLevel": true,
+            "manifestLevel": null
+          }
+        ]
+      }
+    ],
+    "C_customAction": [
+      {
+        "mode": "type34",
+        "injection": {
+          "caInjected": false,
+          "seqInjected": false,
+          "caRow": "<ROW Action=\"MOFENG_INIT_RUNTIME\" Type=\"34\" Source=\"APPDIR\" Target=\"powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;[APPDIR]tools\\init-runtime.ps1&quot; -CfgDir &quot;[CommonAppDataFolder]MOFENG-RDP&quot; -PayloadDir &quot;[APPDIR]&quot; -ImportSeed\"/>",
+          "seqRow": "<ROW Action=\"MOFENG_INIT_RUNTIME\" Condition=\"Not Installed\" Sequence=\"6601\" Builds=\"DefaultBuild\"/>"
+        },
+        "setOutputType": {
+          "exit": 0,
+          "out": ""
+        },
+        "schemaProbe": {
+          "exit": 0,
+          "value": "魔程化解",
+          "tail": "魔程化解\r\n"
+        },
+        "buildAttempts": [
+          {
+            "attempt": 1,
+            "exit": 3758162020,
+            "tail": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkOrderView-CZuwXc3s.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DkFnqK0W.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DyNQEs-R.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportCsv-Dl1jhKIW.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportXlsx-ZNMQBTok.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\grading-DW4oCfuy.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-B65P0NHv.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-ryUMyIE3.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\kitting-Cmrdnfm0.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\mocheng-logo-DYzu9dIS.png\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\nonconformity-CJWr68BG.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\planTemplate-DhAGYox6.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\productCode-CB3Xb24u.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\xlsx-CbTSpprj.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\index.html \n \nBuild finished because an error was encountered.\n"
+          },
+          {
+            "attempt": 2,
+            "exit": 3758162020,
+            "tail": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkOrderView-CZuwXc3s.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DkFnqK0W.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DyNQEs-R.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportCsv-Dl1jhKIW.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportXlsx-ZNMQBTok.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\grading-DW4oCfuy.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-B65P0NHv.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-ryUMyIE3.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\kitting-Cmrdnfm0.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\mocheng-logo-DYzu9dIS.png\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\nonconformity-CJWr68BG.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\planTemplate-DhAGYox6.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\productCode-CB3Xb24u.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\xlsx-CbTSpprj.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\index.html \n \nBuild finished because an error was encountered.\n"
+          },
+          {
+            "attempt": 3,
+            "exit": 3758162020,
+            "tail": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkOrderView-CZuwXc3s.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DkFnqK0W.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DyNQEs-R.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportCsv-Dl1jhKIW.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportXlsx-ZNMQBTok.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\grading-DW4oCfuy.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-B65P0NHv.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-ryUMyIE3.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\kitting-Cmrdnfm0.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\mocheng-logo-DYzu9dIS.png\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\nonconformity-CJWr68BG.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\planTemplate-DhAGYox6.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\productCode-CB3Xb24u.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\xlsx-CbTSpprj.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\index.html \n \nBuild finished because an error was encountered.\n"
+          }
+        ],
+        "buildOk": false,
+        "msiFiles": [],
+        "msiScans": []
+      },
+      {
+        "mode": "type3106",
+        "injection": {
+          "caInjected": false,
+          "seqInjected": false,
+          "caRow": "<ROW Action=\"MOFENG_INIT_RUNTIME\" Type=\"3106\" Source=\"APPDIR\" Target=\"powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;[APPDIR]tools\\init-runtime.ps1&quot; -CfgDir &quot;[CommonAppDataFolder]MOFENG-RDP&quot; -PayloadDir &quot;[APPDIR]&quot; -ImportSeed\"/>",
+          "seqRow": "<ROW Action=\"MOFENG_INIT_RUNTIME\" Condition=\"Not Installed\" Sequence=\"6601\" Builds=\"DefaultBuild\"/>"
+        },
+        "setOutputType": {
+          "exit": 0,
+          "out": ""
+        },
+        "schemaProbe": {
+          "exit": 0,
+          "value": "魔程化解",
+          "tail": "魔程化解\r\n"
+        },
+        "buildAttempts": [
+          {
+            "attempt": 1,
+            "exit": 3758162020,
+            "tail": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkOrderView-CZuwXc3s.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DkFnqK0W.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DyNQEs-R.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportCsv-Dl1jhKIW.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportXlsx-ZNMQBTok.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\grading-DW4oCfuy.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-B65P0NHv.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-ryUMyIE3.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\kitting-Cmrdnfm0.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\mocheng-logo-DYzu9dIS.png\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\nonconformity-CJWr68BG.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\planTemplate-DhAGYox6.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\productCode-CB3Xb24u.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\xlsx-CbTSpprj.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\index.html \n \nBuild finished because an error was encountered.\n"
+          },
+          {
+            "attempt": 2,
+            "exit": 3758162020,
+            "tail": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkOrderView-CZuwXc3s.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DkFnqK0W.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DyNQEs-R.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportCsv-Dl1jhKIW.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportXlsx-ZNMQBTok.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\grading-DW4oCfuy.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-B65P0NHv.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-ryUMyIE3.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\kitting-Cmrdnfm0.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\mocheng-logo-DYzu9dIS.png\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\nonconformity-CJWr68BG.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\planTemplate-DhAGYox6.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\productCode-CB3Xb24u.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\xlsx-CbTSpprj.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\index.html \n \nBuild finished because an error was encountered.\n"
+          },
+          {
+            "attempt": 3,
+            "exit": 3758162020,
+            "tail": "F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkOrderView-CZuwXc3s.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DkFnqK0W.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\WorkflowFormShell-DyNQEs-R.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportCsv-Dl1jhKIW.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\exportXlsx-ZNMQBTok.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\grading-DW4oCfuy.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-B65P0NHv.css\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\index-ryUMyIE3.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\kitting-Cmrdnfm0.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\mocheng-logo-DYzu9dIS.png\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\nonconformity-CJWr68BG.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\planTemplate-DhAGYox6.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\productCode-CB3Xb24u.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\assets\\xlsx-CbTSpprj.js\nF:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\payload\\web\\index.html \n \nBuild finished because an error was encountered.\n"
+          }
+        ],
+        "buildOk": false,
+        "msiFiles": [],
+        "msiScans": []
+      }
+    ]
+  }
+}

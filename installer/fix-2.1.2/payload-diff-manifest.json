@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-03T00:08:29.722Z",
+  "assetId": "MOFENG-RDP-PAYLOAD-DIFF-2.1.2",
+  "releaseCaveat": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "srcPayload": "installer/payload/（只读源，零改写）",
+  "dstPayload": "installer/fix-2.1.2/payload/（本轮新建副本）",
+  "srcFileCount": 211,
+  "copiedFileCount": 211,
+  "identicalBeforeEdits": true,
+  "idempotentRerun": true,
+  "finalFileCount": 212,
+  "modifiedFiles": [
+    "README-PORTABLE.md",
+    "START-PORTABLE.bat"
+  ],
+  "addedFiles": [
+    "tools/first-run-init.cmd"
+  ],
+  "changes": [
+    {
+      "rel": "README-PORTABLE.md",
+      "kind": "modified",
+      "srcSha": "5c478f0fef148a34b972f79573c1ee9e0276ab4ad6d5d4c9bd57ba75e16a53ac",
+      "dstSha": "dfca3ece6ff2d2d8fef94d6544b7eb43521cb8d2f1034e9b411d123465687ed6"
+    },
+    {
+      "rel": "START-PORTABLE.bat",
+      "kind": "modified",
+      "srcSha": "44f132ee9a4d5418c68211012061fd4c74c6bf496078225cebc9d036af0d6061",
+      "dstSha": "0cd6d467f14a6a5dbec70a0c68f3af3a99691151b41cc7c20b6178982b875267"
+    }
+  ],
+  "dataTemplateCopied": [
+    "data/.keep",
+    "log/.keep"
+  ],
+  "unifiedCfgDir": "%ProgramData%\\MOFENG-RDP",
+  "rationale": {
+    "def04": "START-PORTABLE.bat 不再覆盖为 %PARENT%\\MOFENG-RDP-Data，改用与 tools/start.bat 相同的 %ProgramData%\\MOFENG-RDP；安装版与绿色版共用唯一权威目录，凭据不再落 Program Files 旁，卸载保留设计才有意义",
+    "def04Tradeoff": "ProgramData 对标准用户默认可创建子目录；但若该目录已由管理员安装版创建且 ACL 受限，非管理员绿色版首次写入可能失败。取舍：统一目录优先（消除凭据残留），此限制如实披露，待 QA 实机核销",
+    "def01": "副本 README-PORTABLE.md 新增唯一实测可用命令与日志开关静态依据",
+    "def06": "新增 tools/first-run-init.cmd（ASCII、幂等、不启服务/不弹浏览器）作为首次运行引导备用入口"
+  }
+}

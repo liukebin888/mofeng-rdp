@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-12-03T00:45:03.911Z",
+  "assetId": "MOFENG-RDP-PROBE-CA-CRLF-2.1.2",
+  "releaseCaveat": "内测 / 演示版，未达正式生产发布门槛",
+  "watermark": "供参考 · 不替代人工放行 / 确认",
+  "compiler": "C:\\Program Files (x86)\\Caphyon\\Advanced Installer 19.1\\bin\\x86\\AdvancedInstaller.com",
+  "sourceAip": "installer/fix-1606/MOFENG-RDP-2.1.1.aip",
+  "purpose": "CRLF-aware 重探：编译器是否接受手工注入的 CustomAction 并在 MSI 中保留",
+  "correctionOfPriorProbe": {
+    "priorBug1": "probe-build.cjs 用 '\\n' 作 marker，但 .aip 为 CRLF → xml.includes(marker) 恒 false",
+    "priorBug2": "注入位置写在两个 COMPONENT 之间（非法 XML 结构），即使匹配成功也不合法",
+    "priorMisattribution": "该探针 3 次 EXIT=3758162020 是 ExeInside bootstrapper 文件锁，与 CA 无关；CA 从未真正注入",
+    "thisProbe": "在目标 COMPONENT 内部按实际换行符插入；所有官方 /edit 先做完，最后注入后直接 /build；输出 MsiOutside 排除文件锁"
+  },
+  "caRow": "<ROW Action=\"MOFENG_INIT_RUNTIME\" Type=\"34\" Source=\"APPDIR\" Target=\"&quot;[APPDIR]tools\\first-run-init.cmd&quot;\"/>",
+  "seqRow": "<ROW Action=\"MOFENG_INIT_RUNTIME\" Condition=\"Not Installed\" Sequence=\"6601\" Builds=\"DefaultBuild\"/>",
+  "sourceAipSha256": "0619f9e4d0ca556d3addb52982d0c3c10ce3667686e9c775367defb8543b7ee9",
+  "sourceAipNewline": "CRLF",
+  "resourceShim": {
+    "reason": "源 .aip 的 SourcePath 为相对路径；复制到 _probe/ 后需补齐 data-template/*.keep，排除资源缺失对 CA 判定的干扰",
+    "files": [
+      "_probe/data-template/data/.keep",
+      "_probe/data-template/log/.keep"
+    ],
+    "note": "上一轮 probe-ca-crlf 首跑的 EXIT=3758162020 原文即「Resources referred by the project are missing: ...\\_probe\\data-template\\...\\.keep」，证实与 CA 无关"
+  },
+  "edits": [
+    {
+      "label": "/SetVersion 2.1.2",
+      "args": [
+        "/SetVersion",
+        "2.1.2"
+      ],
+      "exit": 0,
+      "out": ""
+    },
+    {
+      "label": "/SetOutputType MsiOutside",
+      "args": [
+        "/SetOutputType",
+        "MsiOutside"
+      ],
+      "exit": 0,
+      "out": ""
+    },
+    {
+      "label": "/SetPackageType x64",
+      "args": [
+        "/SetPackageType",
+        "x64"
+      ],
+      "exit": 0,
+      "out": ""
+    }
+  ],
+  "injection": {
+    "ca": {
+      "ok": true,
+      "reason": "injected",
+      "newline": "CRLF"
+    },
+    "seq": {
+      "ok": true,
+      "reason": "injected",
+      "newline": "CRLF"
+    },
+    "aipContainsCaAfterInjection": true,
+    "caRowHitAfterInjection": 2,
+    "caBlockTail": "    <ROW Action=\"SET_SHORTCUTDIR\" Type=\"307\" Source=\"SHORTCUTDIR\" Target=\"[ProgramMenuFolder][ProductName]\"/>\n    <ROW Action=\"SET_TARGETDIR_TO_APPDIR\" Type=\"51\" Source=\"TARGETDIR\" Target=\"[APPDIR]\"/>\n    <ROW Action=\"MOFENG_INIT_RUNTIME\" Type=\"34\" Source=\"APPDIR\" Target=\"&quot;[APPDIR]tools\\first-run-init.cmd&quot;\"/>\n  </COMPONENT>",
+    "seqBlockTail": "    <ROW Action=\"AI_ResolveKnownFolders\" Sequence=\"52\"/>\n    <ROW Action=\"AI_EnableDebugLog\" Sequence=\"51\"/>\n    <ROW Action=\"MOFENG_INIT_RUNTIME\" Condition=\"Not Installed\" Sequence=\"6601\" Builds=\"DefaultBuild\"/>\n  </COMPONENT>",
+    "aipContainsCaAfterBuild": true,
+    "caRowHitAfterBuild": 2
+  },
+  "build": {
+    "ok": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "exit": 0,
+        "hasSuccessPhrase": true,
+        "tail": "Build required. \n\n[ DefaultBuild ] \nBuilding package: F:\\WorkBuddy\\2026-10-31-19-11-31\\installer\\fix-2.1.2\\_probe\\ca_crlf-SetupFiles\\ca_crlf.msi \nPrepare build \nDetecting MSI incompatible resources \nPreparing files \nCreating CAB file(s) \nCreating MSI database \nWriting Summary Information \nValidating MSI \n \nTotal build time: 8 sec.\n \nBuild finished successfully.\n"
+      }
+    ],
+    "keyLines": [
+      "Creating CAB file(s)",
+      "Creating MSI database",
+      "Build finished successfully."
+    ]
+  },
+  "producedMsi": [
+    {
+      "file": "ca_crlf-SetupFiles/ca_crlf.msi",
+      "bytes": 851968,
+      "sha256": "c356f1898346e187c8ed6a2293afb4940676f3d96a08cfa733c71cea21f89fca",
+      "caNameHits": 1,
+      "firstRunCmdHits": 1
+    }
+  ],
+  "conclusion": {
+    "injectedSuccessfully": true,
+    "buildSucceeded": true,
+    "caNamePresentInMsi": true,
+    "acceptedByCompiler": true,
+    "droppedOnLoad": false,
+    "verdict": "ACCEPTED: Advanced Installer 19.1 接受在 .aip 内手工注入的 CustomAction，且 /build 生成的 MSI 保留该 CA",
+    "decisionForRealBuild": "无论本探针结论如何，正式 2.1.2 不注入安装时同步执行的 CustomAction —— 依据「不得导致静默安装挂起」硬红线（同步 CA 运行外部 PowerShell/CMD 会在 msiexec /qn 上下文中阻塞安装，且本轮不做实机安装无法验证）；DEF-06 采用 first-run-init.cmd + 快捷方式 + start.bat 自举的间接引导，实机行为交 QA 回归核销",
+    "note": "本探针仅验证编译器对 CA schema 的接受度，不代表该 CA 在实机静默安装中不会挂起；两者是不同层面的判断"
+  }
+}
