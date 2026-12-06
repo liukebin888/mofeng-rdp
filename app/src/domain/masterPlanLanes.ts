@@ -1,14 +1,16 @@
 /**
- * 主计划六泳道分配引擎（单一权威）
+ * 主计划八泳道分配引擎（单一权威）
  *
- * 定位：把 APQP 模板裁剪出的节点，分配到「项目主计划」空白板的 6 个泳道上。
- *   六泳道（从上到下固定顺序）：
+ * 定位：把 APQP 模板裁剪出的节点，分配到「项目主计划」空白板的 8 个泳道上。
+ *   八泳道（从上到下固定顺序）：
  *     1. 项目主计划 —— L1 里程碑 + L2 闸门 + L3 控制活动
  *     2. 结构开发计划 —— 结构线
  *     3. 硬件开发计划 —— 硬件线
  *     4. 软件开发计划 —— 软件线
  *     5. 测试和验证计划 —— 测试线 + 试验线
- *     6. 过程开发计划 —— 过程/体系线 + 模具线 + 试制线 + 制造线 + 供应链
+ *     6. 过程开发计划 —— 过程/体系线 + 试制线 + 制造线
+ *     7. 模具开发计划 —— 模具线
+ *     8. 外购外协件开发计划 —— 供应链
  *
  * 红线：
  *   - 纯函数、零 DOM、零 vue/pinia（ARC-001）
@@ -19,7 +21,7 @@ import type { ApqpNode, ApqpSpecialty } from './apqpFlow'
 import { APQP_PHASES } from './apqpFlow'
 
 /** 泳道 key（前端逻辑顺序不可错） */
-export type LaneKey = 'mp' | 'st' | 'hw' | 'sw' | 'tv' | 'pr'
+export type LaneKey = 'mp' | 'st' | 'hw' | 'sw' | 'tv' | 'pr' | 'md' | 'op'
 
 /** 泳道定义 */
 export interface Lane {
@@ -28,17 +30,19 @@ export interface Lane {
   hue: string
 }
 
-/** 六泳道（从上到下固定顺序） */
+/** 八泳道（从上到下固定顺序） */
 export const LANES: Lane[] = [
   { key: 'mp', name: '项目主计划', hue: '#dc2626' },
   { key: 'st', name: '结构开发计划', hue: '#f59e0b' },
   { key: 'hw', name: '硬件开发计划', hue: '#06b6d4' },
   { key: 'sw', name: '软件开发计划', hue: '#8b5cf6' },
   { key: 'tv', name: '测试和验证计划', hue: '#10b981' },
-  { key: 'pr', name: '过程开发计划', hue: '#f43f5e' }
+  { key: 'pr', name: '过程开发计划', hue: '#f43f5e' },
+  { key: 'md', name: '模具开发计划', hue: '#db2777' },
+  { key: 'op', name: '外购外协件开发计划', hue: '#6366f1' }
 ]
 
-/** 专项线 → 泳道 key 映射（十专项归并到 6 泳道） */
+/** 专项线 → 泳道 key 映射（十专项归并到 8 泳道） */
 export const SPECIALTY_TO_LANE: Record<ApqpSpecialty, LaneKey> = {
   结构线: 'st',
   硬件线: 'hw',
@@ -46,10 +50,10 @@ export const SPECIALTY_TO_LANE: Record<ApqpSpecialty, LaneKey> = {
   测试线: 'tv',
   试验线: 'tv',
   '过程/体系线': 'pr',
-  模具线: 'pr',
+  模具线: 'md',
   试制线: 'pr',
   制造线: 'pr',
-  供应链: 'pr'
+  供应链: 'op'
 }
 
 /** 节点归入哪个泳道（单一权威）：L4 专项按 specialty，其余归主计划泳道 */

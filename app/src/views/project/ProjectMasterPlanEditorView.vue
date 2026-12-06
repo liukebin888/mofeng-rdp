@@ -60,14 +60,14 @@
         </span>
       </div>
 
-      <!-- 顶部统一时间刻度（月）+ 今天竖线标记 + 六计划泳道（横向可滚动，保证节点不重叠） -->
+      <!-- 顶部统一时间刻度（月）+ 今天竖线标记 + 八计划泳道（横向可滚动，保证节点不重叠） -->
       <div class="tl-scroll">
         <div class="tl-axis" :style="{ minWidth: tlMinWidth + 'px' }">
           <span v-for="m in months" :key="m.label" class="tl-mo" :style="{ left: m.left + '%' }">{{ m.label }}</span>
           <span class="tl-today" :style="{ left: todayLeft + '%' }">今天</span>
         </div>
 
-        <!-- 六计划泳道（共用同一时间基准） -->
+        <!-- 八计划泳道（共用同一时间基准） -->
         <div ref="trackEl" class="lanes" :style="{ minWidth: tlMinWidth + 'px' }">
           <!-- 今天竖线：纵向穿过所有泳道时间轴（跟时间走） -->
           <div class="today-line" :style="{ left: todayLeft + '%' }">
@@ -118,7 +118,7 @@
         <span><i class="lg today-lg" />今天</span>
         <span><i class="lg base-lg" />主计划节点基准线</span>
         <span><i class="lg anchor-lg" />约束锚点（其前置专项须早于它）</span>
-        <span class="sub">· 六个计划共用同一时间基准 · 主计划节点为各分计划时间基准 · 主计划中间节点可横向拖动（首尾锁定）· 拖动限定在前/后节点之间，次序不变 · 相邻区间内其它泳道节点按相同比例联动 · 点击节点可编辑</span>
+        <span class="sub">· 八个计划共用同一时间基准 · 主计划节点为各分计划时间基准 · 主计划中间节点可横向拖动（首尾锁定）· 拖动限定在前/后节点之间，次序不变 · 相邻区间内其它泳道节点按相同比例联动 · 点击节点可编辑</span>
       </div>
 
       <!-- 时序冲突提示 -->
