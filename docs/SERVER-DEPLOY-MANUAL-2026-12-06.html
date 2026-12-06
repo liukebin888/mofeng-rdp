@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>魔程化解管理系统 · 服务器部署手册</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    font-size: 12.5px; line-height: 1.7; color: #1a1a1a; margin: 0;
+  }
+  h1 { font-size: 22px; border-bottom: 2px solid #2b6cb0; padding-bottom: 8px; color: #1a365d; margin: 0 0 8px; }
+  h2 { font-size: 17px; color: #2b6cb0; border-left: 4px solid #2b6cb0; padding-left: 8px; margin: 22px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 14.5px; color: #2c5282; margin: 16px 0 8px; page-break-after: avoid; }
+  h4,h5,h6 { font-size: 13px; color: #2c5282; margin: 12px 0 6px; }
+  p { margin: 6px 0; }
+  code {
+    font-family: "Consolas", "Menlo", "Courier New", monospace;
+    background: #f0f2f5; color: #c7254e; padding: 1px 5px; border-radius: 3px; font-size: 11.5px;
+  }
+  pre {
+    background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 6px;
+    padding: 12px 14px; overflow-x: auto; page-break-inside: avoid;
+  }
+  pre code { background: transparent; color: #24292e; padding: 0; font-size: 11px; line-height: 1.55; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; page-break-inside: avoid; }
+  th, td { border: 1px solid #d0d7de; padding: 6px 9px; text-align: left; font-size: 11.5px; vertical-align: top; }
+  th { background: #eef3f9; color: #1a365d; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  blockquote {
+    margin: 10px 0; padding: 8px 14px; border-left: 4px solid #f0b429;
+    background: #fffbeb; color: #7c5c00; border-radius: 0 4px 4px 0;
+  }
+  blockquote p { margin: 2px 0; }
+  ul, ol { margin: 6px 0; padding-left: 24px; }
+  li { margin: 3px 0; }
+  hr { border: none; border-top: 1px solid #e1e4e8; margin: 16px 0; }
+  strong { color: #1a365d; }
+  .watermark { color: #888; font-size: 10.5px; margin-top: 24px; text-align: center; }
+  a { color: #2b6cb0; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>魔程化解管理系统 · 服务器部署手册</h1>
+<blockquote>版本：v1.0 · 日期：2026-12-06</blockquote>
+<blockquote>发布口径：<strong>内测 / 演示版，未达正式生产发布门槛</strong></blockquote>
+<blockquote>水印：<strong>供参考 · 不替代人工放行 / 确认</strong></blockquote>
+<blockquote>本手册配合随附的部署包（<code>mofeng-rdp-deploy-*.zip</code>）使用，供体验者自行下载或拷贝后在服务器上部署体验。</blockquote>
+<hr/>
+<h2>一、这套系统是什么</h2>
+<p>「魔程化解」是一套研发项目管理平台，采用 <strong>B/S（浏览器/服务器）</strong> 架构：</p>
+<ul>
+<li>前端：Vue3 单页应用，构建成纯静态文件，由 nginx 托管；</li>
+<li>后端：Node.js 零依赖服务（<code>server/index.js</code>），按租户分文件存 JSON + append-only 哈希审计链；</li>
+<li><strong>不需要数据库、不需要 Java、不需要 Redis/ES/Kafka</strong>（那些中间件是本项目「阶段 B」的规划，本部署包不涉及）。</li>
+</ul>
+<p>部署后，体验者用浏览器访问 <code>http://<服务器IP>:8080/</code> 即可使用。</p>
+<hr/>
+<h2>二、服务器需要什么（资源需求）</h2>
+<h3>2.1 硬件（按 5~15 人内网体验配置）</h3>
+<table><thead><tr><th>项</th><th>要求</th></tr></thead><tbody>
+<tr><td>CPU</td><td>2 核</td></tr>
+<tr><td>内存</td><td>2 GB（最低 1 GB）</td></tr>
+<tr><td>磁盘</td><td>20 GB 可用（最低 10 GB）</td></tr>
+<tr><td>网络</td><td>首次构建需能访问互联网（拉取 Docker 镜像 + npm 依赖）</td></tr>
+</tbody></table>
+<h3>2.2 软件</h3>
+<table><thead><tr><th>项</th><th>要求</th></tr></thead><tbody>
+<tr><td>操作系统</td><td>Linux x86_64（Ubuntu 22.04 LTS / 麒麟 / 统信 UOS 均可）</td></tr>
+<tr><td>容器</td><td>Docker Engine ≥ 24 + Docker Compose v2（命令为 <code>docker compose</code>，不是旧版 <code>docker-compose</code>）</td></tr>
+<tr><td>数据库/中间件</td><td><strong>不需要</strong>（无 MySQL、Redis、ES、Kafka、JDK）</td></tr>
+<tr><td>浏览器</td><td>Chromium / Edge / Firefox 当前主流版本</td></tr>
+</tbody></table>
+<blockquote>⚠️ Windows Server 不建议直接跑 Docker，请用 WSL2 + Docker Desktop 或改用 Linux 服务器。</blockquote>
+<hr/>
+<h2>三、部署步骤（共 4 步）</h2>
+<h3>第 0 步：检查 Docker 环境</h3>
+<p>在服务器上执行：</p>
+<pre><code>docker --version           # 期望 ≥ 24.x
+docker compose version     # 期望显示 v2.x</code></pre>
+<p>若未安装 Docker，先安装（Ubuntu 示例）：</p>
+<pre><code>sudo apt-get update
+sudo apt-get install -y docker.io docker-compose-v2
+sudo systemctl enable --now docker</code></pre>
+<h3>第 1 步：解压部署包</h3>
+<p>把随附的 <code>mofeng-rdp-deploy-*.zip</code> 上传到服务器，解压并进入：</p>
+<pre><code>unzip mofeng-rdp-deploy-*.zip -d mofeng-rdp
+cd mofeng-rdp</code></pre>
+<p>解压后目录结构应包含：</p>
+<pre><code>mofeng-rdp/
+├── docker-compose.yml          # 一键编排（应用栈）
+├── .dockerignore               # 构建上下文排除
+├── README-部署包.txt            # 快速上手
+├── app/                        # 前端源码（构建期使用）
+├── server/                     # 后端源码（index.js / security.js / Dockerfile）
+├── deploy/                     # 前端 Dockerfile + nginx 模板
+└── docs/
+    └── SERVER-DEPLOY-MANUAL-2026-12-06.md   # 本手册</code></pre>
+<h3>第 2 步：生成安全凭据</h3>
+<p>在 <code>mofeng-rdp</code> 目录下执行，生成两个随机密钥写入 <code>.env</code>：</p>
+<pre><code>cat &gt; .env &lt;&lt;'EOF'
+NODE_ENV=production
+MOFENG_PROD=1
+MOFENG_API_TOKEN=__请替换为随机值__
+PRESIGN_SECRET=__请替换为随机值__
+CORS_ORIGIN=
+EOF
+
+# 用随机值替换上面的占位符（推荐这样自动生成）：
+sed -i "s/__请替换为随机值__/$(openssl rand -hex 32)/" .env
+
+chmod 600 .env</code></pre>
+<blockquote>说明：</blockquote>
+<blockquote>- <code>MOFENG_API_TOKEN</code>：网关与后端之间的 Bearer 凭据，<strong>必须 ≥ 32 字符</strong>；</blockquote>
+<blockquote>- <code>PRESIGN_SECRET</code>：对象预签名 HMAC 密钥，<strong>必填</strong>；</blockquote>
+<blockquote>- <code>CORS_ORIGIN</code>：同源部署留空即可（留空 = 拒绝跨域）；</blockquote>
+<blockquote>- 这 3 项是「生产安全闸门」，缺任何一项后端都会直接退出（fail-closed），不会降级为无鉴权。</blockquote>
+<blockquote>- <code>.env</code> 已被排除在打包与版本控制之外，<strong>绝不入库、绝不外传</strong>。</blockquote>
+<h3>第 3 步：构建并启动</h3>
+<pre><code>docker compose up -d --build</code></pre>
+<p>首次构建会联网拉取 <code>node:20-alpine</code>、<code>nginx:1.25-alpine</code> 镜像并执行 <code>npm install</code> + <code>vite build</code>，耗时取决于网速（通常几分钟）。</p>
+<p>查看状态：</p>
+<pre><code>docker compose ps                    # 期望两个容器均为 Up
+docker compose logs -f --tail=50     # 观察启动日志，Ctrl+C 退出</code></pre>
+<hr/>
+<h2>四、部署后验收（逐项核对）</h2>
+<pre><code># 1) 首页返回 200
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/
+# 期望：200
+
+# 2) 首页标题
+curl -s http://127.0.0.1:8080/ | grep -o '&lt;title&gt;[^&lt;]*&lt;/title&gt;'
+# 期望：&lt;title&gt;魔程化解&lt;/title&gt;
+
+# 3) 后端健康探针
+curl -s http://127.0.0.1:8080/api/health
+# 期望：{"ok":true,"service":"mofeng-rdp-server",...}
+
+# 4) 审计链
+curl -s -H 'x-tenant-id: T-1001' http://127.0.0.1:8080/api/audit
+# 期望：ok=true / chainOk=true / brokenAt=null</code></pre>
+<p>浏览器验收：打开 <code>http://<服务器IP>:8080/</code>，左侧栏应显示「<strong>REST 持久化</strong>」。</p>
+<p>若显示「本地存储」，说明 <code>/api</code> 反向代理未通，见「常见问题」。</p>
+<hr/>
+<h2>五、关键约束（必须遵守）</h2>
+<ol>
+<li><strong>只开放 <code>8080</code> 一个端口</strong>到防火墙/安全组。后端 <code>8787</code> 在容器内网，<strong>严禁映射到公网</strong>。</li>
+<li><strong>数据持久化</strong>在命名卷 <code>mofeng-data</code>，容器重建/升级不丢数据。</li>
+<li>*<em><code>audit-</em>.json</code> 是追加式哈希审计链，禁止手工编辑**，否则会断链（<code>chainOk=false</code>）。</li>
+<li>*<em>不要手工改 <code>state-</em>.json</code> / <code>audit-<em>.json</code></em>*；一切通过界面操作。</li>
+</ol>
+<hr/>
+<h2>六、数据备份、停止、回滚</h2>
+<h3>6.1 备份</h3>
+<pre><code>docker run --rm -v mofeng-rdp_mofeng-data:/data -v "$(pwd)":/backup alpine \
+  tar czf /backup/mofeng-data-backup-$(date +%Y%m%d).tar.gz -C /data .</code></pre>
+<blockquote>卷名是 <code><目录名>_mofeng-data</code>，例如目录叫 <code>mofeng-rdp</code> 则卷名 <code>mofeng-rdp_mofeng-data</code>。</blockquote>
+<blockquote>用 <code>docker volume ls | grep mofeng</code> 确认实际卷名。</blockquote>
+<h3>6.2 停止 / 重启</h3>
+<pre><code>docker compose down          # 停止并移除容器，保留数据卷（推荐）
+docker compose up -d         # 再次启动（数据还在）</code></pre>
+<h3>6.3 彻底清除（会丢数据，慎用）</h3>
+<pre><code>docker compose down -v       # 停止并删除数据卷，⚠️ 数据不可恢复</code></pre>
+<hr/>
+<h2>七、离线机房 / 无外网部署</h2>
+<p>如果服务器<strong>无法访问互联网</strong>，不能直接 <code>docker compose up --build</code>（因为要拉镜像和 npm 依赖）。改用镜像离线导入：</p>
+<p><strong>在有网的机器上：</strong></p>
+<pre><code>docker compose build
+docker save mofeng-rdp-web mofeng-rdp-server | gzip &gt; mofeng-images.tar.gz</code></pre>
+<p><strong>在离线服务器上：</strong></p>
+<pre><code>docker load -i mofeng-images.tar.gz
+docker compose up -d --no-build     # 直接用已导入镜像，跳过构建</code></pre>
+<blockquote>注意：<code>--no-build</code> 要求镜像 tag 与 compose 里引用的名字一致；若不一致，用 <code>docker tag</code> 对齐。</blockquote>
+<hr/>
+<h2>八、常见问题排查</h2>
+<table><thead><tr><th>现象</th><th>原因</th><th>处置</th></tr></thead><tbody>
+<tr><td>侧栏显示「本地存储」或 <code>/api</code> 404</td><td>空数据卷首次 <code>GET /api/state</code> 返回 404，前端会自动播种</td><td>正常，刷新页面即可，无需手动改数据</td></tr>
+<tr><td><code>/api/state</code> 返回 401</td><td><code>MOFENG_API_TOKEN</code> 未注入前端容器</td><td>核对 <code>.env</code> 与 <code>docker compose config</code>；确认使用 <code>nginx.conf.template</code></td></tr>
+<tr><td>请求变成 <code>/api/api/state</code>（双前缀）</td><td>构建期误注入 <code>VITE_API_BASE=/api</code></td><td>保持该变量为空字符串，重建镜像</td></tr>
+<tr><td>构建卡在 <code>npm install</code></td><td>服务器无外网</td><td>见「第七节 离线部署」</td></tr>
+<tr><td><code>chainOk=false</code></td><td>审计文件被手工编辑</td><td>用干净卷重新初始化，别手工改审计文件</td></tr>
+<tr><td>后端容器反复退出</td><td>缺 <code>MOFENG_API_TOKEN</code>/<code>PRESIGN_SECRET</code> 或 Token < 32 字符</td><td>按「第 2 步」补全 <code>.env</code> 后 <code>docker compose up -d</code></td></tr>
+</tbody></table>
+<hr/>
+<h2>九、发布口径（重要，如实告知）</h2>
+<ul>
+<li>本部署包与手册用于<strong>内测 / 演示 / 走查</strong>，<strong>不是正式生产发布</strong>。</li>
+<li>等保三级 / 密评 / 国密网关、性能压测、真实 UAT 签署、灰度回滚演练、AI 真实 Key 这 <strong>5 项外部依赖仍未完成</strong>。</li>
+<li><strong>部署成功 ≠ 验收通过</strong>，请勿据此对外宣称「正式上线」。</li>
+</ul>
+<hr/>
+<h2>附：完整文件清单（部署包内）</h2>
+<table><thead><tr><th>文件/目录</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>docker-compose.yml</code></td><td>一键编排（nginx + Node 两个容器）</td></tr>
+<tr><td><code>.dockerignore</code></td><td>构建上下文排除（排除 node_modules/dist/.git/.env 等）</td></tr>
+<tr><td><code>app/</code></td><td>前端源码（构建期使用）</td></tr>
+<tr><td><code>server/Dockerfile</code></td><td>后端镜像构建定义</td></tr>
+<tr><td><code>server/index.js</code></td><td>后端服务入口（零依赖）</td></tr>
+<tr><td><code>server/security.js</code></td><td>安全闸门（fail-closed）</td></tr>
+<tr><td><code>server/test-isolation.cjs</code></td><td>隔离测试脚本</td></tr>
+<tr><td><code>deploy/Dockerfile.web</code></td><td>前端镜像构建定义（多阶段）</td></tr>
+<tr><td><code>deploy/nginx.conf.template</code></td><td>网关反向代理模板</td></tr>
+<tr><td><code>docs/SERVER-DEPLOY-MANUAL-2026-12-06.md</code></td><td>本手册</td></tr>
+</tbody></table>
+<blockquote>水印：<strong>供参考 · 不替代人工放行 / 确认</strong>。</blockquote>
+
+<div class="watermark">供参考 · 不替代人工放行 / 确认</div>
+</body>
+</html>
