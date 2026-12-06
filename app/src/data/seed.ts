@@ -92,6 +92,7 @@ import type { CustomFieldDef } from '@/domain/customField'
 import type { SampleCollectPlan, TrialOrder, SampleReminder } from '@/domain/sampleCollectEngine'
 import type { SampleReview } from '@/domain/sampleReviewEngine'
 import type { SampleReviewTemplate } from '@/domain/sampleReviewTemplate'
+import type { SubPlan } from '@/domain/subPlan'
 
 export const SEED_VERSION = 'mofeng.rdp.v1.0.42'
 const TENANT = 'T-1001'
@@ -1115,6 +1116,8 @@ export function buildSeed() {
     sampleReviews: [] as SampleReview[],
     /** 样件评审模板（评审 + 审批 两段式单一数据源，空白模板：不预置演示数据） */
     sampleReviewTemplates: [] as SampleReviewTemplate[],
+    /** 子计划（计划与进度：7 种子计划 + 节点骨架模板；通用平台不预置演示数据，由用户新建） */
+    subPlans: [] as SubPlan[],
     otsAttachments,
     /** OTS 认可台账（OTS 认可闭环单一数据源，空白模板：不预置演示数据） */
     otsApprovals: [] as OtsApprovalRecord[],

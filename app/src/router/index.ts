@@ -86,7 +86,8 @@ export const MENUS: MenuGroup[] = [
       { path: '/plan/resource', title: '资源负荷', desc: '负荷率 >110% 冲突', icon: 'UserFilled', comp: v('plan/ResourceView') },
       { path: '/plan/change', title: '计划变更', desc: '双轨计划与变更留痕', icon: 'Refresh', comp: v('plan/ChangeView') },
       { path: '/plan/alert', title: '计划告警', desc: '四段式时点告警 S1~S4 巡检', icon: 'Bell', comp: v('plan/PlanAlertView') },
-      { path: '/plan/interface', title: '界面（接口）计划', desc: '跨项目四要素接口 + 延误下游标红', icon: 'Connection', comp: v('plan/InterfacePlanView') }
+      { path: '/plan/interface', title: '界面（接口）计划', desc: '跨项目四要素接口 + 延误下游标红', icon: 'Connection', comp: v('plan/InterfacePlanView') },
+      { path: '/plan/sub-plan', title: '子计划', desc: '7 种子计划（结构/硬件/软件/测试验证/过程/模具/外购外协件）+ 节点骨架模板', icon: 'Files', comp: v('plan/SubPlanView') }
     ]
   },
   {

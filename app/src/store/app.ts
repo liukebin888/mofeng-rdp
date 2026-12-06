@@ -213,6 +213,7 @@ import { validateRegister, validateAccept, validateDispose, summarizeArrivals, t
 import { validateMaterialIssue, remainingOf, type MaterialIssue, type MaterialIssueInput } from '@/domain/materialIssue'
 import { evaluatePerformance, validatePerfScore, gradeOf, weightedTotal, summarizePerformance, PERF_GRADES, type SupplierPerfScore, type PerfGrade } from '@/domain/supplierPerformance'
 import { transitionSupplier, checkAdmission, checkNomination, checkPpapComplete, SUPPLIER_STATUSES, type SupplierStatus, type SupplierEvent } from '@/domain/supplier'
+import { validateSubPlan, subPlanMetaOf, type SubPlan, type SubPlanType } from '@/domain/subPlan'
 
 const KEY = 'mofeng.rdp.state.v1'
 /** 语言偏好独立持久化（UI 偏好 ≠ 业务数据，不进入主文档乐观锁通道） */
@@ -381,6 +382,8 @@ export const useAppStore = defineStore('app', () => {
   const customFieldDefs = computed<CustomFieldDef[]>(() => (data.value.customFieldDefs ?? []) as CustomFieldDef[])
   /** 看板分列（GEN-003：轻量任务按状态分列聚合） */
   const lightKanban = computed<KanbanBoard>(() => buildKanban(lightTasks.value))
+  /** 子计划台账（7 种子计划 + 节点骨架模板，挂项目 + 关联项目主计划） */
+  const subPlans = computed<SubPlan[]>(() => (data.value.subPlans ?? []) as SubPlan[])
 
   const users = computed<SeedUser[]>(() => data.value.users)
   const currentUser = computed(() => users.value.find((u) => u.id === userId.value) || users.value[0])
@@ -5854,6 +5857,100 @@ export const useAppStore = defineStore('app', () => {
     return { def, node, overdue, acts }
   }
 
+  /**
+   * 新建子计划（SUB-PLN）：校验 → 生成 id → 落 data.subPlans → 审计。
+   * 节点骨架由视图调用 domain.createSubPlanNodes 生成后传入（本层不复制模板定义）。
+   * fail-closed：校验不通过不落表，返回 null。
+   */
+  function createSubPlan(input: {
+    type: SubPlanType
+    name: string
+    code: string
+    projectId?: string
+    projectName?: string
+    ownerName?: string
+    ownerRole?: string
+    status?: SubPlan['status']
+    nodes?: Array<import('@/domain/fourLevelPlan').PlanNode>
+  }): SubPlan | null {
+    const now = new Date().toISOString()
+    const list = data.value.subPlans ?? []
+    const pid = (input.projectId || projectId.value || '').trim()
+    const project = pid ? data.value.projects.find((p) => p.id === pid) : undefined
+    const meta = subPlanMetaOf(input.type)
+    const candidate: SubPlan = {
+      id: `SP-${Date.now().toString(36)}-${String(list.length + 1).padStart(2, '0')}`,
+      projectId: pid,
+      projectName: input.projectName || project?.name || '',
+      type: input.type,
+      name: (input.name ?? '').trim(),
+      code: (input.code ?? '').trim(),
+      ownerName: input.ownerName ?? '',
+      ownerRole: input.ownerRole || meta?.ownerRole || '',
+      status: input.status ?? '草稿',
+      nodes: (input.nodes ?? []).map((n) => ({ ...n })),
+      createdAt: now,
+      updatedAt: now
+    }
+    const v = validateSubPlan(candidate)
+    if (!v.ok) {
+      notify('error', v.errors[0] ?? '子计划校验失败')
+      log('CREATE', '子计划', candidate.code || candidate.id, { ok: false, errors: v.errors }, undefined, 'DENY')
+      return null
+    }
+    data.value.subPlans = [...list, candidate]
+    log('CREATE', '子计划', candidate.code, candidate)
+    persist()
+    notify('success', `子计划「${candidate.name}」已${candidate.status === '已发布' ? '发布' : '保存草稿'}`)
+    return candidate
+  }
+
+  /** 更新子计划（SUB-PLN）：整体校验通过后落表，fail-closed */
+  function updateSubPlan(id: string, patch: Partial<SubPlan>): boolean {
+    const list = data.value.subPlans ?? []
+    const idx = list.findIndex((s) => s.id === id)
+    if (idx < 0) {
+      notify('error', '子计划不存在')
+      return false
+    }
+    const before = list[idx]
+    const candidate: SubPlan = { ...before, ...patch, id: before.id, updatedAt: new Date().toISOString() }
+    const v = validateSubPlan(candidate)
+    if (!v.ok) {
+      notify('error', v.errors[0] ?? '子计划校验失败')
+      log('UPDATE', '子计划', id, { ok: false, errors: v.errors }, before, 'DENY')
+      return false
+    }
+    const next = [...list]
+    next[idx] = candidate
+    data.value.subPlans = next
+    log('UPDATE', '子计划', id, candidate, before)
+    persist()
+    notify('success', `子计划「${candidate.name}」已更新`)
+    return true
+  }
+
+  /** 删除子计划（SUB-PLN）：仅草稿可删除，fail-closed */
+  function deleteSubPlan(id: string): boolean {
+    const list = data.value.subPlans ?? []
+    const idx = list.findIndex((s) => s.id === id)
+    if (idx < 0) {
+      notify('error', '子计划不存在')
+      return false
+    }
+    const target = list[idx]
+    if (target.status !== '草稿') {
+      notify('error', '仅草稿状态的子计划可删除')
+      log('DELETE', '子计划', id, { ok: false, reason: '仅草稿可删除' }, target, 'DENY')
+      return false
+    }
+    data.value.subPlans = list.filter((s) => s.id !== id)
+    log('DELETE', '子计划', id, target)
+    persist()
+    notify('success', `子计划「${target.name}」已删除`)
+    return true
+  }
+
   return {
     data,
     userId,
@@ -6181,6 +6278,10 @@ export const useAppStore = defineStore('app', () => {
     submitFourLevelPlan,
     loadFourLevelPlan,
     scanPlanAlerts,
+    subPlans,
+    createSubPlan,
+    updateSubPlan,
+    deleteSubPlan,
     statusDay,
     pvInfo,
     traceBreaks,

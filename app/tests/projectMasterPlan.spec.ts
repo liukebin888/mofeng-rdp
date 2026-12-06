@@ -41,9 +41,9 @@ describe('projectMasterPlan 主计划数据（忠实复刻 RMP pgplan）', () =>
     expect(MASTER_PLAN.timeline[6].name).toContain('CG7')
   })
 
-  it('5 个分计划按 SUB_ORDER（结构/硬件/软件/测试验证/过程）', () => {
-    expect(SUB_ORDER).toEqual(['st', 'hw', 'sw', 'tv', 'pr'])
-    expect(DEV_PLANS).toHaveLength(5)
+  it('7 个分计划按 SUB_ORDER（结构/硬件/软件/测试验证/过程/模具/外购外协件）', () => {
+    expect(SUB_ORDER).toEqual(['st', 'hw', 'sw', 'tv', 'pr', 'md', 'op'])
+    expect(DEV_PLANS).toHaveLength(7)
     expect(DEV_PLANS.map((p) => p.key)).toEqual(SUB_ORDER)
   })
 
@@ -98,9 +98,9 @@ describe('工时等级系数（与 RMP LEVEL_COEF 一致）', () => {
 })
 
 describe('KPI 与 RAG', () => {
-  it('计划总数 = 1 主 + 5 分', () => {
+  it('计划总数 = 1 主 + 7 分', () => {
     const k = masterPlanKpis()
-    expect(k.total).toBe(6)
+    expect(k.total).toBe(8)
     expect(k.milestone).toBe(7)
   })
 
@@ -146,9 +146,9 @@ describe('里程碑 × 分计划支撑矩阵', () => {
 })
 
 describe('分计划只读投影', () => {
-  it('投影含 5 个分计划，输出物状态 = 已关联→已批准 / 未关联→待编制', () => {
+  it('投影含 7 个分计划，输出物状态 = 已关联→已批准 / 未关联→待编制', () => {
     const ps = subProjections()
-    expect(ps).toHaveLength(5)
+    expect(ps).toHaveLength(7)
     for (const s of ps) {
       expect(s.plan.key).toBeTruthy()
       expect(s.outputStates.length).toBe(s.plan.outputs.length)
@@ -162,9 +162,9 @@ describe('分计划只读投影', () => {
 })
 
 describe('统一时间轴', () => {
-  it('泳道顺序 = 主计划 + 5 分计划', () => {
+  it('泳道顺序 = 主计划 + 7 分计划', () => {
     const lanes = unifiedTimelinePlans()
-    expect(lanes).toHaveLength(6)
+    expect(lanes).toHaveLength(8)
     expect(lanes[0].key).toBe('mp')
     expect(lanes.slice(1).map((l) => l.key)).toEqual(SUB_ORDER)
   })
@@ -177,19 +177,21 @@ describe('统一时间轴', () => {
 })
 
 describe('真数据驱动映射层（MPS-001：四级计划 PlanNode[] → RMP 集成视图）', () => {
-  /** 构造一组四级计划节点：L1 里程碑 + L4 前五类专项（用 code 前缀区分分计划） */
+  /** 构造一组四级计划节点：L1 里程碑 + L4 七类专项（用 code 前缀区分分计划） */
   function sampleNodes(): PlanNode[] {
     const nodes: PlanNode[] = []
     // L1 客户里程碑
     nodes.push({ id: 'L1-1', level: 'L1', code: 'CG1', name: '项目启动', date: '2026-01-10', milestone: true, actualDate: '2026-01-10' })
     nodes.push({ id: 'L1-2', level: 'L1', code: 'CG7', name: 'SOP 量产', date: '2026-12-30', milestone: true })
-    // L4 五类专项（code 前缀 PLT-STR-/PLT-HDW-/PLT-SW-/PLT-TST-/PLT-PRC-）
+    // L4 七类专项（code 前缀 PLT-STR-/PLT-HDW-/PLT-SW-/PLT-TST-/PLT-PRC-/PLT-MLD-/PLT-PUR-）
     const specs: Array<[string, string, string]> = [
       ['PLT-STR-001', '结构线', '结构详细设计'],
       ['PLT-HDW-001', '硬件线', '硬件 PCB 设计'],
       ['PLT-SW-001', '软件线', '软件架构设计'],
       ['PLT-TST-001', '测试线', '测试方案设计'],
-      ['PLT-PRC-001', '过程/体系线', 'PFMEA 编制']
+      ['PLT-PRC-001', '过程/体系线', 'PFMEA 编制'],
+      ['PLT-MLD-001', '模具线', '模具设计'],
+      ['PLT-PUR-001', '供应链', '供应商定点']
     ]
     specs.forEach(([code, , name]) => {
       nodes.push({ id: code, level: 'L4', code, name, date: '2026-06-15' })
@@ -197,13 +199,17 @@ describe('真数据驱动映射层（MPS-001：四级计划 PlanNode[] → RMP �
     return nodes
   }
 
-  it('LINE_TO_SUBPLAN 映射：结构/硬件/软件/测试/过程线 → st/hw/sw/tv/pr', () => {
+  it('LINE_TO_SUBPLAN 映射：结构/硬件/软件/测试/过程/模具/供应链线 → st/hw/sw/tv/pr/md/op', () => {
     expect(LINE_TO_SUBPLAN['结构线']).toBe('st')
     expect(LINE_TO_SUBPLAN['硬件线']).toBe('hw')
     expect(LINE_TO_SUBPLAN['软件线']).toBe('sw')
     expect(LINE_TO_SUBPLAN['测试线']).toBe('tv')
     expect(LINE_TO_SUBPLAN['过程/体系线']).toBe('pr')
+    expect(LINE_TO_SUBPLAN['模具线']).toBe('md')
+    expect(LINE_TO_SUBPLAN['供应链']).toBe('op')
     expect(SUBPLAN_TO_LINE.st).toBe('结构线')
+    expect(SUBPLAN_TO_LINE.md).toBe('模具线')
+    expect(SUBPLAN_TO_LINE.op).toBe('供应链')
   })
 
   it('SUBPLAN_PREFIX 与 L4_SPECIALTIES templatePrefix 一致', () => {
@@ -212,13 +218,17 @@ describe('真数据驱动映射层（MPS-001：四级计划 PlanNode[] → RMP �
     expect(SUBPLAN_PREFIX.sw).toBe('PLT-SW-')
     expect(SUBPLAN_PREFIX.tv).toBe('PLT-TST-')
     expect(SUBPLAN_PREFIX.pr).toBe('PLT-PRC-')
+    expect(SUBPLAN_PREFIX.md).toBe('PLT-MLD-')
+    expect(SUBPLAN_PREFIX.op).toBe('PLT-PUR-')
   })
 
   it('resolveSubPlanKey：code 前缀优先，名称关键词兜底，未识别返回 null', () => {
     expect(resolveSubPlanKey({ id: '1', level: 'L4', code: 'PLT-HDW-9', name: 'x', date: '2026-01-01' })).toBe('hw')
     expect(resolveSubPlanKey({ id: '2', level: 'L4', code: 'ANY', name: '软件单元测试', date: '2026-01-01' })).toBe('sw')
     expect(resolveSubPlanKey({ id: '3', level: 'L4', code: 'X', name: '结构CAE', date: '2026-01-01' })).toBe('st')
-    expect(resolveSubPlanKey({ id: '4', level: 'L4', code: 'Y', name: '不明活动', date: '2026-01-01' })).toBeNull()
+    expect(resolveSubPlanKey({ id: '4', level: 'L4', code: 'Y', name: '模具设计', date: '2026-01-01' })).toBe('md')
+    expect(resolveSubPlanKey({ id: '5', level: 'L4', code: 'Z', name: '供应商定点采购', date: '2026-01-01' })).toBe('op')
+    expect(resolveSubPlanKey({ id: '6', level: 'L4', code: 'W', name: '不明活动', date: '2026-01-01' })).toBeNull()
   })
 
   it('nodeTimelineStatus：有 actualDate→done；到期未达成→overdue；未到期→todo', () => {
@@ -243,6 +253,8 @@ describe('真数据驱动映射层（MPS-001：四级计划 PlanNode[] → RMP �
     expect(subPlanTimelineNodes(nodes, 'st')).toHaveLength(1)
     expect(subPlanTimelineNodes(nodes, 'hw')[0].name).toBe('硬件 PCB 设计')
     expect(subPlanTimelineNodes(nodes, 'pr')[0].name).toBe('PFMEA 编制')
+    expect(subPlanTimelineNodes(nodes, 'md')[0].name).toBe('模具设计')
+    expect(subPlanTimelineNodes(nodes, 'op')[0].name).toBe('供应商定点')
   })
 
   it('milestoneBoundaryNodes：仅 L1，按日期升序', () => {
@@ -253,7 +265,7 @@ describe('真数据驱动映射层（MPS-001：四级计划 PlanNode[] → RMP �
 
   it('masterPlanKpisFrom：里程碑=L1 数，已完成=L1 达成数，风险=逾期 L1 数', () => {
     const k = masterPlanKpisFrom(sampleNodes(), new Date('2026-06-01'))
-    expect(k.total).toBe(6)
+    expect(k.total).toBe(8)
     expect(k.milestone).toBe(2)
     expect(k.done).toBe(1) // CG1 已达成
     expect(k.risk).toBe(0)
@@ -267,14 +279,14 @@ describe('真数据驱动映射层（MPS-001：四级计划 PlanNode[] → RMP �
     expect(m[1].up).toBe('2099-12-31')
     // CG1 窗口 (2026-01-01, 2026-01-10] 内无 6 月活动；CG7 窗口收 6 月活动
     const actCount = m.reduce((s, w) => s + w.subs.reduce((a, x) => a + x.acts.length, 0), 0)
-    expect(actCount).toBe(5)
+    expect(actCount).toBe(7)
   })
 
   it('unifiedTimelinePlansFrom：主计划 + 有节点的分计划泳道', () => {
     const lanes = unifiedTimelinePlansFrom(sampleNodes())
     expect(lanes[0].key).toBe('mp')
     expect(lanes[0].timeline).toHaveLength(2)
-    expect(lanes.slice(1).map((l) => l.key)).toEqual(SUB_ORDER) // 5 个分计划均有节点
+    expect(lanes.slice(1).map((l) => l.key)).toEqual(SUB_ORDER) // 7 个分计划均有节点
   })
 
   it('computeRagFrom：无 L1→未录入；有逾期 L1→红；全达成→绿', () => {
@@ -284,11 +296,13 @@ describe('真数据驱动映射层（MPS-001：四级计划 PlanNode[] → RMP �
     expect(computeRagFrom(nodes, new Date('2026-01-15')).cls).toBe('amber') // CG7 未到期
   })
 
-  it('SUBPLAN_KEYWORDS 覆盖五个分计划识别关键词', () => {
+  it('SUBPLAN_KEYWORDS 覆盖七个分计划识别关键词', () => {
     expect(SUBPLAN_KEYWORDS.st).toContain('结构')
     expect(SUBPLAN_KEYWORDS.hw).toContain('硬件')
     expect(SUBPLAN_KEYWORDS.sw).toContain('软件')
     expect(SUBPLAN_KEYWORDS.tv).toContain('测试')
     expect(SUBPLAN_KEYWORDS.pr).toContain('过程')
+    expect(SUBPLAN_KEYWORDS.md).toContain('模具')
+    expect(SUBPLAN_KEYWORDS.op).toContain('外购')
   })
 })

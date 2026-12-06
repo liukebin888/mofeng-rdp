@@ -14,10 +14,10 @@
  */
 
 /** 分计划 key（前端逻辑顺序不可错：结构 / 硬件 / 软件 / 测试验证 / 过程） */
-export type SubPlanKey = 'st' | 'hw' | 'sw' | 'tv' | 'pr'
+export type SubPlanKey = 'st' | 'hw' | 'sw' | 'tv' | 'pr' | 'md' | 'op'
 
 /** 分计划展示次序（与 RMP SUB_ORDER 一致） */
-export const SUB_ORDER: SubPlanKey[] = ['st', 'hw', 'sw', 'tv', 'pr']
+export const SUB_ORDER: SubPlanKey[] = ['st', 'hw', 'sw', 'tv', 'pr', 'md', 'op']
 
 /** 时间轴节点状态 */
 export type TimelineStatus = 'done' | 'doing' | 'todo' | 'overdue'
@@ -91,7 +91,9 @@ const PLAN_WORKS: Record<SubPlanKey, Array<{ base: number }>> = {
   hw: [{ base: 150 }, { base: 100 }, { base: 70 }],
   sw: [{ base: 200 }, { base: 140 }, { base: 90 }],
   tv: [{ base: 110 }, { base: 70 }, { base: 50 }],
-  pr: [{ base: 100 }, { base: 65 }, { base: 45 }]
+  pr: [{ base: 100 }, { base: 65 }, { base: 45 }],
+  md: [{ base: 90 }, { base: 60 }, { base: 40 }],
+  op: [{ base: 70 }, { base: 45 }, { base: 30 }]
 }
 
 /** 标准输出文档基础工时（按等级折算） */
@@ -342,6 +344,78 @@ export const DEV_PLANS: DevPlan[] = [
       { name: '过程批准 / 量产控制计划', date: '2026-12-10', owner: '过程工程师', status: 'todo', doc: null },
       { name: '过程发布与量产放行基线', date: '2026-12-30', owner: '过程工程师', status: 'todo', doc: null }
     ]
+  },
+  {
+    key: 'md',
+    name: '模具开发计划',
+    hue: '#db2777',
+    owner: '模具工程师',
+    scope: '智能座舱 / 智能驾驶 等结构件模具',
+    fusa: '模具精度与结构完整性对功能安全的支撑（参考 ISO 26262 系统层面结构件安全与 VDA 6.3 过程审核）。',
+    is: '模具数据与制造过程信息安全、防篡改与物理防拆（参考 ISO/SAE 21434 供应链要求）。',
+    aspice: '模具开发过程与供应商过程（SUP.1/SUP.8），配合结构/过程分计划达成 ASPICE 与 VDA 6.3 过程审核。',
+    standards: [
+      { n: 'VDA 6.3', s: '德系过程审核（模具制造过程成熟度）' },
+      { n: 'IATF 16949', s: '汽车质量管理体系（8.4 外部供方控制）' },
+      { n: '模具 DFM', s: '可制造性设计与模具方案评审' },
+      { n: '模流分析（Moldflow）', s: '注塑流动 / 填充 / 翘曲仿真分析' }
+    ],
+    outputs: [
+      { name: '模具开发计划书', doc: 'DOC-MD-001', type: '项目类 / 计划类' },
+      { name: '模具方案 / 模具设计（3D / 2D）', doc: null, type: '硬件类 / 模具' },
+      { name: '模流分析报告（Moldflow）', doc: null, type: '硬件类 / 模具' },
+      { name: '模具 DFM 报告', doc: null, type: '硬件类 / 模具' },
+      { name: '试模报告（T0/T1/T2/T3）', doc: null, type: '测试类' },
+      { name: '模具验收报告 / 移交清单', doc: null, type: '项目类' }
+    ],
+    timeline: [
+      { name: '模具方案评审', date: '2026-05-10', owner: '模具工程师', status: 'done', doc: 'DOC-MD-001' },
+      { name: '模具设计（3D / 2D）', date: '2026-05-30', owner: '模具工程师', status: 'done', doc: null },
+      { name: '模流分析（Moldflow）', date: '2026-06-10', owner: '模具工程师', status: 'done', doc: null },
+      { name: '模具 DFM 确认', date: '2026-06-20', owner: '模具工程师', status: 'done', doc: null },
+      { name: '模具制造 / 加工', date: '2026-07-15', owner: '模具工程师', status: 'doing', doc: null },
+      { name: '模具装配与调试', date: '2026-08-10', owner: '模具工程师', status: 'doing', doc: null },
+      { name: '试模（T0 / T1）', date: '2026-09-05', owner: '模具工程师', status: 'todo', doc: null },
+      { name: '修模 / 优化', date: '2026-10-10', owner: '模具工程师', status: 'todo', doc: null },
+      { name: '模具验收（T2 / T3）', date: '2026-11-15', owner: '模具工程师', status: 'todo', doc: null },
+      { name: '模具移交量产', date: '2026-11-30', owner: '模具工程师', status: 'todo', doc: null }
+    ]
+  },
+  {
+    key: 'op',
+    name: '外购外协件开发计划',
+    hue: '#6366f1',
+    owner: '采购工程师',
+    scope: '全部外购外协件（电子料 / 结构件 / 标准件）',
+    fusa: '来料安全与关键件功能安全等级传递（参考 ISO 26262 供应链要求与 PPAP 关键特性控制）。',
+    is: '供应链信息安全与供应商安全要求传递（参考 ISO/SAE 21434 供应链要求、UN R155）。',
+    aspice: '供应商管理过程（SUP.8/SUP.9）与来料/过程审核，配合过程分计划达成 PPAP 与量产放行。',
+    standards: [
+      { n: 'PPAP', s: '生产件批准程序（供应商首件与批量批准）' },
+      { n: 'IATF 16949 8.4', s: '外部供方控制（供应商管理 / 审核）' },
+      { n: 'VDA 6.3', s: '供应商过程审核与成熟度评估' },
+      { n: 'APQP', s: '供应商先期产品质量策划' }
+    ],
+    outputs: [
+      { name: '外购外协件开发计划书', doc: 'DOC-OP-001', type: '项目类 / 计划类' },
+      { name: '外购外协件清单 / 供应商定点报告', doc: null, type: '项目类 / 采购类' },
+      { name: '技术交底记录（图纸 / 规范）', doc: null, type: '项目类' },
+      { name: '首件（FAI）检验报告', doc: null, type: '测试类' },
+      { name: 'PPAP 提交与批准文件包', doc: null, type: '项目类' },
+      { name: '量产供货与来料控制基线', doc: null, type: '管理类' }
+    ],
+    timeline: [
+      { name: '外购外协件清单确认', date: '2026-03-15', owner: '采购工程师', status: 'done', doc: 'DOC-OP-001' },
+      { name: '供应商定点', date: '2026-04-15', owner: '采购工程师', status: 'done', doc: null },
+      { name: '技术交底（图纸 / 规范）', date: '2026-05-10', owner: '采购工程师', status: 'done', doc: null },
+      { name: '供应商过程审核', date: '2026-06-15', owner: '采购工程师', status: 'done', doc: null },
+      { name: '首件（FAI）检验', date: '2026-07-20', owner: '采购工程师', status: 'doing', doc: null },
+      { name: '小批试制 / 试装', date: '2026-08-30', owner: '采购工程师', status: 'todo', doc: null },
+      { name: '尺寸 / 材质 / 性能认可', date: '2026-09-30', owner: '采购工程师', status: 'todo', doc: null },
+      { name: 'PPAP 提交与批准', date: '2026-10-30', owner: '采购工程师', status: 'todo', doc: null },
+      { name: '量产供货准备', date: '2026-11-30', owner: '采购工程师', status: 'todo', doc: null },
+      { name: '量产供货与来料控制', date: '2026-12-20', owner: '采购工程师', status: 'todo', doc: null }
+    ]
   }
 ]
 
@@ -529,7 +603,9 @@ export const LINE_TO_SUBPLAN: Record<string, SubPlanKey> = {
   硬件线: 'hw',
   软件线: 'sw',
   测试线: 'tv',
-  '过程/体系线': 'pr'
+  '过程/体系线': 'pr',
+  模具线: 'md',
+  供应链: 'op'
 }
 
 /** 分计划 key → L4 专项 line 反向映射（供按 line 归集节点） */
@@ -538,7 +614,9 @@ export const SUBPLAN_TO_LINE: Record<SubPlanKey, string> = {
   hw: '硬件线',
   sw: '软件线',
   tv: '测试线',
-  pr: '过程/体系线'
+  pr: '过程/体系线',
+  md: '模具线',
+  op: '供应链'
 }
 
 /** 分计划 key → L4 专项 code 前缀（templatePrefix，单一权威取自 L4_SPECIALTIES） */
@@ -547,7 +625,9 @@ export const SUBPLAN_PREFIX: Record<SubPlanKey, string> = {
   hw: 'PLT-HDW-',
   sw: 'PLT-SW-',
   tv: 'PLT-TST-',
-  pr: 'PLT-PRC-'
+  pr: 'PLT-PRC-',
+  md: 'PLT-MLD-',
+  op: 'PLT-PUR-'
 }
 
 /** 分计划 key → 名称关键词（用于无 code 前缀时的名称兜底匹配） */
@@ -556,7 +636,9 @@ export const SUBPLAN_KEYWORDS: Record<SubPlanKey, string[]> = {
   hw: ['硬件'],
   sw: ['软件'],
   tv: ['测试', '试验', '验证'],
-  pr: ['过程', '工艺', '量产', '体系', 'PFMEA', '控制计划']
+  pr: ['过程', '工艺', '量产', '体系', 'PFMEA', '控制计划'],
+  md: ['模具'],
+  op: ['外购', '外协', '采购']
 }
 
 /**
@@ -625,14 +707,14 @@ export function milestoneBoundaryNodes(nodes: PlanNode[]): PlanNode[] {
 
 /**
  * 真数据驱动的 KPI 汇总（MPS-001）。
- * 计划总数 = 1 主 + 5 分；关键里程碑 = L1 节点数；已完成 = L1 已达成数。
+ * 计划总数 = 1 主 + 7 分；关键里程碑 = L1 节点数；已完成 = L1 已达成数。
  */
 export function masterPlanKpisFrom(nodes: PlanNode[], today: Date = new Date()) {
   const l1 = milestoneBoundaryNodes(nodes)
   const doneN = l1.filter((n) => nodeTimelineStatus(n, today) === 'done').length
   const syncedN = SUB_ORDER.filter((k) => subPlanTimelineNodes(nodes, k).length > 0).length
   return {
-    total: 6,
+    total: 8,
     milestone: l1.length,
     done: doneN,
     synced: syncedN,

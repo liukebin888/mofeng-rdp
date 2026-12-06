@@ -1,0 +1,283 @@
+<template>
+  <div>
+    <PageHeader title="子计划" desc="7 种子计划（结构/硬件/软件/测试验证/过程/模具/外购外协件）+ 节点骨架模板：新建子计划自动加载节点骨架，用户仅填时间/负责人，挂项目并关联项目主计划">
+      <template #actions>
+        <el-button type="primary" size="small" @click="openCreate">新增子计划</el-button>
+      </template>
+    </PageHeader>
+
+    <!-- 顶部 KPI：总数 / 已发布 / 草稿 / 类型覆盖 -->
+    <div class="grid grid-4" style="margin-bottom: 12px">
+      <KpiCard label="子计划总数" :value="kpis.total" unit="个" />
+      <KpiCard label="已发布" :value="kpis.published" unit="个" :zone="kpis.published ? 'ok' : ''" />
+      <KpiCard label="草稿" :value="kpis.draft" unit="个" :zone="kpis.draft ? 'cond' : ''" />
+      <KpiCard label="类型覆盖" :value="`${coveredTypes}/7`" sub="7 种子计划类型" :zone="coveredTypes === 7 ? 'ok' : ''" />
+    </div>
+
+    <!-- 按类型计数 -->
+    <div class="panel" style="margin-bottom: 12px">
+      <div class="panel-title">按类型分布</div>
+      <div class="type-strip">
+        <span v-for="m in typeMeta" :key="m.type" class="type-chip">
+          <i class="dot" :style="{ background: m.hue }" />
+          <span>{{ m.type }}</span>
+          <b>{{ kpis.byType[m.type] ?? 0 }}</b>
+        </span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">子计划列表</div>
+      <div v-if="!store.subPlans.length" class="note">
+        尚无子计划。点击「新增子计划」选择类型后，系统将自动加载该类型的节点骨架模板，您只需填写时间与负责人。
+      </div>
+      <el-table v-else :data="store.subPlans" size="small" row-key="id">
+        <el-table-column type="expand">
+          <template #default="{ row }">
+            <div class="expand">
+              <div class="expand-title">节点列表（{{ row.nodes.length }} 个节点）</div>
+              <el-table :data="row.nodes" size="small">
+                <el-table-column prop="code" label="编码" width="130" />
+                <el-table-column prop="name" label="节点" min-width="200" show-overflow-tooltip />
+                <el-table-column label="计划日期" width="120">
+                  <template #default="{ row: n }"><span :class="n.date ? '' : 'muted'">{{ n.date || '未填' }}</span></template>
+                </el-table-column>
+                <el-table-column label="负责人" width="110">
+                  <template #default="{ row: n }"><span :class="n.ownerName ? '' : 'muted'">{{ n.ownerName || '未填' }}</span></template>
+                </el-table-column>
+                <el-table-column prop="ownerRole" label="责任角色" width="110" />
+                <el-table-column label="里程碑" width="90">
+                  <template #default="{ row: n }">
+                    <span v-if="n.milestone" class="tag ok">里程碑</span>
+                    <span v-else class="muted">—</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="code" label="编号" width="140" />
+        <el-table-column prop="name" label="名称" min-width="170" show-overflow-tooltip />
+        <el-table-column label="类型" width="150">
+          <template #default="{ row }">
+            <span class="tag"><i class="dot" :style="{ background: typeHue(row.type) }" />{{ row.type }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="关联项目" min-width="150" show-overflow-tooltip>
+          <template #default="{ row }"><span>{{ row.projectName || row.projectId || '—' }}</span></template>
+        </el-table-column>
+        <el-table-column label="负责人" width="100">
+          <template #default="{ row }"><span :class="row.ownerName ? '' : 'muted'">{{ row.ownerName || row.ownerRole || '—' }}</span></template>
+        </el-table-column>
+        <el-table-column label="状态" width="84">
+          <template #default="{ row }"><span class="tag" :class="row.status === '已发布' ? 'ok' : 'cond'">{{ row.status }}</span></template>
+        </el-table-column>
+        <el-table-column label="节点数" width="80" align="center">
+          <template #default="{ row }"><span class="num">{{ row.nodes.length }}</span></template>
+        </el-table-column>
+        <el-table-column label="操作" width="120">
+          <template #default="{ row }">
+            <el-button link size="small" type="primary" @click="openEdit(row)">编辑</el-button>
+            <el-button v-if="row.status === '草稿'" link size="small" type="danger" @click="remove(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <!-- 新增/编辑子计划共用对话框 -->
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="860px" :close-on-click-modal="false" append-to-body>
+      <el-form label-width="96px" size="small">
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <el-form-item label="子计划类型" required>
+              <el-select v-model="form.type" style="width: 100%" @change="onTypeChange">
+                <el-option v-for="t in SUB_PLAN_TYPES" :key="t" :label="t" :value="t" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="关联项目" required>
+              <el-select v-model="form.projectId" filterable allow-create default-first-option style="width: 100%" placeholder="选择或输入项目编号">
+                <el-option v-for="p in store.data.projects" :key="p.id" :label="`${p.name}（${p.code}）`" :value="p.id" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <el-form-item label="子计划名称" required>
+              <el-input v-model="form.name" placeholder="如：组合开关结构开发子计划" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="子计划编号" required>
+              <el-input v-model="form.code" placeholder="如：SUB-STR-2026-001" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <el-form-item label="负责人">
+              <el-input v-model="form.ownerName" placeholder="子计划负责人姓名" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="责任角色">
+              <el-input :model-value="currentMeta?.ownerRole ?? ''" disabled />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <div class="node-head">
+        <span>节点骨架模板（{{ form.nodes.length }} 个节点 · 填时间/负责人）</span>
+        <span class="muted">责任角色随类型自动带出</span>
+      </div>
+      <el-table :data="form.nodes" size="small" max-height="360">
+        <el-table-column prop="code" label="编码" width="120" />
+        <el-table-column prop="name" label="节点" min-width="180" show-overflow-tooltip />
+        <el-table-column label="计划日期" width="170">
+          <template #default="{ row }">
+            <el-date-picker v-model="row.date" type="date" value-format="YYYY-MM-DD" placeholder="计划完成日" style="width: 100%" />
+          </template>
+        </el-table-column>
+        <el-table-column label="负责人" width="140">
+          <template #default="{ row }">
+            <el-input v-model="row.ownerName" placeholder="节点负责人" />
+          </template>
+        </el-table-column>
+        <el-table-column label="里程碑" width="80">
+          <template #default="{ row }">
+            <span v-if="row.milestone" class="tag ok">里程碑</span>
+            <span v-else class="muted">—</span>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button @click="save('草稿')">保存草稿</el-button>
+        <el-button type="primary" @click="save('已发布')">发布</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive, ref } from 'vue'
+import PageHeader from '@/components/PageHeader.vue'
+import KpiCard from '@/components/KpiCard.vue'
+import { useAppStore } from '@/store/app'
+import { SUB_PLAN_TYPES, SUB_PLAN_TYPE_META, subPlanMetaOf, createSubPlanNodes, subPlanKpis, type SubPlan, type SubPlanStatus, type SubPlanType } from '@/domain/subPlan'
+import type { PlanNode } from '@/domain/fourLevelPlan'
+
+const store = useAppStore()
+
+const kpis = computed(() => subPlanKpis(store.subPlans))
+const coveredTypes = computed(() => SUB_PLAN_TYPES.filter((t) => (kpis.value.byType[t] ?? 0) > 0).length)
+const typeMeta = computed(() => SUB_PLAN_TYPE_META)
+
+const dialogVisible = ref(false)
+const editingId = ref<string | null>(null)
+const dialogTitle = computed(() => (editingId.value ? '编辑子计划' : '新增子计划'))
+
+interface SubPlanForm {
+  type: SubPlanType
+  name: string
+  code: string
+  projectId: string
+  ownerName: string
+  status: SubPlanStatus
+  nodes: PlanNode[]
+}
+
+const form = reactive<SubPlanForm>({
+  type: '结构开发计划',
+  name: '',
+  code: '',
+  projectId: '',
+  ownerName: '',
+  status: '草稿',
+  nodes: []
+})
+
+const currentMeta = computed(() => subPlanMetaOf(form.type))
+
+function openCreate() {
+  editingId.value = null
+  form.type = '结构开发计划'
+  form.name = ''
+  form.code = ''
+  form.projectId = store.projectId || ''
+  form.ownerName = ''
+  form.status = '草稿'
+  form.nodes = createSubPlanNodes(form.type)
+  dialogVisible.value = true
+}
+
+function openEdit(row: SubPlan) {
+  editingId.value = row.id
+  form.type = row.type
+  form.name = row.name
+  form.code = row.code
+  form.projectId = row.projectId
+  form.ownerName = row.ownerName
+  form.status = row.status
+  form.nodes = row.nodes.map((n) => ({ ...n }))
+  dialogVisible.value = true
+}
+
+function onTypeChange() {
+  form.nodes = createSubPlanNodes(form.type)
+}
+
+function typeHue(type: SubPlanType): string {
+  return subPlanMetaOf(type)?.hue ?? '#94a3b8'
+}
+
+function save(status: SubPlanStatus) {
+  const project = store.data.projects.find((p) => p.id === form.projectId)
+  let projectName = project?.name ?? ''
+  if (!project && editingId.value) {
+    const original = store.subPlans.find((s) => s.id === editingId.value)
+    if (original && original.projectId === form.projectId) projectName = original.projectName
+  }
+  const payload = {
+    type: form.type,
+    name: form.name,
+    code: form.code,
+    projectId: form.projectId,
+    projectName,
+    ownerName: form.ownerName,
+    ownerRole: currentMeta.value?.ownerRole ?? '',
+    status,
+    nodes: form.nodes
+  }
+  const ok = editingId.value
+    ? store.updateSubPlan(editingId.value, payload)
+    : store.createSubPlan(payload) !== null
+  if (ok) {
+    dialogVisible.value = false
+    editingId.value = null
+  }
+}
+
+function remove(row: SubPlan) {
+  store.deleteSubPlan(row.id)
+}
+</script>
+
+<style scoped>
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.type-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.type-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--text-2); }
+.type-chip b { color: var(--text-1); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tag { display: inline-flex; align-items: center; gap: 5px; }
+.expand { padding: 10px 12px 12px 40px; background: var(--bg-1); }
+.expand-title { font-size: 12px; color: var(--text-2); margin-bottom: 8px; }
+.node-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 6px; font-size: 12.5px; color: var(--text-2); }
+.muted { color: var(--text-3); }
+.num { font-weight: 600; }
+.note { padding: 10px 12px; border: 1px solid #5b3c14; background: #2a1f10; color: #ffd79a; border-radius: 6px; font-size: 12px; line-height: 1.6; }
+</style>
