@@ -24,6 +24,20 @@ function parseRoutes() {
 
 const routes = parseRoutes()
 
+/**
+ * 登录注入：全局前置守卫要求未登录跳转 /login，本脚本先以预置 admin 登录，
+ * 使后续逐条 goto 路由均能正常渲染（仅测试脚本内部注入，不改动守卫的 fail-closed 语义）。
+ */
+async function login(page) {
+  await page.goto(BASE + '/#/login', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await page.waitForSelector('input[placeholder="请输入账号"]', { timeout: 10000 })
+  await page.fill('input[placeholder="请输入账号"]', 'admin')
+  await page.fill('input[placeholder="请输入密码"]', 'Mofeng@123')
+  await page.click('button:has-text("登 录")')
+  await page.waitForFunction(() => !!sessionStorage.getItem('mofeng.auth.token'), null, { timeout: 15000 })
+  await page.waitForTimeout(400)
+}
+
 ;(async () => {
   const browser = await chromium.launch({ executablePath: exe, headless: true })
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
@@ -32,6 +46,8 @@ const routes = parseRoutes()
     if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(m.text())
   })
   page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message))
+
+  await login(page)
 
   const results = []
   for (const r of routes) {

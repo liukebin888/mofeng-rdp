@@ -46,6 +46,11 @@
           <template #default="{ row }"><span class="tag">{{ row.purchaseCategory }}</span></template>
         </el-table-column>
         <el-table-column prop="purchaseType" label="采购类型" width="105" />
+        <el-table-column label="成本归属" width="96">
+          <template #default="{ row }">
+            <span class="tag" :class="row.costAttribution === '项目专用' ? 'brand' : 'cond'">{{ row.costAttribution }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="supplier" label="推荐供应商" min-width="110" />
         <el-table-column prop="itemName" label="物料/零件" min-width="130" />
         <el-table-column label="数量" width="78" align="right">
@@ -296,12 +301,30 @@
 
         <el-row :gutter="16">
           <el-col :span="12">
-            <el-form-item label="关联项目">
-              <el-select v-model="form.projectName" filterable allow-create placeholder="选择或输入项目" style="width: 100%">
+            <el-form-item label="成本归属" required>
+              <el-select v-model="form.costAttribution" style="width: 100%">
+                <el-option label="项目专用" value="项目专用" />
+                <el-option label="共用" value="共用" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="关联项目" :required="form.costAttribution === '项目专用'">
+              <el-select
+                v-model="form.projectName"
+                :disabled="form.costAttribution !== '项目专用'"
+                :placeholder="form.costAttribution === '项目专用' ? '项目专用须选择或输入项目' : '共用物料不关联项目'"
+                filterable
+                allow-create
+                style="width: 100%"
+              >
                 <el-option v-for="p in projectOptions" :key="p" :value="p" :label="p" />
               </el-select>
             </el-form-item>
           </el-col>
+        </el-row>
+
+        <el-row :gutter="16">
           <el-col :span="12">
             <el-form-item label="推荐供应商">
               <el-select v-model="form.supplier" filterable allow-create clearable placeholder="可选填，从供应商库推荐" style="width: 100%">
@@ -384,7 +407,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import { useAppStore } from '@/store/app'
@@ -414,6 +437,7 @@ const form = reactive({
   name: '',
   purchaseCategory: '',
   purchaseType: '',
+  costAttribution: '项目专用' as '项目专用' | '共用',
   projectName: '',
   supplier: '',
   itemName: '',
@@ -425,6 +449,11 @@ const form = reactive({
   planArriveDate: '',
   creator: '',
   remark: ''
+})
+
+// 共用物料禁选项目；切回项目专用时清空残留项目
+watch(() => form.costAttribution, (v) => {
+  if (v !== '项目专用') form.projectName = ''
 })
 
 function statusClass(status: string): string {
@@ -493,6 +522,7 @@ function openAdd() {
   form.name = ''
   form.purchaseCategory = ''
   form.purchaseType = ''
+  form.costAttribution = '项目专用'
   form.projectName = ''
   form.supplier = ''
   form.itemName = ''
@@ -510,6 +540,8 @@ function openAdd() {
 function validate(): boolean {
   if (!form.code.trim()) { store.notify('warning', '请填写计划编号'); return false }
   if (!form.name.trim()) { store.notify('warning', '请填写计划名称'); return false }
+  if (!form.costAttribution) { store.notify('warning', '请选择成本归属'); return false }
+  if (form.costAttribution === '项目专用' && !form.projectName.trim()) { store.notify('warning', '项目专用物料须关联项目'); return false }
   if (!form.purchaseCategory) { store.notify('warning', '请选择采购件类别'); return false }
   if (!form.purchaseType) { store.notify('warning', '请选择采购类型'); return false }
   if (!form.itemName.trim()) { store.notify('warning', '请填写物料/零件名称'); return false }
@@ -523,7 +555,8 @@ function payload() {
     name: form.name.trim(),
     purchaseCategory: form.purchaseCategory,
     purchaseType: form.purchaseType,
-    projectName: form.projectName.trim(),
+    costAttribution: form.costAttribution,
+    projectName: form.costAttribution === '项目专用' ? form.projectName.trim() : '',
     supplier: form.supplier.trim(),
     itemName: form.itemName.trim(),
     spec: form.spec.trim(),

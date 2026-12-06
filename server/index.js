@@ -557,6 +557,201 @@ function writeIdempotency(tenantId, map) {
   writeJson(idempotencyFileFor(tenantId), map)
 }
 
+// ---------------------------------------------------------------------------
+// 认证与用户管理（阶段：登录认证 + 用户管理，零依赖，用 Node 内置 crypto）
+//   - 会话 token：crypto.randomBytes 生成，进程内存 Map 存储，带过期时间；
+//     通过自定义请求头 x-mofeng-session 传递（与生产模式网关注入的
+//     Authorization: Bearer <MOFENG_API_TOKEN> 不冲突，两者可并存）。
+//   - 密码：scrypt + 每账号随机盐，绝不存明文。
+//   - 失败锁定：连续失败 5 次锁定 10 分钟，锁状态持久化。
+//   - 用户数据持久化到 users-<tenantId>.json（新增文件，不动 state/audit）。
+// ---------------------------------------------------------------------------
+
+/** 预置管理员默认密码（首次登录后建议改密） */
+const ADMIN_DEFAULT_PASSWORD = 'Mofeng@123'
+const ADMIN_DEFAULT_ACCOUNT = 'admin'
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000 // 会话 12 小时
+const MAX_FAILED_ATTEMPTS = 5
+const LOCK_DURATION_MS = 10 * 60 * 1000 // 10 分钟
+const ACCOUNT_RE = /^[A-Za-z0-9._-]{2,32}$/
+
+/** 附录 D 18 角色 code（与前端 domain/rbac.ts ROLES 保持一致，服务端权威校验角色合法性） */
+const KNOWN_ROLES = [
+  'SYS_ADMIN', 'TENANT_ADMIN', 'PM', 'SE', 'FSM', 'CSM', 'QDIR', 'SQE', 'BUYER',
+  'CM', 'TEST_LEAD', 'SUPPLIER', 'AUDITOR', 'TRIAL', 'PE', 'QE', 'RD_VP', 'OPS'
+]
+const ADMIN_ROLE_CODES = new Set(['SYS_ADMIN', 'TENANT_ADMIN'])
+
+/** key = token，value = { token, userId, account, name, roleCode, roleCodes, tenantId, expiresAt } */
+const sessions = new Map()
+
+/** 密码强度：至少 8 位，且须同时含字母与数字（产品拍板口径） */
+function isStrongPassword(pwd) {
+  return typeof pwd === 'string' && pwd.length >= 8 && /[A-Za-z]/.test(pwd) && /[0-9]/.test(pwd)
+}
+
+/** 生成 scrypt 哈希存证：scrypt$<salt>$<hash>（不可逆、逐账号随机盐） */
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex')
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex')
+  return `scrypt$${salt}$${hash}`
+}
+
+/** 校验密码（恒定时长比较，防时序侧信道） */
+function verifyPassword(password, stored) {
+  if (typeof stored !== 'string') return false
+  const parts = stored.split('$')
+  if (parts.length !== 3 || parts[0] !== 'scrypt') return false
+  const salt = parts[1]
+  const expected = parts[2]
+  if (!salt || !expected) return false
+  const actual = crypto.scryptSync(String(password), salt, 64).toString('hex')
+  const a = Buffer.from(actual, 'hex')
+  const b = Buffer.from(expected, 'hex')
+  if (a.length !== b.length) return false
+  return crypto.timingSafeEqual(a, b)
+}
+
+function usersFileFor(tenantId) {
+  return path.join(DATA_DIR, `users-${tenantId}.json`)
+}
+
+function readUsersDoc(tenantId) {
+  const doc = readJson(usersFileFor(tenantId))
+  if (doc && typeof doc === 'object' && Array.isArray(doc.users)) return doc
+  return { version: 1, users: [] }
+}
+
+function writeUsersDoc(tenantId, doc) {
+  writeJson(usersFileFor(tenantId), doc)
+}
+
+function adminRecord(now) {
+  return {
+    id: 'U-ADMIN',
+    account: ADMIN_DEFAULT_ACCOUNT,
+    name: '系统管理员',
+    roleCode: 'SYS_ADMIN',
+    roleCodes: ['SYS_ADMIN'],
+    status: 'active',
+    passwordHash: hashPassword(ADMIN_DEFAULT_PASSWORD),
+    failedCount: 0,
+    lockedUntil: null,
+    createdAt: now,
+    updatedAt: now,
+    source: 'seed'
+  }
+}
+
+/** 读取用户文档并确保预置 admin 存在（仅在缺失时写入一次，不覆盖已有 admin 密码） */
+function loadUsers(tenantId) {
+  const doc = readUsersDoc(tenantId)
+  if (!doc.users.some((u) => u.account === ADMIN_DEFAULT_ACCOUNT)) {
+    doc.users.push(adminRecord(new Date().toISOString()))
+    writeUsersDoc(tenantId, doc)
+  }
+  return doc
+}
+
+function isLockedNow(u) {
+  return typeof u.lockedUntil === 'number' && Number.isFinite(u.lockedUntil) && u.lockedUntil > Date.now()
+}
+
+/** 脱敏：登录态用户（不含密码哈希 / 锁定明细） */
+function publicUser(u) {
+  return {
+    id: u.id,
+    account: u.account,
+    name: u.name,
+    roleCode: u.roleCode,
+    roleCodes: Array.isArray(u.roleCodes) && u.roleCodes.length ? u.roleCodes : [u.roleCode],
+    status: u.status
+  }
+}
+
+/** 用户管理列表视图 */
+function managedUserView(u) {
+  return {
+    ...publicUser(u),
+    locked: isLockedNow(u),
+    lockedUntil: u.lockedUntil ?? null,
+    failedCount: u.failedCount || 0,
+    createdAt: u.createdAt,
+    updatedAt: u.updatedAt
+  }
+}
+
+function createSession(u, tenantId) {
+  const token = crypto.randomBytes(32).toString('hex')
+  const session = {
+    token,
+    userId: u.id,
+    account: u.account,
+    name: u.name,
+    roleCode: u.roleCode,
+    roleCodes: Array.isArray(u.roleCodes) && u.roleCodes.length ? u.roleCodes : [u.roleCode],
+    tenantId,
+    expiresAt: Date.now() + SESSION_TTL_MS
+  }
+  sessions.set(token, session)
+  return token
+}
+
+function getSession(req) {
+  const raw = req.headers['x-mofeng-session']
+  const token = Array.isArray(raw) ? raw[0] : raw
+  if (typeof token !== 'string' || !token) return null
+  const s = sessions.get(token)
+  if (!s) return null
+  if (s.expiresAt <= Date.now()) {
+    sessions.delete(token)
+    return null
+  }
+  return s
+}
+
+/** 归一化角色列表并校验（单角色 / 多角色统一为数组；非法角色返回 null） */
+function normalizeRoles(input) {
+  const raw = Array.isArray(input) ? input : (typeof input === 'string' && input ? [input] : [])
+  const list = [...new Set(raw.map((r) => String(r).trim()).filter(Boolean))]
+  if (list.length === 0) return null
+  if (list.some((r) => !KNOWN_ROLES.includes(r))) return null
+  return list
+}
+
+/** 会话是否具备用户管理权限（SYS_ADMIN / TENANT_ADMIN） */
+function canManageUsers(session) {
+  return (session.roleCodes || []).some((c) => ADMIN_ROLE_CODES.has(c))
+}
+
+/** 追加一条用户管理审计（append-only，best-effort：失败不阻断主流程） */
+function appendUserAudit(tenantId, session, action, objId, before, after) {
+  try {
+    const rows = readAudit(tenantId)
+    const prev = rows.length ? rows[rows.length - 1].rowHash : GENESIS
+    const base = {
+      seq: rows.length + 1,
+      occurredAt: new Date().toISOString(),
+      actorId: session.userId,
+      actorName: session.name,
+      actorRole: session.roleCode,
+      action,
+      objType: '用户',
+      objId,
+      before: before ?? null,
+      after: after ?? null,
+      result: 'OK',
+      tenantId,
+      prevHash: prev
+    }
+    base.rowHash = rowPayload(base)
+    rows.push(base)
+    writeAudit(rows, tenantId)
+  } catch (_err) {
+    /* 审计写入失败降级，不阻断用户管理主流程 */
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   // 让 send() 无需改动全部调用点即可按请求生成 CORS 头（生产白名单 / 开发 '*'）
   res.__mofengReq = req
@@ -597,6 +792,271 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/ai/workbuddy/status') {
       const info = await detectWorkbuddyDesktop()
       return send(res, 200, { ok: true, ...info })
+    }
+
+    // =========================================================================
+    // 认证与用户管理接口
+    // =========================================================================
+
+    // POST /api/auth/login  body: { account, password, tenantId? }
+    if (req.method === 'POST' && p === '/api/auth/login') {
+      const raw = await readBody(req)
+      let body
+      try {
+        body = JSON.parse(raw)
+      } catch {
+        return send(res, 400, { ok: false, code: 'BAD_JSON', message: '请求体非合法 JSON' })
+      }
+      const account = typeof body?.account === 'string' ? body.account.trim() : ''
+      const password = typeof body?.password === 'string' ? body.password : ''
+      if (!account || !password) {
+        return send(res, 400, { ok: false, code: 'VALIDATION_FAILED', message: '缺少账号或密码' })
+      }
+      const t = extractTenant(req, body?.tenantId)
+      if (t.error) return send(res, t.error.status, t.error.body)
+
+      const doc = loadUsers(t.tenantId)
+      const u = doc.users.find((x) => x.account.toLowerCase() === account.toLowerCase())
+      if (!u) {
+        return send(res, 404, { ok: false, code: 'ACCOUNT_NOT_FOUND', message: '账号不存在' })
+      }
+      if (u.status === 'disabled') {
+        return send(res, 403, { ok: false, code: 'ACCOUNT_DISABLED', message: '账号已停用，请联系管理员' })
+      }
+      if (isLockedNow(u)) {
+        const remain = u.lockedUntil - Date.now()
+        return send(res, 423, {
+          ok: false,
+          code: 'ACCOUNT_LOCKED',
+          message: `账号已锁定，请约 ${Math.max(1, Math.ceil(remain / 60000))} 分钟后再试`,
+          lockedRemainingMs: remain
+        })
+      }
+      if (!u.passwordHash) {
+        return send(res, 403, { ok: false, code: 'NO_PASSWORD', message: '该账号未设置密码，不可登录（演示账号）' })
+      }
+
+      if (!verifyPassword(password, u.passwordHash)) {
+        const failed = (u.failedCount || 0) + 1
+        u.updatedAt = new Date().toISOString()
+        if (failed >= MAX_FAILED_ATTEMPTS) {
+          u.lockedUntil = Date.now() + LOCK_DURATION_MS
+          u.failedCount = 0
+          writeUsersDoc(t.tenantId, doc)
+          return send(res, 423, {
+            ok: false,
+            code: 'ACCOUNT_LOCKED',
+            message: '连续 5 次密码错误，账号已锁定 10 分钟',
+            lockedRemainingMs: LOCK_DURATION_MS
+          })
+        }
+        u.failedCount = failed
+        writeUsersDoc(t.tenantId, doc)
+        return send(res, 401, {
+          ok: false,
+          code: 'BAD_CREDENTIALS',
+          message: `密码错误，剩余可重试 ${MAX_FAILED_ATTEMPTS - failed} 次`,
+          attemptsLeft: MAX_FAILED_ATTEMPTS - failed
+        })
+      }
+
+      // 登录成功：清零失败计数与锁，签发会话
+      u.failedCount = 0
+      u.lockedUntil = null
+      u.updatedAt = new Date().toISOString()
+      writeUsersDoc(t.tenantId, doc)
+      const token = createSession(u, t.tenantId)
+      return send(res, 200, { ok: true, token, user: publicUser(u), message: '登录成功' })
+    }
+
+    // POST /api/auth/logout（会话 token 在 x-mofeng-session 头）
+    if (req.method === 'POST' && p === '/api/auth/logout') {
+      const s = getSession(req)
+      if (s) sessions.delete(s.token)
+      return send(res, 200, { ok: true, message: '已退出登录' })
+    }
+
+    // GET /api/auth/me（凭会话 token 返回当前用户）
+    if (req.method === 'GET' && p === '/api/auth/me') {
+      const s = getSession(req)
+      if (!s) {
+        return send(res, 401, { ok: false, code: 'UNAUTHORIZED', message: '会话无效或已过期，请重新登录' })
+      }
+      const doc = loadUsers(s.tenantId)
+      const u = doc.users.find((x) => x.id === s.userId)
+      if (!u || u.status === 'disabled') {
+        sessions.delete(s.token)
+        return send(res, 401, { ok: false, code: 'UNAUTHORIZED', message: '账号不存在或已停用' })
+      }
+      return send(res, 200, { ok: true, user: publicUser(u) })
+    }
+
+    // GET /api/users（需鉴权）
+    if (req.method === 'GET' && p === '/api/users') {
+      const s = getSession(req)
+      if (!s) return send(res, 401, { ok: false, code: 'UNAUTHORIZED', message: '请先登录' })
+      const doc = loadUsers(s.tenantId)
+      return send(res, 200, { ok: true, users: doc.users.map(managedUserView) })
+    }
+
+    // POST /api/users（需管理权限）
+    if (req.method === 'POST' && p === '/api/users') {
+      const s = getSession(req)
+      if (!s) return send(res, 401, { ok: false, code: 'UNAUTHORIZED', message: '请先登录' })
+      if (!canManageUsers(s)) {
+        return send(res, 403, { ok: false, code: 'FORBIDDEN', message: '无用户管理权限（需 SYS_ADMIN / TENANT_ADMIN）' })
+      }
+      const raw = await readBody(req)
+      let body
+      try {
+        body = JSON.parse(raw)
+      } catch {
+        return send(res, 400, { ok: false, code: 'BAD_JSON', message: '请求体非合法 JSON' })
+      }
+      const account = typeof body?.account === 'string' ? body.account.trim() : ''
+      const name = typeof body?.name === 'string' ? body.name.trim() : ''
+      const password = typeof body?.password === 'string' ? body.password : ''
+      if (!ACCOUNT_RE.test(account)) {
+        return send(res, 400, { ok: false, code: 'INVALID_ACCOUNT', message: '账号须为 2~32 位字母 / 数字 / . _ -' })
+      }
+      if (!name) return send(res, 400, { ok: false, code: 'VALIDATION_FAILED', message: '姓名不能为空' })
+      if (!isStrongPassword(password)) {
+        return send(res, 400, { ok: false, code: 'WEAK_PASSWORD', message: '密码至少 8 位，且须同时包含字母和数字' })
+      }
+      const roles = normalizeRoles(body?.roleCodes ?? body?.roleCode)
+      if (!roles) {
+        return send(res, 400, { ok: false, code: 'INVALID_ROLE', message: '角色非法：须为附录 D 18 角色 code 之一' })
+      }
+      const doc = loadUsers(s.tenantId)
+      if (doc.users.some((x) => x.account.toLowerCase() === account.toLowerCase())) {
+        return send(res, 409, { ok: false, code: 'ACCOUNT_EXISTS', message: `账号 ${account} 已存在` })
+      }
+      const now = new Date().toISOString()
+      const rec = {
+        id: 'U-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
+        account,
+        name,
+        roleCode: roles[0],
+        roleCodes: roles,
+        status: body?.status === 'disabled' ? 'disabled' : 'active',
+        passwordHash: hashPassword(password),
+        failedCount: 0,
+        lockedUntil: null,
+        createdAt: now,
+        updatedAt: now,
+        source: 'created'
+      }
+      doc.users.push(rec)
+      writeUsersDoc(s.tenantId, doc)
+      appendUserAudit(s.tenantId, s, 'USER_CREATE', account, null, { account, name, roles, status: rec.status })
+      return send(res, 201, { ok: true, user: managedUserView(rec) })
+    }
+
+    // PATCH /api/users/:id（需管理权限）
+    const userPatchMatch = p.match(/^\/api\/users\/([A-Za-z0-9._-]{1,64})$/)
+    if (req.method === 'PATCH' && userPatchMatch) {
+      const s = getSession(req)
+      if (!s) return send(res, 401, { ok: false, code: 'UNAUTHORIZED', message: '请先登录' })
+      if (!canManageUsers(s)) {
+        return send(res, 403, { ok: false, code: 'FORBIDDEN', message: '无用户管理权限（需 SYS_ADMIN / TENANT_ADMIN）' })
+      }
+      const id = userPatchMatch[1]
+      const raw = await readBody(req)
+      let body
+      try {
+        body = JSON.parse(raw)
+      } catch {
+        return send(res, 400, { ok: false, code: 'BAD_JSON', message: '请求体非合法 JSON' })
+      }
+      const doc = loadUsers(s.tenantId)
+      const u = doc.users.find((x) => x.id === id)
+      if (!u) return send(res, 404, { ok: false, code: 'NOT_FOUND', message: '用户不存在' })
+
+      const before = managedUserView(u)
+
+      // 防止把自己停用（避免管理员自锁）
+      if (u.id === s.userId && body?.status === 'disabled') {
+        return send(res, 400, { ok: false, code: 'SELF_DISABLE', message: '不能停用当前登录账号' })
+      }
+
+      if (body?.name !== undefined) {
+        const nm = typeof body.name === 'string' ? body.name.trim() : ''
+        if (!nm) return send(res, 400, { ok: false, code: 'VALIDATION_FAILED', message: '姓名不能为空' })
+        u.name = nm
+      }
+      if (body?.roleCode !== undefined || body?.roleCodes !== undefined) {
+        const roles = normalizeRoles(body.roleCodes ?? [body.roleCode ?? u.roleCode])
+        if (!roles) {
+          return send(res, 400, { ok: false, code: 'INVALID_ROLE', message: '角色非法：须为附录 D 18 角色 code 之一' })
+        }
+        // 防止移除最后一个 SYS_ADMIN
+        const wasAdmin = (u.roleCodes || []).includes('SYS_ADMIN')
+        const stillAdmin = roles.includes('SYS_ADMIN')
+        if (wasAdmin && !stillAdmin) {
+          const otherActiveAdmins = doc.users.filter(
+            (x) => x.id !== u.id && x.status === 'active' && (x.roleCodes || []).includes('SYS_ADMIN')
+          )
+          if (otherActiveAdmins.length === 0) {
+            return send(res, 400, { ok: false, code: 'LAST_ADMIN', message: '不能移除最后一个系统管理员（SYS_ADMIN）' })
+          }
+        }
+        u.roleCode = roles[0]
+        u.roleCodes = roles
+      }
+      if (body?.status !== undefined) {
+        if (body.status !== 'active' && body.status !== 'disabled') {
+          return send(res, 400, { ok: false, code: 'VALIDATION_FAILED', message: '状态须为 active 或 disabled' })
+        }
+        u.status = body.status
+      }
+      u.updatedAt = new Date().toISOString()
+      writeUsersDoc(s.tenantId, doc)
+      appendUserAudit(s.tenantId, s, 'USER_UPDATE', u.account, { before }, { after: managedUserView(u) })
+      return send(res, 200, { ok: true, user: managedUserView(u) })
+    }
+
+    // POST /api/users/:id/password（改密码：管理员可重置任意账号；本人改密须验证当前密码）
+    const userPasswordMatch = p.match(/^\/api\/users\/([A-Za-z0-9._-]{1,64})\/password$/)
+    if (req.method === 'POST' && userPasswordMatch) {
+      const s = getSession(req)
+      if (!s) return send(res, 401, { ok: false, code: 'UNAUTHORIZED', message: '请先登录' })
+      const id = userPasswordMatch[1]
+      const raw = await readBody(req)
+      let body
+      try {
+        body = JSON.parse(raw)
+      } catch {
+        return send(res, 400, { ok: false, code: 'BAD_JSON', message: '请求体非合法 JSON' })
+      }
+      const password = typeof body?.password === 'string' ? body.password : ''
+      if (!isStrongPassword(password)) {
+        return send(res, 400, { ok: false, code: 'WEAK_PASSWORD', message: '密码至少 8 位，且须同时包含字母和数字' })
+      }
+      const doc = loadUsers(s.tenantId)
+      const u = doc.users.find((x) => x.id === id)
+      if (!u) return send(res, 404, { ok: false, code: 'NOT_FOUND', message: '用户不存在' })
+
+      const isSelf = u.id === s.userId
+      const isManager = canManageUsers(s)
+      // 非管理员只能改自己，且必须验证当前密码
+      if (!isManager && !isSelf) {
+        return send(res, 403, { ok: false, code: 'FORBIDDEN', message: '无权限修改他人密码' })
+      }
+      if (isSelf && !isManager) {
+        const current = typeof body?.currentPassword === 'string' ? body.currentPassword : ''
+        if (!current) return send(res, 400, { ok: false, code: 'VALIDATION_FAILED', message: '修改本人密码须提供当前密码' })
+        if (!verifyPassword(current, u.passwordHash)) {
+          return send(res, 401, { ok: false, code: 'BAD_CREDENTIALS', message: '当前密码错误' })
+        }
+      }
+
+      u.passwordHash = hashPassword(password)
+      u.failedCount = 0
+      u.lockedUntil = null
+      u.updatedAt = new Date().toISOString()
+      writeUsersDoc(s.tenantId, doc)
+      appendUserAudit(s.tenantId, s, 'USER_PASSWORD_RESET', u.account, null, { account: u.account, by: s.account })
+      return send(res, 200, { ok: true, message: '密码已更新' })
     }
 
     if (req.method === 'GET' && p === '/api/state/version') {

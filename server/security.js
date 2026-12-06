@@ -84,7 +84,7 @@ function loadSecurityConfig(env = process.env) {
  */
 function corsHeaders(req, cfg) {
   const methods = 'GET,PUT,POST,OPTIONS'
-  const headers = 'Content-Type, x-tenant-id, Authorization'
+  const headers = 'Content-Type, x-tenant-id, Authorization, x-mofeng-session'
   if (!cfg.production) {
     return {
       'Access-Control-Allow-Origin': '*',

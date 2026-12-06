@@ -63,12 +63,29 @@ async function resetState(page) {
   await page.waitForTimeout(400)
 }
 
+/**
+ * 登录注入：全局前置守卫要求未登录跳转 /login，本脚本先以预置 admin 登录，
+ * 使后续 goto 各路由均能正常渲染（仅测试脚本内部注入，不改动守卫的 fail-closed 语义）。
+ */
+async function login(page) {
+  await page.goto(BASE + '/#/login', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await page.waitForSelector('input[placeholder="请输入账号"]', { timeout: 10000 })
+  await page.fill('input[placeholder="请输入账号"]', 'admin')
+  await page.fill('input[placeholder="请输入密码"]', 'Mofeng@123')
+  await page.click('button:has-text("登 录")')
+  await page.waitForFunction(() => !!sessionStorage.getItem('mofeng.auth.token'), null, { timeout: 15000 })
+  await page.waitForTimeout(400)
+}
+
 ;(async () => {
   resetBackendState()
   const browser = await chromium.launch({ executablePath: exe, headless: true })
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
   const errors = []
   page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message))
+
+  // 先注入登录态，再开始各链路 goto（避免被全局守卫重定向到 /login）
+  await login(page)
 
   // ============ 链路 1：空态初始化（品牌 + 项目台账为空） ============
   console.log('\n[链路1] 空态初始化与品牌去化')

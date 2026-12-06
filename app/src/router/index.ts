@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
 import Placeholder from '@/views/Placeholder.vue'
+import { useAuthStore } from '@/store/auth'
 
 export interface MenuItem {
   path: string
@@ -170,6 +171,7 @@ export const MENUS: MenuGroup[] = [
       { path: '/supply/supplier', title: '供应商管理', desc: '准入/定点/PPAP/状态机/绩效评估（SUP-001~006）', icon: 'User', comp: v('supply/SupplierView') },
       { path: '/supply/portal', title: '门户与代录', desc: '代录标记来源（SUP-014）', icon: 'Monitor', comp: v('supply/PortalView') },
       { path: '/supply/purchase-plan', title: '采购计划', desc: '采购计划编制与跟踪（长周期零件）', icon: 'Tickets', comp: v('supply/PurchasePlanView') },
+      { path: '/supply/material-issue', title: '物料领用单', desc: '采购→入库→领用闭环，标注成本归属（项目专用/共用）', icon: 'TakeawayBox', comp: v('supply/MaterialIssueView') },
       { path: '/supply/tender', title: '招投标', desc: '招标立项/投标评审/开标定标留痕', icon: 'Document', comp: v('supply/TenderView') },
       { path: '/supply/sample-purchase', title: '样件采购管理', desc: '试制样件采购需求/下单/到货/验收', icon: 'Box', comp: v('supply/SamplePurchaseView') }
     ]
@@ -202,6 +204,7 @@ export const MENUS: MenuGroup[] = [
     key: 'admin', title: '行政管理', icon: 'OfficeBuilding', stage: '全阶段', role: '租户管理员 / 人事', cp: 'C-29 C-36',
     items: [
       { path: '/admin/org', title: '组织与用户', desc: '18 角色用户与租户', icon: 'User', comp: v('system/OrgView') },
+      { path: '/admin/users', title: '用户管理', desc: '认证账号 / 角色 / 启停用 / 密码', icon: 'UserFilled', comp: v('system/UserMgmtView') },
       { path: '/admin/roles', title: '角色权限', desc: '18×6 矩阵 + SOD-01~07', icon: 'Key', comp: v('system/RolesView') },
       { path: '/admin/overload', title: '供需与超分配', desc: '>110% 标红与裁决', icon: 'Histogram', comp: v('resource/EvmView') },
       { path: '/admin/pool', title: '资源池与技能', desc: '技能矩阵与派工', icon: 'User', comp: v('resource/PoolView') }
@@ -244,11 +247,42 @@ const routes: RouteRecordRaw[] = [
       }
     ]
   },
+  {
+    path: '/login',
+    name: '/login',
+    component: v('LoginView'),
+    meta: { title: '登录', desc: '魔程化解 · 登录认证', group: '', groupTitle: '', batch: 'P0' }
+  },
   { path: '/:pathMatch(.*)*', redirect: '/workbench/today' }
 ]
 
-export default createRouter({
+const router = createRouter({
   history: createWebHashHistory(),
   routes,
   scrollBehavior: () => ({ top: 0 })
 })
+
+/**
+ * 全局前置守卫：未登录（无 token 或 /api/auth/me 校验失败）跳转登录页；
+ * 登录页对已登录用户放行进入主界面（redirect 回原目标）。
+ */
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  if (to.path === '/login') {
+    if (auth.token) return '/workbench/today'
+    return true
+  }
+  if (!auth.token) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  // 有 token 但尚未恢复用户态时，做一次会话校验（幂等，后续导航直接放行）
+  if (!auth.user) {
+    const ok = await auth.restore()
+    if (!ok) {
+      return { path: '/login', query: { redirect: to.fullPath } }
+    }
+  }
+  return true
+})
+
+export default router

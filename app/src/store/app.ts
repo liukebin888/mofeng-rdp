@@ -210,6 +210,7 @@ import { defineForm, runHooksAtPoint, apiContractComplete, extensionPointsComple
 import { accessibilityPassRate, auditFromSnapshots, type DomElementSnapshot, type A11yEvidenceSummary } from '@/domain/accessibility'
 import { collectDomSnapshots, DEFAULT_CONTRAST_PAIRS } from '@/infra/accessibilityProbe'
 import { validateRegister, validateAccept, validateDispose, summarizeArrivals, type GoodsArrival } from '@/domain/goodsArrival'
+import { validateMaterialIssue, remainingOf, type MaterialIssue, type MaterialIssueInput } from '@/domain/materialIssue'
 import { evaluatePerformance, validatePerfScore, gradeOf, weightedTotal, summarizePerformance, PERF_GRADES, type SupplierPerfScore, type PerfGrade } from '@/domain/supplierPerformance'
 import { transitionSupplier, checkAdmission, checkNomination, checkPpapComplete, SUPPLIER_STATUSES, type SupplierStatus, type SupplierEvent } from '@/domain/supplier'
 
@@ -414,6 +415,7 @@ export const useAppStore = defineStore('app', () => {
   const purchasePlans = computed(() => (data.value.purchasePlans ?? []) as import('@/domain/types').PurchasePlan[])
   const tenders = computed(() => (data.value.tenders ?? []) as import('@/domain/types').Tender[])
   const goodsArrivals = computed(() => (data.value.goodsArrivals ?? []) as import('@/domain/goodsArrival').GoodsArrival[])
+  const materialIssues = computed(() => (data.value.materialIssues ?? []) as MaterialIssue[])
   const supplierPerfs = computed(() => (data.value.supplierPerfs ?? []) as SupplierPerfScore[])
   const samplePurchases = computed(() => (data.value.samplePurchases ?? []) as import('@/domain/types').SamplePurchase[])
   const suppliers = computed(() => (data.value.suppliers ?? []) as import('@/domain/types').Supplier[])
@@ -3419,6 +3421,33 @@ export const useAppStore = defineStore('app', () => {
     return true
   }
 
+  // —— 采购管理：物料领用单（采购 → 入库 → 领用闭环，成本归属自动带出）——
+  function remainingStockOf(arrivalId: string): number {
+    const a = goodsArrivals.value.find((x) => x.id === arrivalId)
+    if (!a) return 0
+    return remainingOf(a, materialIssues.value)
+  }
+
+  function createMaterialIssue(input: MaterialIssueInput): boolean {
+    const chk = validateMaterialIssue(input, goodsArrivals.value, materialIssues.value)
+    if (!chk.ok) {
+      notify('warning', chk.reason ?? '领用单校验未通过')
+      log('CREATE', '物料领用单', input.projectName || '共用', input, undefined, 'DENY')
+      return false
+    }
+    const id = `MI-${Date.now()}`
+    const issue: MaterialIssue = {
+      ...input,
+      id,
+      code: `MAT-ISS-${new Date().getFullYear()}-${String(materialIssues.value.length + 1).padStart(3, '0')}`,
+      status: '已领用'
+    }
+    data.value.materialIssues = [...materialIssues.value, issue]
+    log('CREATE', '物料领用单', id, { code: issue.code, costAttribution: issue.costAttribution, projectName: issue.projectName, items: issue.items.length })
+    notify('success', `物料领用单「${issue.code}」已创建`)
+    return true
+  }
+
   // —— 基础数据：产品三级 CRUD ——
   function createCategory(name: string): boolean {
     const r = addCategoryEngine(productCategories.value, name)
@@ -5848,6 +5877,7 @@ export const useAppStore = defineStore('app', () => {
     purchasePlans,
     tenders,
     goodsArrivals,
+    materialIssues,
     productCategories,
     productLines,
     products,
@@ -5876,6 +5906,8 @@ export const useAppStore = defineStore('app', () => {
     registerArrival,
     acceptArrival,
     disposeArrival,
+    createMaterialIssue,
+    remainingStockOf,
     summarizeArrivals,
     createCategory,
     createProductLine,

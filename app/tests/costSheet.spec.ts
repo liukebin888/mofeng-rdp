@@ -83,4 +83,14 @@ describe('costSheet 成本归集引擎', () => {
   it('四类单据全集', () => {
     expect(COST_DOC_TYPES).toEqual(['人工时', '采购合同', '服务合同', '其它费用'])
   })
+
+  it('按成本归属汇总：项目专用 / 共用（无归属历史单据计入共用）', () => {
+    const { summary } = buildCostSheet(subjects, [
+      doc({ id: 'a', amount: 30, costAttribution: '项目专用', projectName: '项目甲' }),
+      doc({ id: 'b', amount: 20, costAttribution: '共用' }),
+      doc({ id: 'c', amount: 10 }) // 无归属历史单据 → 共用
+    ])
+    expect(summary.byAttribution.项目专用).toBe(30)
+    expect(summary.byAttribution.共用).toBe(30)
+  })
 })

@@ -28,6 +28,10 @@ export interface CostDoc {
   date: string
   /** 备注 */
   note?: string
+  /** 成本归属：项目专用 / 共用（采购类单据区分；历史单据无归属时计入共用） */
+  costAttribution?: '项目专用' | '共用'
+  /** 关联项目（项目专用时必填） */
+  projectName?: string
 }
 
 /** 成本科目（预算挂 WBS） */
@@ -76,6 +80,8 @@ export interface CostSheetSummary {
   totalActual: number
   /** 按单据类型汇总 */
   byDocType: Record<CostDocType, number>
+  /** 按成本归属汇总（项目专用 / 共用；无归属历史单据计入共用） */
+  byAttribution: { 项目专用: number; 共用: number }
   /** 超控科目数 */
   overControlCount: number
 }
@@ -151,6 +157,10 @@ export function buildCostSheet(subjects: CostSubject[], docs: CostDoc[]): {
       采购合同: r2(docs.filter((d) => d.type === '采购合同').reduce((s, d) => s + d.amount, 0)),
       服务合同: r2(docs.filter((d) => d.type === '服务合同').reduce((s, d) => s + d.amount, 0)),
       其它费用: r2(docs.filter((d) => d.type === '其它费用').reduce((s, d) => s + d.amount, 0))
+    },
+    byAttribution: {
+      项目专用: r2(docs.filter((d) => d.costAttribution === '项目专用').reduce((s, d) => s + d.amount, 0)),
+      共用: r2(docs.filter((d) => d.costAttribution !== '项目专用').reduce((s, d) => s + d.amount, 0))
     },
     overControlCount: rows.filter((x) => x.overControl).length
   }

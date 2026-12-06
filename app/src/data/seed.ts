@@ -80,6 +80,7 @@ import type { DeliverableApprovalBinding } from '@/domain/deliverableApproval'
 import { appendRecord, manifestHashOf, type ArchiveLayer, type ArchiveVolume } from '@/domain/archiveLayer'
 import { DEFAULT_REJECTION_POLICIES, type RejectionPolicyItem } from '@/domain/rejectionPolicy'
 import type { GoodsArrival } from '@/domain/goodsArrival'
+import type { MaterialIssue } from '@/domain/materialIssue'
 import type { SupplierPerfScore } from '@/domain/supplierPerformance'
 import type { QuoteCostSheet, QuoteCostLine } from '@/domain/quoteCost'
 import type { DesignArchiveTable, SampleReviewReport, DvTestReport } from '@/domain/otsApproval'
@@ -885,6 +886,162 @@ export function buildSeed() {
   /** AI 账号绑定（手机号短信核验 + 用户自带 Key）：空态起步；API Key 绝不入库 */
   const aiAccount: AiAccountState = { status: 'unbound' as BindStatus, bindings: [] as AiAccountBinding[] }
 
+  /**
+   * 采购计划演示数据（采购管理域）：成本归属区分「项目专用 / 共用」。
+   * 项目专用绑定项目、共用留空，供「物料领用单」成本归属自动带出演示。
+   */
+  const purchasePlans: PurchasePlan[] = [
+    {
+      id: 'PP-1',
+      code: 'PLT-PUR-2026-001',
+      name: '智驾域控制器芯片采购',
+      projectName: '智驾域控平台项目',
+      costAttribution: '项目专用',
+      purchaseCategory: '产品物料',
+      purchaseType: '长周期零件',
+      supplier: '华阳精工电子',
+      itemName: '智驾域控制器 SoC',
+      materialCode: 'MAT-SOC-001',
+      spec: 'ASIL-B',
+      quantity: 500,
+      unit: '件',
+      needDate: '2026-12-01',
+      planArriveDate: '2026-11-15',
+      amount: 120,
+      creator: '冯磊',
+      status: '已批准',
+      remark: '项目专用物料'
+    },
+    {
+      id: 'PP-2',
+      code: 'PLT-PUR-2026-002',
+      name: '通用线束采购',
+      projectName: '',
+      costAttribution: '共用',
+      purchaseCategory: '产品物料',
+      purchaseType: '量产物料',
+      supplier: '金泰线束制造',
+      itemName: '线束总成',
+      materialCode: 'MAT-HAR-002',
+      spec: 'A 型',
+      quantity: 2000,
+      unit: '件',
+      needDate: '2026-12-15',
+      planArriveDate: '2026-12-01',
+      amount: 45,
+      creator: '冯磊',
+      status: '已批准',
+      remark: '共用物料'
+    },
+    {
+      id: 'PP-3',
+      code: 'PLT-PUR-2026-003',
+      name: '试验台架工装采购',
+      projectName: '',
+      costAttribution: '共用',
+      purchaseCategory: '研发工具',
+      purchaseType: '其它',
+      supplier: '长鹰合金材料',
+      itemName: '试制工装支架',
+      spec: '定制',
+      quantity: 20,
+      unit: '套',
+      needDate: '2027-01-10',
+      planArriveDate: '2027-01-05',
+      amount: 18,
+      creator: '冯磊',
+      status: '草稿',
+      remark: ''
+    }
+  ]
+
+  /** 采购货物到货登记演示数据：已验收合格（有 acceptedQty）的到货单作为领用库存来源 */
+  const goodsArrivals: GoodsArrival[] = [
+    {
+      id: 'AR-1',
+      code: 'AR-2026-001',
+      planId: 'PP-1',
+      planCode: 'PLT-PUR-2026-001',
+      itemName: '智驾域控制器 SoC',
+      materialCode: 'MAT-SOC-001',
+      supplier: '华阳精工电子',
+      quantity: 500,
+      unit: '件',
+      arriveDate: '2026-11-14',
+      planArriveDate: '2026-11-15',
+      receiver: '冯磊',
+      status: '验收合格',
+      acceptedQty: 500,
+      rejectedQty: 0,
+      acceptDate: '2026-11-16',
+      acceptResult: '合格',
+      acceptor: '何晓东',
+      createdAt: '2026-11-14T09:00:00+08:00'
+    },
+    {
+      id: 'AR-2',
+      code: 'AR-2026-002',
+      planId: 'PP-2',
+      planCode: 'PLT-PUR-2026-002',
+      itemName: '线束总成',
+      materialCode: 'MAT-HAR-002',
+      supplier: '金泰线束制造',
+      quantity: 2000,
+      unit: '件',
+      arriveDate: '2026-11-30',
+      planArriveDate: '2026-12-01',
+      receiver: '冯磊',
+      status: '验收合格',
+      acceptedQty: 2000,
+      rejectedQty: 0,
+      acceptDate: '2026-12-02',
+      acceptResult: '合格',
+      acceptor: '何晓东',
+      createdAt: '2026-11-30T09:00:00+08:00'
+    },
+    {
+      id: 'AR-3',
+      code: 'AR-2026-003',
+      planId: 'PP-2',
+      planCode: 'PLT-PUR-2026-002',
+      itemName: '线束总成',
+      materialCode: 'MAT-HAR-002',
+      supplier: '金泰线束制造',
+      quantity: 300,
+      unit: '件',
+      arriveDate: '2026-12-03',
+      planArriveDate: '2026-12-01',
+      receiver: '冯磊',
+      status: '待验收',
+      createdAt: '2026-12-03T09:00:00+08:00'
+    }
+  ]
+
+  /** 物料领用单演示数据（内部台账）：一条项目专用领用，成本归属自动带出 */
+  const materialIssues: MaterialIssue[] = [
+    {
+      id: 'MI-1',
+      code: 'MAT-ISS-2026-001',
+      issueDate: '2026-11-18',
+      requester: '周立群',
+      purpose: '智驾域控平台样件装配',
+      costAttribution: '项目专用',
+      projectName: '智驾域控平台项目',
+      status: '已领用',
+      items: [
+        {
+          goodsArrivalId: 'AR-1',
+          materialCode: 'MAT-SOC-001',
+          itemName: '智驾域控制器 SoC',
+          spec: 'ASIL-B',
+          unit: '件',
+          quantity: 100,
+          costCode: 'C-200'
+        }
+      ]
+    }
+  ]
+
   const schemeLinked = true
   const quoteLinked = true
 
@@ -925,12 +1082,14 @@ export function buildSeed() {
     reqs,
     links,
     suppliers,
-    /** 采购计划（采购管理域，空白模板：不预置演示数据） */
-    purchasePlans: [] as PurchasePlan[],
+    /** 采购计划（采购管理域：预置成本归属演示数据） */
+    purchasePlans,
     /** 招投标项目（采购管理域，空白模板：不预置演示数据） */
     tenders: [] as Tender[],
-    /** 采购货物到货登记（采购管理域，空白模板：不预置演示数据） */
-    goodsArrivals: [] as GoodsArrival[],
+    /** 采购货物到货登记（采购管理域：预置已验收合格到货单作为领用库存来源） */
+    goodsArrivals,
+    /** 物料领用单（采购管理域：采购 → 入库 → 领用闭环台账） */
+    materialIssues,
     /** 供应商绩效评分（采购管理域，空白模板：不预置演示数据） */
     supplierPerfs: [] as SupplierPerfScore[],
     /** 样件采购单（采购管理域，空白模板：不预置演示数据） */

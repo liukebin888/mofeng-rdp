@@ -125,8 +125,8 @@
         </div>
 
         <div class="panel">
-          <div class="panel-title">用户与角色（点击切换当前身份）</div>
-          <el-table :data="store.users" size="small" height="420" @row-click="(r: any) => store.selectUser(r.id)">
+          <div class="panel-title">用户与角色（演示数据 · 只读）</div>
+          <el-table :data="store.users" size="small" height="420">
             <el-table-column prop="id" label="ID" width="66" />
             <el-table-column prop="name" label="姓名" width="86" />
             <el-table-column prop="account" label="账号" width="170" />

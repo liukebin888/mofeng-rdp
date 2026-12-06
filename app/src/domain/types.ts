@@ -1100,6 +1100,8 @@ export interface PurchasePlan {
   name: string
   /** 关联项目 */
   projectName: string
+  /** 成本归属：项目专用（必选项目） / 共用（不选项目） */
+  costAttribution: '项目专用' | '共用'
   /** 采购件类别：产品物料 / 研发工具 / 生产工具 / 日常办公用品 / 其它 */
   purchaseCategory: string
   /** 采购类型：长周期零件 / 试制样件 / 量产物料 / 其它 */

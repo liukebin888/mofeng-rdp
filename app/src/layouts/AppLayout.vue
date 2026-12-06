@@ -75,6 +75,19 @@
             </button>
           </div>
           <div class="wt-end">
+            <el-dropdown v-if="auth.user" trigger="click" @command="onAuthCommand">
+              <el-button size="small">
+                <el-icon style="margin-right: 4px"><component :is="'UserFilled'" /></el-icon>
+                {{ auth.user.name }}
+                <span style="margin-left: 4px">▾</span>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item disabled>{{ auth.user.account }} · {{ authRoleName }}</el-dropdown-item>
+                  <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
             <el-dropdown trigger="click" @command="onLocale">
               <el-button size="small">
                 {{ store.locale === 'en-US' ? 'EN' : '中' }}
@@ -125,6 +138,8 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import en from 'element-plus/es/locale/lang/en'
 import { MENUS } from '@/router'
 import { useAppStore } from '@/store/app'
+import { useAuthStore } from '@/store/auth'
+import { roleOf } from '@/domain/rbac'
 import { ACCENT_KEYS, type AccentKey } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { breakpointOf, sideModeOf, type Breakpoint } from '@/domain/mobilePortal'
@@ -140,6 +155,7 @@ const ACCENT_LABELS: Record<AccentKey, string> = {
 }
 
 const store = useAppStore()
+const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
@@ -201,6 +217,19 @@ function onTheme(cmd: string) {
     store.setThemeMode(cmd)
   } else if (cmd.startsWith('accent:')) {
     store.setAccent(cmd.slice(7) as AccentKey)
+  }
+}
+
+/** 当前登录用户主角色名（用于顶部展示） */
+const authRoleName = computed(() => {
+  const code = auth.user?.roleCode
+  return code ? roleOf(code)?.name ?? code : ''
+})
+
+async function onAuthCommand(cmd: string) {
+  if (cmd === 'logout') {
+    await auth.logout()
+    router.push('/login')
   }
 }
 </script>

@@ -68,3 +68,8 @@ app/scripts/qa-verify-engine.mts
 # 发布产物与打包（不入库，避免大二进制污染）
 _site_publish/
 *.zip
+*.manifest.json
+
+# Windows 安装包产物（Setup 路线已终止，不入库）
+installer/MOFENG-RDP-Setup-2.1.3.exe
+installer/fix-2.1.3/
