@@ -1,10 +1,8 @@
 <template>
   <div>
-    <PageHeader title="四值与挣值报表" desc="PV/EV/AC/BAC → SPI/CPI/EAC/ETC/TCPI/VAC；CPI <0.95 黄、<0.90 红；EAC 超 BAC 5%/10% 预警（C-11、CST-004）">
+    <PageHeader title="成本与挣值综合视图" desc="成本偏差 / 工时归集 / 四值挣值 / 供需超分配 四视角合并；PV/EV/AC/BAC → SPI/CPI/EAC/ETC/TCPI/VAC；CPI <0.95 黄、<0.90 红；EAC 超 BAC 5%/10% 预警（C-11、CST-004）">
       <template #actions><el-button size="small" @click="exportCsvFile">导出报表（带口径元数据）</el-button></template>
     </PageHeader>
-
-    <SemanticTabs :tabs="tabs" />
 
     <div class="grid grid-5" style="margin-bottom: 12px">
       <KpiCard label="PV 计划值" :value="store.evm.pv" unit="万元" sub="BCWS" />
@@ -85,7 +83,6 @@
 import { computed } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
-import SemanticTabs from '@/components/SemanticTabs.vue'
 import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { exportCsv as toCsv } from '@/utils/exportCsv'
@@ -93,13 +90,8 @@ import { exportCsv as toCsv } from '@/utils/exportCsv'
 const store = useAppStore()
 const { te } = useI18n()
 
-/** 本组件被 4 个菜单复用：成本偏差 / 工时归集 / 四值与挣值报表（成本管理）/ 供需与超分配（行政管理） */
-const tabs = [
-  { path: '/cost/deviation', label: '成本偏差' },
-  { path: '/cost/hours', label: '工时归集' },
-  { path: '/cost/evm', label: '四值与挣值报表' },
-  { path: '/admin/overload', label: '供需与超分配' }
-]
+/** 原 4 个菜单（成本偏差/工时归集/四值挣值/供需超分配）复用本组件，现已收敛为单入口
+ *  /cost/evm（成本与挣值综合视图），四视角内容同页平铺，无需跨菜单跳转（P2 复用收敛）。 */
 const budgets = [
   { subject: '设计开发费', wbsCode: '1.1', budget: 260 },
   { subject: '样件与工装费', wbsCode: '5.2', budget: 420 },

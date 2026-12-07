@@ -25,12 +25,14 @@ import type {
   HourRecord,
   InboxItem,
   LessonItem,
+  MeetingItem,
   MessageItem,
   FormDraft,
   PortalSectionConfig,
   Project,
   ProjectInvestment,
   Requirement,
+  ResolutionItem,
   ResourcePoolMember,
   ResourceShareApply,
   RetroItem,
@@ -38,6 +40,7 @@ import type {
   SampleReq,
   StepRun,
   StepTemplate,
+  SuperviseItem,
   Supplier,
   ThresholdIssue,
   TraceLink,
@@ -692,6 +695,13 @@ export function buildSeed() {
 
   const deviations: DeviationItem[] = []
 
+  // —— COM 协同沟通域（会议决议 / 督办，替换视图内硬编码假数据）——
+  const resolutions: ResolutionItem[] = []
+
+  const meetings: MeetingItem[] = []
+
+  const supervises: SuperviseItem[] = []
+
   // —— PFM 组合与投资域（ROI 收益计划 / 决策留痕 / What-if 场景）——
   const investments: ProjectInvestment[] = []
 
@@ -1135,6 +1145,9 @@ export function buildSeed() {
     /** 自定义字段定义（GEN-002 通用 PM：Jira 式自定义字段，空白模板不预置演示数据） */
     customFieldDefs: [] as CustomFieldDef[],
     deviations,
+    meetings,
+    resolutions,
+    supervises,
     investments,
     decisions,
     whatIfs,

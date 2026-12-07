@@ -24,7 +24,7 @@ export interface MenuGroup {
 const viewModules = import.meta.glob('../views/**/*.vue')
 const v = (p: string) => viewModules[`../views/${p}.vue`] as () => Promise<unknown>
 
-/** 18 个一级菜单，与 SOLUTION 11.1 一一对应；二级页标注 P0/P1 批次 */
+/** 19 个一级菜单，与 SOLUTION 11.1 一一对应；二级页标注 P0/P1 批次 */
 export const MENUS: MenuGroup[] = [
   {
     key: 'workbench', title: '工作中心', icon: 'Grid', stage: 'P1–P7', role: '全员', cp: '—',
@@ -132,9 +132,7 @@ export const MENUS: MenuGroup[] = [
     key: 'cost', title: '成本管理', icon: 'Money', stage: 'P1–P7', role: '项目经理 / 财务', cp: 'C-10~C-12',
     items: [
       { path: '/cost/budget', title: '成本归集表', desc: '8 列归集表 + 四类单据', icon: 'Money', comp: v('cost/CostSheetView') },
-      { path: '/cost/deviation', title: '成本偏差', desc: 'CPI 0.95/0.90 判读', icon: 'TrendCharts', comp: v('resource/EvmView') },
-      { path: '/cost/hours', title: '工时归集', desc: '工时→成本归集', icon: 'Timer', comp: v('resource/EvmView') },
-      { path: '/cost/evm', title: '四值与挣值报表', desc: 'SPI/CPI/EAC/TCPI/VAC', icon: 'DataAnalysis', comp: v('resource/EvmView') }
+      { path: '/cost/evm', title: '成本与挣值综合视图', desc: '成本偏差/工时归集/四值挣值/供需超分配 四视角合并', icon: 'DataAnalysis', comp: v('resource/EvmView') }
     ]
   },
   {
@@ -145,6 +143,13 @@ export const MENUS: MenuGroup[] = [
       { path: '/portfolio/analysis', title: '组合分析', desc: 'ROI/决策留痕/What-if', icon: 'TrendCharts', comp: v('portfolio/AnalysisView') },
       { path: '/portfolio/eps', title: 'EPS 节点树', desc: '四级树逐层汇总', icon: 'Share', comp: v('portfolio/EpsView') },
       { path: '/portfolio/gate-consistency', title: '闸门一致性', desc: '跨项目判据集统一（PFM-011）', icon: 'Switch', comp: v('portfolio/GateConsistencyView') }
+    ]
+  },
+  {
+    key: 'collab', title: '协同沟通', icon: 'ChatDotRound', stage: 'P2–P7', role: '全员 / 项目秘书', cp: 'COM-005~009',
+    items: [
+      { path: '/collab/meeting', title: '会议与决议', desc: '会议策划→决议条目化→转任务（COM-005~008）', icon: 'ChatDotRound', comp: v('collab/MeetingResolutionView') },
+      { path: '/collab/supervise', title: '督办', desc: '交办→反馈→复核→销项 四态闭环（COM-009）', icon: 'BellFilled', comp: v('collab/SuperviseView') }
     ]
   },
   {
@@ -207,7 +212,6 @@ export const MENUS: MenuGroup[] = [
       { path: '/admin/org', title: '组织与用户', desc: '18 角色用户与租户', icon: 'User', comp: v('system/OrgView') },
       { path: '/admin/users', title: '用户管理', desc: '认证账号 / 角色 / 启停用 / 密码', icon: 'UserFilled', comp: v('system/UserMgmtView') },
       { path: '/admin/roles', title: '角色权限', desc: '18×6 矩阵 + SOD-01~07', icon: 'Key', comp: v('system/RolesView') },
-      { path: '/admin/overload', title: '供需与超分配', desc: '>110% 标红与裁决', icon: 'Histogram', comp: v('resource/EvmView') },
       { path: '/admin/pool', title: '资源池与技能', desc: '技能矩阵与派工', icon: 'User', comp: v('resource/PoolView') }
     ]
   },
