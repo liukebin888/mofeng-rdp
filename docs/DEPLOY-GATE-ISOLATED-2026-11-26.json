@@ -1,12 +1,12 @@
 {
   "artifact": "isolated gates 4/5/6 recheck",
-  "generatedAt": "2026-11-26T14:09:41.839Z",
+  "generatedAt": "2026-12-06T23:16:14.248Z",
   "verdict": "PASS_ISOLATED_GATES_4_5_6",
   "fatal": null,
   "isolation": {
-    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1795702131089（系统临时目录，非 git 工作区）",
-    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1795702131089\\data",
-    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1795702131089\\gate-dist",
+    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796598924790（系统临时目录，非 git 工作区）",
+    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796598924790\\data",
+    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796598924790\\gate-dist",
     "backendPort": 8788,
     "previewPort": 4181,
     "injectedBase": "http://127.0.0.1:8788",
@@ -14,8 +14,8 @@
   },
   "frontendInjection": {
     "injectedBase": "http://127.0.0.1:8788",
-    "assetPath": "assets/index-CaNr_0Pz.js",
-    "bytes": 1796543,
+    "assetPath": "assets/index-B9wNpf1c.js",
+    "bytes": 1819740,
     "backend8788Count": 1,
     "node8787Count": 0,
     "java8088Count": 1,
@@ -35,8 +35,8 @@
       "name": "smoke（104 路由真实浏览器冒烟）",
       "exit": 0,
       "base": "http://127.0.0.1:4181",
-      "total": 104,
-      "ok": 104,
+      "total": 107,
+      "ok": 107,
       "badCount": 0,
       "errorCount": 0,
       "errors": [],
@@ -54,7 +54,7 @@
       "stderrTail": ""
     },
     "gate6_audit": {
-      "name": "正式后端 GET /api/audit（只读）",
+      "name": "正式后端 GET /api/audit（只读，经 nginx 反代）",
       "httpOk": true,
       "chainOk": true,
       "count": 18,
@@ -96,7 +96,11 @@
   "isolatedDataFiles": [
     {
       "file": "state-T-1001.json",
-      "bytes": 235746
+      "bytes": 238750
+    },
+    {
+      "file": "users-T-1001.json",
+      "bytes": 465
     }
   ],
   "disclosure": [

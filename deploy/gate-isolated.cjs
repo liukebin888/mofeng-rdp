@@ -155,7 +155,19 @@ function tail(s, n = 5) {
   const warmPage = await warmBrowser.newPage()
   const notFoundUrls = []
   warmPage.on('response', (r) => { if (r.status() === 404) notFoundUrls.push(r.url()) })
-  await warmPage.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  // 登录认证落地后：未登录访问首页会跳 /login（独立路由，不渲染 AppLayout），
+  // 故预热须先以预置 admin 登录，令 AppLayout 挂载并触发 syncFromBackend 播种。
+  await warmPage.goto(BASE + '/#/login', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  try {
+    await warmPage.waitForSelector('input[placeholder="请输入账号"]', { timeout: 10000 })
+    await warmPage.fill('input[placeholder="请输入账号"]', 'admin')
+    await warmPage.fill('input[placeholder="请输入密码"]', 'Mofeng@123')
+    await warmPage.click('button:has-text("登 录")')
+    await warmPage.waitForFunction(() => !!sessionStorage.getItem('mofeng.auth.token'), null, { timeout: 15000 })
+  } catch {
+    // 登录元素未出现（可能已登录态持久化或占位降级），退回直接访问首页兜底
+    await warmPage.goto(BASE + '/#/workbench/today', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  }
   await warmPage.waitForTimeout(2500)
   await warmBrowser.close()
   const stateAfter = await fetch(`${API_BASE}/api/state`)
@@ -213,13 +225,15 @@ function tail(s, n = 5) {
   }
 
   // ---------- 5) 门禁 6：正式后端审计链（只读，不追加） ----------
+  // 部署架构（docker-compose）：后端 8787 内网化，仅经 nginx /api 反向代理暴露；
+  // 故只读校验走 localhost:8080/api/audit（反代到正式后端），语义不变、零写入。
   let audit = null
   try {
-    const r = await fetch('http://127.0.0.1:8787/api/audit')
+    const r = await fetch('http://localhost:8080/api/audit')
     audit = await r.json()
   } catch (e) { audit = { fetchError: String(e) } }
   gates.gate6_audit = {
-    name: '正式后端 GET /api/audit（只读）',
+    name: '正式后端 GET /api/audit（只读，经 nginx 反代）',
     httpOk: !audit.fetchError,
     chainOk: audit.chainOk,
     count: audit.count,

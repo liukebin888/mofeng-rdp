@@ -53,7 +53,7 @@ async function request<T = Record<string, unknown>>(opts: RequestOptions): Promi
     return { ok: res.ok, status: res.status, data: json as T, message }
   } catch {
     clearTimeout(timer)
-    return { ok: false, status: 0, message: '后端不可用，请确认服务已启动（127.0.0.1:8787）' }
+    return { ok: false, status: 0, message: '后端不可用，请确认服务已启动' }
   }
 }
 
