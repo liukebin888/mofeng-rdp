@@ -1,6 +1,6 @@
 <template>
   <div class="mp-new">
-    <PageHeader :title="pageTitle" desc="项目主计划：基本信息（上）+ 项目主计划统一时间轴（下，八计划共用同一时间基准）。">
+    <PageHeader :title="pageTitle" desc="项目主计划：基本信息（上）+ 项目主计划统一时间轴（下，九计划共用同一时间基准）。">
       <template #actions>
         <el-button size="small" @click="onClose">关闭</el-button>
         <el-button size="small" @click="onSave">保存</el-button>
@@ -48,7 +48,7 @@
       </div>
     </div>
 
-    <!-- ============ 二、项目主计划（统一时间轴，八计划从上到下） ============ -->
+    <!-- ============ 二、项目主计划（统一时间轴，九计划从上到下） ============ -->
     <div class="panel" style="margin-top: 16px">
       <div class="panel-title">
         项目主计划
@@ -60,15 +60,15 @@
         </span>
       </div>
 
-      <!-- 顶部统一时间刻度（月）+ 今天竖线标记 + 八计划泳道（横向可滚动，保证节点不重叠） -->
+      <!-- 顶部统一时间刻度（月）+ 今天竖线标记 + 九计划泳道（100% 屏宽自适应，无需横向滚动） -->
       <div class="tl-scroll">
-        <div class="tl-axis" :style="{ minWidth: tlMinWidth + 'px' }">
+        <div class="tl-axis">
           <span v-for="m in months" :key="m.label" class="tl-mo" :style="{ left: m.left + '%' }">{{ m.label }}</span>
           <span class="tl-today" :style="{ left: todayLeft + '%' }">今天</span>
         </div>
 
-        <!-- 八计划泳道（共用同一时间基准） -->
-        <div ref="trackEl" class="lanes" :style="{ minWidth: tlMinWidth + 'px' }">
+        <!-- 九计划泳道（共用同一时间基准） -->
+        <div ref="trackEl" class="lanes">
           <!-- 今天竖线：纵向穿过所有泳道时间轴（跟时间走） -->
           <div class="today-line" :style="{ left: todayLeft + '%' }">
             <span class="today-flag">今天</span>
@@ -100,12 +100,14 @@
                 @mousedown="p.key === 'mp' ? startDrag(n, $event) : undefined"
                 @click="editNode(n)"
               >
-                <div class="tl-box" :class="isAbove(n) ? 'above' : 'below'">
+                <div
+                  class="tl-box"
+                  :class="isAbove(n) ? 'above' : 'below'"
+                  :title="`${n.name}｜负责人：${ownerOf(n)}｜完成时间：${dueOf(n)}`"
+                >
                   <div class="tl-name">{{ n.name }}</div>
-                  <div class="tl-owner">{{ ownerOf(n) }}</div>
-                  <div class="tl-date">{{ dueOf(n) }}</div>
                 </div>
-                <div class="tl-dot" :class="{ todo: !dueDateMap[n.id] }" :title="n.name" />
+                <div class="tl-dot" :class="{ todo: !dueDateMap[n.id] }" :title="`${n.name}｜负责人：${ownerOf(n)}｜完成时间：${dueOf(n)}`" />
               </div>
             </div>
           </div>
@@ -118,7 +120,7 @@
         <span><i class="lg today-lg" />今天</span>
         <span><i class="lg base-lg" />主计划节点基准线</span>
         <span><i class="lg anchor-lg" />约束锚点（其前置专项须早于它）</span>
-        <span class="sub">· 八个计划共用同一时间基准 · 主计划节点为各分计划时间基准 · 主计划中间节点可横向拖动（首尾锁定）· 拖动限定在前/后节点之间，次序不变 · 相邻区间内其它泳道节点按相同比例联动 · 点击节点可编辑</span>
+        <span class="sub">· 九个计划共用同一时间基准 · 主计划节点为各分计划时间基准 · 主计划中间节点可横向拖动（首尾锁定）· 拖动限定在前/后节点之间，次序不变 · 相邻区间内其它泳道节点按相同比例联动 · 点击节点可编辑</span>
       </div>
 
       <!-- 时序冲突提示 -->
@@ -256,7 +258,7 @@ function onTemplateChange() {
 
 const tplMeta = computed(() => templateOf(tplKind.value))
 
-// 该模板裁剪出的节点（ApqpNode，带 specialty），分配到 6 泳道
+// 该模板裁剪出的节点（ApqpNode，带 specialty），分配到 9 泳道
 const lanes = computed(() => {
   const nodes = cutNodes(APQP_FLOW, tplKind.value)
   return distributeToLanes(nodes, LANES)
@@ -276,9 +278,9 @@ const form = reactive({
   productModel: ''
 })
 
-// —— 统一时间轴（八个计划共用同一时间基准）——
+// —— 统一时间轴（九个计划共用同一时间基准）——
 const PAD = 15
-const IN = 8 // 两端留白(%)
+const IN = 2 // 两端留白(%)：起始节点尽量靠左，末节点尽量靠右
 
 // 今天（真实日期，供今天线/时间窗使用）
 const todayStr = new Date().toISOString().slice(0, 10)
@@ -330,11 +332,8 @@ const dragSnapshot = ref<Record<string, number>>({})
 // 时序校验违规（拖动后校验前置专项是否晚于锚点）
 const timingViolations = ref<Array<{ anchorId: string; anchorName: string; predecessorId: string; reason: string }>>([])
 
-// 同泳道节点防重叠最小间距(px)：节点标签约 150px + 余量
-const MIN_GAP_PX = 170
-
-// 时间轴最小宽度：按主计划节点数保证相邻节点间距充足（可拖动错开 + 标签不重叠），超出可视区横向滚动
-const tlMinWidth = computed(() => Math.max(760, masterNodes.value.length * 220))
+// 同泳道节点防重叠最小间距(px)：节点标签紧凑化后间距同步缩小
+const MIN_GAP_PX = 64
 
 // 节点标签在时间轴上方/下方交替，避免重叠；用节点全局时序的奇偶决定
 function isAbove(n: ApqpNode): boolean {
@@ -544,17 +543,26 @@ function onClose() {
 }
 
 // 把当前泳道节点投影为落库用 PlanNode[]（填用户填写的负责人/完成时间）
+// 注意：跨泳道拆分节点（前期技术交流/需求与范围定义）会出现在多个泳道，
+// allNodes 含重复同 id 节点，落库须按 id 去重，保证主计划 nodes 每节点仅存一份。
 function collectPlanNodes(): Array<import('@/domain/fourLevelPlan').PlanNode> {
-  return allNodes.value.map((n) => ({
-    id: n.id,
-    level: n.level,
-    code: n.code,
-    name: n.name,
-    date: dueDateMap[n.id] || '',
-    milestone: !!n.milestone,
-    ownerName: ownerMap[n.id] || '',
-    ownerRole: n.defaultOwnerRole || ''
-  }))
+  const seen = new Set<string>()
+  const out: Array<import('@/domain/fourLevelPlan').PlanNode> = []
+  for (const n of allNodes.value) {
+    if (seen.has(n.id)) continue
+    seen.add(n.id)
+    out.push({
+      id: n.id,
+      level: n.level,
+      code: n.code,
+      name: n.name,
+      date: dueDateMap[n.id] || '',
+      milestone: !!n.milestone,
+      ownerName: ownerMap[n.id] || '',
+      ownerRole: n.defaultOwnerRole || ''
+    })
+  }
+  return out
 }
 
 function onSave() {
@@ -673,16 +681,16 @@ function purposeSummary(row: { byPurpose: Record<string, number> }): string {
 
 /* 统一时间轴 */
 .tl-scroll { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
-.tl-axis { position: relative; height: 24px; margin-left: 168px; font-size: 11px; color: var(--text-3); border-bottom: 1px dashed var(--line-soft); }
+.tl-axis { position: relative; height: 22px; margin-left: 132px; font-size: 10px; color: var(--text-3); border-bottom: 1px dashed var(--line-soft); }
 .tl-mo { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .tl-today { position: absolute; top: 0; transform: translateX(-50%); color: #10b981; font-weight: 700; font-size: 10px; }
-.lanes { position: relative; margin-left: 168px; margin-top: 12px; }
-.lane { position: relative; height: 150px; border-top: 1px solid var(--line-soft); }
+.lanes { position: relative; margin-left: 132px; margin-top: 10px; }
+.lane { position: relative; height: 104px; border-top: 1px solid var(--line-soft); }
 .lane:first-child { border-top: none; }
-.lane-label { position: absolute; left: -168px; top: 50%; transform: translateY(-50%); width: 156px; font-weight: 700; font-size: 13px; padding-right: 8px; display: flex; align-items: center; gap: 7px; }
+.lane-label { position: absolute; left: -132px; top: 50%; transform: translateY(-50%); width: 120px; font-weight: 700; font-size: 12px; padding-right: 8px; display: flex; align-items: center; gap: 6px; }
 .lane:first-child .lane-label { color: #dc2626; font-weight: 800; }
-.lane-label .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.mtag { font-size: 9px; color: #ffd79a; border: 1px solid #5b3c14; border-radius: 4px; padding: 0 4px; }
+.lane-label .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.mtag { font-size: 9px; color: #ffd79a; border: 1px solid #5b3c14; border-radius: 4px; padding: 0 3px; }
 .lane-cnt { font-size: 10px; color: var(--text-3); }
 .lane-track { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 
@@ -708,17 +716,15 @@ function purposeSummary(row: { byPurpose: Record<string, number> }): string {
 .tl-node.anchor .tl-name { color: #7c3aed; }
 /* 前置专项节点（受锚点约束） */
 .tl-node.predecessor .tl-dot { border-color: #f59e0b; }
-.tl-box { position: absolute; left: 50%; transform: translateX(-50%); width: 150px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size: 11.5px; line-height: 1.4; }
-.tl-box.above { bottom: 22px; }
-.tl-box.below { top: 22px; }
-.tl-name { font-weight: 600; color: var(--text-1); }
-.tl-owner { color: var(--text-2); font-size: 11px; margin-top: 2px; }
-.tl-date { color: var(--text-3); font-size: 11px; margin-top: 2px; }
-.tl-dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.28); cursor: pointer; }
+.tl-box { position: absolute; left: 50%; transform: translateX(-50%); width: 64px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; box-shadow: 0 2px 6px rgba(0,0,0,.06); font-size: 10px; line-height: 1.3; }
+.tl-box.above { bottom: 18px; }
+.tl-box.below { top: 18px; }
+.tl-name { font-weight: 600; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.28); cursor: pointer; }
 .tl-dot.todo { background: #94a3b8; }
 .tl-dot:not(.todo) { background: #10b981; }
 
-.legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 12px; margin-left: 168px; font-size: 11px; color: var(--text-2); }
+.legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 10px; margin-left: 132px; font-size: 11px; color: var(--text-2); }
 .legend .sub { color: var(--text-3); }
 .lg { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 .today-lg { width: 10px; height: 0; border-top: 2px dashed #10b981; border-radius: 0; vertical-align: middle; }
@@ -726,7 +732,7 @@ function purposeSummary(row: { byPurpose: Record<string, number> }): string {
 .anchor-lg { width: 8px; height: 8px; border-radius: 50%; border: 2px solid #7c3aed; background: transparent; }
 
 /* 时序冲突提示条 */
-.violation-bar { margin-top: 10px; margin-left: 168px; padding: 8px 12px; border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.08); border-radius: 6px; font-size: 12px; color: #b45309; display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+.violation-bar { margin-top: 10px; margin-left: 132px; padding: 8px 12px; border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.08); border-radius: 6px; font-size: 12px; color: #b45309; display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
 .v-icon { font-weight: 700; }
 .v-list { color: #92400e; }
 
