@@ -93,6 +93,7 @@ import type { SampleCollectPlan, TrialOrder, SampleReminder } from '@/domain/sam
 import type { SampleReview } from '@/domain/sampleReviewEngine'
 import type { SampleReviewTemplate } from '@/domain/sampleReviewTemplate'
 import type { SubPlan } from '@/domain/subPlan'
+import type { MasterPlan } from '@/domain/masterPlan'
 
 export const SEED_VERSION = 'mofeng.rdp.v1.0.42'
 const TENANT = 'T-1001'
@@ -1118,6 +1119,8 @@ export function buildSeed() {
     sampleReviewTemplates: [] as SampleReviewTemplate[],
     /** 子计划（计划与进度：7 种子计划 + 节点骨架模板；通用平台不预置演示数据，由用户新建） */
     subPlans: [] as SubPlan[],
+    /** 项目主计划（上下级包含闭环上级实体；空白模板：由用户新建后落库，含 L1/L2/L3 关键节点 + L4 分计划专项节点） */
+    masterPlans: [] as MasterPlan[],
     otsAttachments,
     /** OTS 认可台账（OTS 认可闭环单一数据源，空白模板：不预置演示数据） */
     otsApprovals: [] as OtsApprovalRecord[],

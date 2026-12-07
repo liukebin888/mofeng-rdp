@@ -1,6 +1,6 @@
 <template>
   <div class="mp-new">
-    <PageHeader :title="pageTitle" desc="项目主计划：基本信息（上）+ 项目主计划统一时间轴（下，六计划共用同一时间基准）。">
+    <PageHeader :title="pageTitle" desc="项目主计划：基本信息（上）+ 项目主计划统一时间轴（下，八计划共用同一时间基准）。">
       <template #actions>
         <el-button size="small" @click="onClose">关闭</el-button>
         <el-button size="small" @click="onSave">保存</el-button>
@@ -48,7 +48,7 @@
       </div>
     </div>
 
-    <!-- ============ 二、项目主计划（统一时间轴，六计划从上到下） ============ -->
+    <!-- ============ 二、项目主计划（统一时间轴，八计划从上到下） ============ -->
     <div class="panel" style="margin-top: 16px">
       <div class="panel-title">
         项目主计划
@@ -223,7 +223,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
 import PersonSelect from '@/components/PersonSelect.vue'
-import { templateOf, type PlanTemplateKind } from '@/domain/planTemplate'
+import { templateOf, templateNodesOf, type PlanTemplateKind } from '@/domain/planTemplate'
 import { cutNodes, APQP_FLOW, APQP_PHASES, type ApqpNode } from '@/domain/apqpFlow'
 import {
   DEFAULT_LEAD_DAYS,
@@ -276,7 +276,7 @@ const form = reactive({
   productModel: ''
 })
 
-// —— 统一时间轴（六个计划共用同一时间基准）——
+// —— 统一时间轴（八个计划共用同一时间基准）——
 const PAD = 15
 const IN = 8 // 两端留白(%)
 
@@ -543,16 +543,40 @@ function onClose() {
   router.push('/project/plan')
 }
 
+// 把当前泳道节点投影为落库用 PlanNode[]（填用户填写的负责人/完成时间）
+function collectPlanNodes(): Array<import('@/domain/fourLevelPlan').PlanNode> {
+  return allNodes.value.map((n) => ({
+    id: n.id,
+    level: n.level,
+    code: n.code,
+    name: n.name,
+    date: dueDateMap[n.id] || '',
+    milestone: !!n.milestone,
+    ownerName: ownerMap[n.id] || '',
+    ownerRole: n.defaultOwnerRole || ''
+  }))
+}
+
 function onSave() {
-  const content = JSON.stringify({
-    template: tplKind.value,
-    form: { ...form },
-    owners: { ...ownerMap },
-    dueDates: { ...dueDateMap },
-    dragOffsets: { ...dragOffsetMap }
-  })
-  store.saveDraft('项目主计划', 'master-plan', content)
-  store.notify('success', '项目主计划草稿已保存（跨端可续写）')
+  const pid = store.projectId || ''
+  if (!pid) {
+    store.notify('error', '请先在项目列表选择/创建项目，主计划必须挂项目')
+    return
+  }
+  const nodes = collectPlanNodes()
+  const existing = store.masterPlanOfProject(pid)
+  const project = store.spaceProjects.find((p) => p.id === pid)
+  if (existing) {
+    store.updateMasterPlan(existing.id, { nodes, template: tplKind.value })
+  } else {
+    store.createMasterPlan({
+      projectId: pid,
+      projectName: project?.name || form.projectName || '未命名项目',
+      template: tplKind.value,
+      nodes
+    })
+  }
+  store.notify('success', '项目主计划已保存（落库为实体，子计划将自动承接主计划关键节点）')
 }
 
 function onSubmit() {
@@ -565,6 +589,7 @@ function onSubmit() {
     store.notify('error', blockers.join('；'))
     return
   }
+  onSave()
   store.notify('success', `项目主计划「${form.projectName}」已提交（待审批）`)
   router.push('/project/plan')
 }

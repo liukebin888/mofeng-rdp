@@ -35,8 +35,14 @@
         <el-table-column type="expand">
           <template #default="{ row }">
             <div class="expand">
-              <div class="expand-title">节点列表（{{ row.nodes.length }} 个节点）</div>
+              <div class="expand-title">节点列表（{{ row.nodes.length }} 个节点 · 含 {{ countAnchors(row) }} 个主计划锚点）</div>
               <el-table :data="row.nodes" size="small">
+                <el-table-column label="类型" width="80">
+                  <template #default="{ row: n }">
+                    <span v-if="isAnchor(n)" class="tag anchor-tag">🔒 锚点</span>
+                    <span v-else class="muted">骨架</span>
+                  </template>
+                </el-table-column>
                 <el-table-column prop="code" label="编码" width="130" />
                 <el-table-column prop="name" label="节点" min-width="200" show-overflow-tooltip />
                 <el-table-column label="计划日期" width="120">
@@ -130,20 +136,32 @@
       </el-form>
 
       <div class="node-head">
-        <span>节点骨架模板（{{ form.nodes.length }} 个节点 · 填时间/负责人）</span>
-        <span class="muted">责任角色随类型自动带出</span>
+        <span>节点列表（{{ form.nodes.length }} 个 · 含 {{ anchorNodes.length }} 个主计划锚点）</span>
+        <span class="muted">主计划锚点（🔒）不可删改，自动承接自项目主计划关键节点</span>
       </div>
       <el-table :data="form.nodes" size="small" max-height="360">
+        <el-table-column label="类型" width="80">
+          <template #default="{ row }">
+            <span v-if="isAnchor(row)" class="tag anchor-tag">🔒 锚点</span>
+            <span v-else class="muted">骨架</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="code" label="编码" width="120" />
-        <el-table-column prop="name" label="节点" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="name" label="节点" min-width="180" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span :class="isAnchor(row) ? 'anchor-name' : ''">{{ row.name }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="计划日期" width="170">
           <template #default="{ row }">
-            <el-date-picker v-model="row.date" type="date" value-format="YYYY-MM-DD" placeholder="计划完成日" style="width: 100%" />
+            <el-date-picker v-if="!isAnchor(row)" v-model="row.date" type="date" value-format="YYYY-MM-DD" placeholder="计划完成日" style="width: 100%" />
+            <span v-else class="anchor-date">{{ row.date || '未填' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="负责人" width="140">
           <template #default="{ row }">
-            <el-input v-model="row.ownerName" placeholder="节点负责人" />
+            <el-input v-if="!isAnchor(row)" v-model="row.ownerName" placeholder="节点负责人" />
+            <span v-else class="muted">{{ row.ownerName || '主计划' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="里程碑" width="80">
@@ -169,6 +187,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import { useAppStore } from '@/store/app'
 import { SUB_PLAN_TYPES, SUB_PLAN_TYPE_META, subPlanMetaOf, createSubPlanNodes, subPlanKpis, type SubPlan, type SubPlanStatus, type SubPlanType } from '@/domain/subPlan'
+import { isAnchorNode } from '@/domain/masterPlan'
 import type { PlanNode } from '@/domain/fourLevelPlan'
 
 const store = useAppStore()
@@ -203,6 +222,16 @@ const form = reactive<SubPlanForm>({
 
 const currentMeta = computed(() => subPlanMetaOf(form.type))
 
+// 锚点判定（复用领域引擎单一权威）
+function isAnchor(n: PlanNode): boolean {
+  return isAnchorNode(n)
+}
+// 当前表单中的锚点节点
+const anchorNodes = computed(() => form.nodes.filter((n) => isAnchor(n)))
+function countAnchors(row: SubPlan): number {
+  return row.nodes.filter((n) => isAnchor(n)).length
+}
+
 function openCreate() {
   editingId.value = null
   form.type = '结构开发计划'
@@ -228,7 +257,9 @@ function openEdit(row: SubPlan) {
 }
 
 function onTypeChange() {
-  form.nodes = createSubPlanNodes(form.type)
+  // 切换类型时仅重载骨架节点；若已有锚点（编辑态）则保留锚点在前、骨架在后
+  const anchors = form.nodes.filter((n) => isAnchor(n))
+  form.nodes = [...anchors, ...createSubPlanNodes(form.type)]
 }
 
 function typeHue(type: SubPlanType): string {
@@ -278,6 +309,9 @@ function remove(row: SubPlan) {
 .expand-title { font-size: 12px; color: var(--text-2); margin-bottom: 8px; }
 .node-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 6px; font-size: 12.5px; color: var(--text-2); }
 .muted { color: var(--text-3); }
+.anchor-tag { background: #7c3aed; color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+.anchor-name { color: #7c3aed; font-weight: 600; }
+.anchor-date { color: #7c3aed; font-size: 12px; }
 .num { font-weight: 600; }
 .note { padding: 10px 12px; border: 1px solid #5b3c14; background: #2a1f10; color: #ffd79a; border-radius: 6px; font-size: 12px; line-height: 1.6; }
 </style>

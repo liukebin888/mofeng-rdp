@@ -214,6 +214,7 @@ import { validateMaterialIssue, remainingOf, type MaterialIssue, type MaterialIs
 import { evaluatePerformance, validatePerfScore, gradeOf, weightedTotal, summarizePerformance, PERF_GRADES, type SupplierPerfScore, type PerfGrade } from '@/domain/supplierPerformance'
 import { transitionSupplier, checkAdmission, checkNomination, checkPpapComplete, SUPPLIER_STATUSES, type SupplierStatus, type SupplierEvent } from '@/domain/supplier'
 import { validateSubPlan, subPlanMetaOf, type SubPlan, type SubPlanType } from '@/domain/subPlan'
+import { validateMasterPlan, anchorNodesOf, ANCHOR_PREFIX, masterPlanKpis, type MasterPlan, type MasterPlanTemplate } from '@/domain/masterPlan'
 
 const KEY = 'mofeng.rdp.state.v1'
 /** 语言偏好独立持久化（UI 偏好 ≠ 业务数据，不进入主文档乐观锁通道） */
@@ -384,6 +385,8 @@ export const useAppStore = defineStore('app', () => {
   const lightKanban = computed<KanbanBoard>(() => buildKanban(lightTasks.value))
   /** 子计划台账（7 种子计划 + 节点骨架模板，挂项目 + 关联项目主计划） */
   const subPlans = computed<SubPlan[]>(() => (data.value.subPlans ?? []) as SubPlan[])
+  /** 项目主计划台账（上下级包含闭环上级实体：L1/L2/L3 关键节点 + L4 分计划专项节点） */
+  const masterPlans = computed<MasterPlan[]>(() => (data.value.masterPlans ?? []) as MasterPlan[])
 
   const users = computed<SeedUser[]>(() => data.value.users)
   const currentUser = computed(() => users.value.find((u) => u.id === userId.value) || users.value[0])
@@ -5017,6 +5020,10 @@ export const useAppStore = defineStore('app', () => {
     if (next.status === '已完成' && inst.defCode === 'DEF-PRJ-OTS') {
       finalizeOtsApproval(inst)
     }
+    // 立项申请流程审批完成 → 创建项目入台账（闭环：立项 → 项目台账 → 主计划/子计划）
+    if (next.status === '已完成' && inst.defCode === 'FLOW-PRE-3') {
+      finalizeProjectInitiation(inst)
+    }
     persist()
     notify('success', next.status === '已完成' ? `${inst.title} 流程已走完` : `${inst.title} 已推进至下一节点`)
   }
@@ -5138,6 +5145,55 @@ export const useAppStore = defineStore('app', () => {
       log('UPDATE', 'OTS样件', sample.code, { status: sample.status }, sBefore)
     }
     notify('success', `OTS 认可「${rec.reportNo || sampleNo}」已闭环（${rec.level} · ${rec.customerConclusion}）`)
+  }
+
+  /**
+   * 立项申请（FLOW-PRE-3）审批完成 → 创建项目写入台账（PRJ-024，闭环）。
+   *
+   * 之前立项审批链走完并不生成项目，项目台账恒为空，导致「项目主计划/子计划」
+   * 等依赖项目的功能无法使用。本函数在立项申请审批走完后，用 inst.form 的字段
+   * 生成 Project 落 data.projects，使「立项 → 项目台账 → 主计划/子计划」闭环打通。
+   *
+   * 幂等：按项目编码（code）去重，已存在则跳过，不重复入账。
+   */
+  function finalizeProjectInitiation(inst: import('@/domain/flowEngine').FlowInstance) {
+    const f = inst.form ?? {}
+    const name = String(f.name ?? inst.title ?? '').trim()
+    const code = String(f.code ?? '').trim()
+    // 生成稳定编码：留空则按时间戳补
+    const finalCode = code || `PRJ-${Date.now().toString(36).toUpperCase()}`
+    const existing = data.value.projects.find((p) => p.code === finalCode || p.name === name)
+    if (existing) {
+      log('UPDATE', '项目台账', existing.id, { note: '立项审批完成，项目已存在，跳过重复入账' }, undefined, 'DENY')
+      return
+    }
+    const level = (['L1', 'L2', 'L3', 'L4'].includes(String(f.level)) ? String(f.level) : 'L4') as Level
+    const project: import('@/domain/types').Project = {
+      id: `PRJ-${Date.now().toString(36)}-${String(data.value.projects.length + 1).padStart(2, '0')}`,
+      code: finalCode,
+      name: name || finalCode,
+      customer: String(f.customer ?? ''),
+      productLine: String(f.productLine ?? ''),
+      platform: String(f.platform ?? ''),
+      owner: String(f.owner ?? currentUser.value.name ?? ''),
+      start: String(f.start ?? ''),
+      end: String(f.end ?? ''),
+      status: '进行中',
+      level,
+      budget: 0,
+      spent: 0,
+      strategic: 0,
+      financial: 0,
+      technology: 0,
+      health: '绿',
+      resourceRatio: 0,
+      planFrozen: false
+    }
+    data.value.projects = [...data.value.projects, project]
+    // 立项后自动选中新项目，便于后续主计划/子计划直接操作
+    projectId.value = project.id
+    log('CREATE', '项目台账', project.code, project)
+    notify('success', `立项审批通过，项目「${project.name}」已入台账（${level}）`)
   }
 
   /**
@@ -5878,6 +5934,15 @@ export const useAppStore = defineStore('app', () => {
     const pid = (input.projectId || projectId.value || '').trim()
     const project = pid ? data.value.projects.find((p) => p.id === pid) : undefined
     const meta = subPlanMetaOf(input.type)
+    // 上→下锚点注入：该项目主计划的全部关键节点作为不可删改锚点，注入子计划节点头部
+    const linkedMasterPlan = masterPlans.value.find((m) => m.projectId === pid)
+    const anchorNodes: Array<import('@/domain/fourLevelPlan').PlanNode> = linkedMasterPlan
+      ? anchorNodesOf(linkedMasterPlan, meta!.key).map((a) => ({
+          ...a,
+          id: `${ANCHOR_PREFIX}${a.id}`,
+          code: `${ANCHOR_PREFIX}${a.code || a.id}`
+        }))
+      : []
     const candidate: SubPlan = {
       id: `SP-${Date.now().toString(36)}-${String(list.length + 1).padStart(2, '0')}`,
       projectId: pid,
@@ -5888,7 +5953,7 @@ export const useAppStore = defineStore('app', () => {
       ownerName: input.ownerName ?? '',
       ownerRole: input.ownerRole || meta?.ownerRole || '',
       status: input.status ?? '草稿',
-      nodes: (input.nodes ?? []).map((n) => ({ ...n })),
+      nodes: [...anchorNodes, ...(input.nodes ?? []).map((n) => ({ ...n }))],
       createdAt: now,
       updatedAt: now
     }
@@ -5949,6 +6014,95 @@ export const useAppStore = defineStore('app', () => {
     persist()
     notify('success', `子计划「${target.name}」已删除`)
     return true
+  }
+
+  /**
+   * 新建项目主计划（MSP-002）：校验 → 生成 id → 落 data.masterPlans → 审计。
+   * 主计划为上下级包含闭环的「上级」实体：L1/L2/L3 关键节点 + L4 分计划专项节点。
+   * fail-closed：校验不通过不落表，返回 null。
+   */
+  function createMasterPlan(input: {
+    projectId: string
+    projectName: string
+    template: MasterPlanTemplate
+    nodes?: Array<import('@/domain/fourLevelPlan').PlanNode>
+  }): MasterPlan | null {
+    const now = new Date().toISOString()
+    const list = data.value.masterPlans ?? []
+    const pid = (input.projectId || '').trim()
+    const project = pid ? data.value.projects.find((p) => p.id === pid) : undefined
+    const candidate: MasterPlan = {
+      id: `MP-${Date.now().toString(36)}-${String(list.length + 1).padStart(2, '0')}`,
+      projectId: pid,
+      projectName: input.projectName || project?.name || '',
+      template: input.template,
+      nodes: (input.nodes ?? []).map((n) => ({ ...n })),
+      createdAt: now,
+      updatedAt: now
+    }
+    const v = validateMasterPlan(candidate)
+    if (!v.ok) {
+      notify('error', v.errors[0] ?? '主计划校验失败')
+      log('CREATE', '项目主计划', candidate.id, { ok: false, errors: v.errors }, undefined, 'DENY')
+      return null
+    }
+    data.value.masterPlans = [...list, candidate]
+    log('CREATE', '项目主计划', candidate.id, candidate)
+    persist()
+    notify('success', `项目主计划「${candidate.projectName}」已保存`)
+    return candidate
+  }
+
+  /** 更新项目主计划（MSP-002）：整体校验通过后落表，fail-closed */
+  function updateMasterPlan(id: string, patch: Partial<MasterPlan>): boolean {
+    const list = data.value.masterPlans ?? []
+    const idx = list.findIndex((m) => m.id === id)
+    if (idx < 0) {
+      notify('error', '主计划不存在')
+      return false
+    }
+    const before = list[idx]
+    const candidate: MasterPlan = { ...before, ...patch, id: before.id, updatedAt: new Date().toISOString() }
+    const v = validateMasterPlan(candidate)
+    if (!v.ok) {
+      notify('error', v.errors[0] ?? '主计划校验失败')
+      log('UPDATE', '项目主计划', id, { ok: false, errors: v.errors }, before, 'DENY')
+      return false
+    }
+    const next = [...list]
+    next[idx] = candidate
+    data.value.masterPlans = next
+    log('UPDATE', '项目主计划', id, candidate, before)
+    persist()
+    notify('success', `项目主计划「${candidate.projectName}」已更新`)
+    return true
+  }
+
+  /** 删除项目主计划（MSP-002）：fail-closed */
+  function deleteMasterPlan(id: string): boolean {
+    const list = data.value.masterPlans ?? []
+    const idx = list.findIndex((m) => m.id === id)
+    if (idx < 0) {
+      notify('error', '主计划不存在')
+      return false
+    }
+    const target = list[idx]
+    data.value.masterPlans = list.filter((m) => m.id !== id)
+    log('DELETE', '项目主计划', id, target)
+    persist()
+    notify('success', `项目主计划「${target.projectName}」已删除`)
+    return true
+  }
+
+  /** 取某项目的主计划（未创建返回 null） */
+  function masterPlanOfProject(pid: string): MasterPlan | null {
+    return masterPlans.value.find((m) => m.projectId === pid) ?? null
+  }
+
+  /** 主计划 KPI（MSP-006）：关键节点 / 里程碑 / 已创建子计划泳道数 */
+  function masterPlanKpisOf(masterPlan: MasterPlan) {
+    const subs = subPlans.value.filter((s) => s.projectId === masterPlan.projectId)
+    return masterPlanKpis(masterPlan, subs)
   }
 
   return {
@@ -6282,6 +6436,12 @@ export const useAppStore = defineStore('app', () => {
     createSubPlan,
     updateSubPlan,
     deleteSubPlan,
+    masterPlans,
+    createMasterPlan,
+    updateMasterPlan,
+    deleteMasterPlan,
+    masterPlanOfProject,
+    masterPlanKpisOf,
     statusDay,
     pvInfo,
     traceBreaks,
