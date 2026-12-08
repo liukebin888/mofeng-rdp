@@ -23,7 +23,7 @@
 6. 隔离 `GET /api/audit` chainOk true（须非空链）
 - 附加：`test-security.cjs`(16)/`test-isolation.cjs`(12)/`test-contract.cjs`(19)/`test-sms.cjs`(13)、`audit:check`、`verify-wma.js --self-test`/`--mock`、`a11y:gate-selftest`(11/11)、`a11y:keyboard -- --strict`、`a11y:overlay`、`a11y:evidence`。
 - **隔离铁律**：smoke/e2e 必须设 `MOFENG_DATA_DIR=<临时目录>` + `SMOKE_BASE`/`E2E_BASE`/`A11Y_BASE` 指向隔离 preview，跑完复核 `server/data/` 完好；复用 `deploy/gate-isolated.cjs`。空卷首次 `GET /api/state` 404 致 smoke exit=1 → **预热对齐基准态**（真实浏览器自播种 404→200），判定一字未改、FAIL 原始证据保留。
-- 探针 `npm run probe`（不在六门禁）：`PROBE_STATE_FILE` 同源通道，演示态 40/40；字段与 seed 同源（门户协同删除后勿再读 `meetings/resolutions/sendAudits/supervises`）。
+- 探针 `npm run probe`（不在六门禁）：`PROBE_STATE_FILE` 同源通道，演示态 40/40；字段与 seed 同源（`sendAudits` 已删除勿再读；`meetings/resolutions/supervises` 已于 12-08 恢复为协同沟通域，可读）。
 
 ## 规格治理铁律
 1. 同源判定：规则须「判定逻辑+控制点评估」两处同源。2. 配置驱动 ≠ 视图硬编码：须「数据定义+引擎求值」两段。3. 审计链权威在服务端：append-only + 哈希链。4. 降级不得淹没业务反馈。5. seed 版本升级是合法迁移：携当前 rev 覆盖写入。6. hash 单一权威可跨端复刻（`domain/hash.ts` 与服务端逐字节一致）。7. AI 不越权 + 终态关闭仍受 fail-closed（AIA-004）。8. 取证须真实 DOM + 空样本 fail-closed，不虚假翻盘，静态计数不因实测通过而改写。
@@ -41,10 +41,10 @@
 - `.github/workflows/ci.yml`（六门禁+覆盖率+Node 验收+audit:check+AI 自证，java-tests JDK21 并行）；`app/scripts/browser-path.cjs` 三级解析 Chromium；Windows 跑 npm 须 `execSync` + `shell:true`。验收资产 `docs/ACCEPTANCE-MATRIX.md`(85 条 AC)、`docs/EXPERT-REVIEW-RECHECK-2026-11-23.md`（总裁决「有条件放行内测版，未达生产发布」）。
 
 ## 菜单结构（均经用户确认）
-报价费用明细→项目成本 tab；交付→采购(/supply/*)；组合投资→成本(/cost/*)；项目执行→项目管理、计划与进度；新建行政管理(/admin/org|roles|overload|pool)；报表并入顶部工作中心(/workbench/*)；**门户与协同全链路删除**。**11-25 用户裁决推翻旧归并**：恢复独立「组合与投资」(portfolio,5) 与「交付管理」(delivery,3)，一级菜单 16→18 组；**104 条 URL 一字不改**，仅搬 8 个菜单项整行；`isGroupActive` 用 `route.meta.group` 优先 + `startsWith` fallback；locale 新增 zh/en 各 2 行组名（`app.brand` 不动）。需求方裁决 REQ-CONF-2026-1101-01：48 点 29/10/7/2。
+报价费用明细→项目成本 tab；交付→采购(/supply/*)；组合投资→成本(/cost/*)；项目执行→项目管理、计划与进度；新建行政管理(/admin/org|roles|overload|pool)；报表并入顶部工作中心(/workbench/*)；**门户与协同全链路删除**（12-08 部分恢复：仅「协同沟通」组 = 会议与决议 + 督办 2 项，门户 PortalView/送审件 SendAudit 仍删除）。**11-25 用户裁决推翻旧归并**：恢复独立「组合与投资」(portfolio,5) 与「交付管理」(delivery,3)，一级菜单 16→18 组；**104 条 URL 一字不改**，仅搬 8 个菜单项整行；`isGroupActive` 用 `route.meta.group` 优先 + `startsWith` fallback；locale 新增 zh/en 各 2 行组名（`app.brand` 不动）。**12-08 菜单 18→19 组**（新增「协同沟通」collab，含 /collab/meeting、/collab/supervise；P2 删 /cost/deviation、/cost/hours、/admin/overload，菜单 104→106 项）。**12-08 计划与进度合并**：/plan/quality「13项质量检查」+ /plan/milestone「里程碑与关键节点」两子菜单共用 QualityView 组件，合并为单一「质量定义」菜单（删 /plan/milestone，菜单 106→105 项）。**12-08 质量定义阈值可编辑**（用户拍板：仅改数值/按项目持久化/留痕+理由）：`planQualityChecks` 增 `opts.thresholds`（9 可改项 no.2/3/4/5/6/7/8/10/12，4 零容忍项 no.1/9/11/13 锁定）；store `updateQualityThreshold` 留痕；`QualityView.vue` 编辑入口；健康度分母改 `percentThreshold(no)` 用 `th.*` 数值（修复 no.4/8/10 括号数字拼接 55/120/520→5/1/5 的既有缺陷）。需求方裁决 REQ-CONF-2026-1101-01：48 点 29/10/7/2。
 
 ## 演示数据（用户 11-23 明确要求保留）
-- `server/data/state-T-1001.json` + `audit-T-1001.json`：1 项目(PRJ-DEMO-AI)/1 样件/1 试制单/3 采购单/审计 18 条 chainOk true（rev=4；11-24 append-only 追加 2 条 UPDATE，非误删）。目录在 `.gitignore`，**零污染唯一判据是 sha256**：`85af15a8…b4f`(state) / `3727251b…8c5`(audit)。证据链基线 `1ec19042…0544` / `7745733d…a003`。
+- `server/data/state-T-1001.json` + `audit-T-1001.json`：1 项目(PRJ-DEMO-AI)/1 样件/1 试制单/3 采购单/审计 18 条 chainOk true。目录在 `.gitignore`，**零污染唯一判据是 sha256**：`abf38f59…`(state) / `3727251b…8c5`(audit)。证据链基线 `1ec19042…0544` / `7745733d…a003`。**12-08 用户裁决：接受 rev=7 为新基线**（state 乐观锁由 12-07 评估部署真实浏览器体验自 rev=4 演进至 rev=7，业务数据完好、审计 append-only 链 18 条 chainOk 未污染；原 state 基线 `85af15a8…b4f` 作废，新基线 `abf38f59…` 生效）。
 - 恢复：会话 JSONL line 44239 的 `providerData.toolResult.renderer.value` 取回 `server/scripts/_restore-demo.cjs`。e2e 隔离坑：`app/scripts/e2e-click.cjs` `resetBackendState()` 曾硬编码清 `server/data`（已修为优先读 `MOFENG_DATA_DIR`）；跑完必须复核正式数据。
 
 ## 无障碍取证（NFR-017，P2-1/2/3 已闭环）
