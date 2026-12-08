@@ -175,8 +175,36 @@ export interface QualityCheck {
   offenders: string[]
 }
 
+/** 9 个可编辑的百分比阈值（单位是百分数，如 5 表示 5%）。零容忍项不在此列。 */
+export interface QualityThresholds {
+  negLagPct: number       // no.2 负滞后 ≤X%
+  posLagPct: number       // no.3 正滞后 ≤X%
+  longLagPct: number      // no.4 长滞后 ≤X%
+  fsRatioPct: number      // no.5 FS占比 ≥X%
+  hardPct: number         // no.6 硬约束 ≤X%
+  softPct: number         // no.7 软约束 ≤X%
+  bigFloatPct: number     // no.8 大浮时 ≤X%
+  bigDurationPct: number  // no.10 大工期 ≤X%
+  noResourcePct: number   // no.12 未分配资源 ≤X%
+}
+
+export const DEFAULT_QUALITY_THRESHOLDS: QualityThresholds = {
+  negLagPct: 5,
+  posLagPct: 1,
+  longLagPct: 5,
+  fsRatioPct: 90,
+  hardPct: 1,
+  softPct: 5,
+  bigFloatPct: 1,
+  bigDurationPct: 5,
+  noResourcePct: 1
+}
+
 /** 13 项计划质量检查（SRS 11.14 / SCH-026） */
-export function planQualityChecks(nodes: WbsNode[], opts?: { longLag?: number; bigFloat?: number; bigDuration?: number }): {
+export function planQualityChecks(
+  nodes: WbsNode[],
+  opts?: { longLag?: number; bigFloat?: number; bigDuration?: number; thresholds?: Partial<QualityThresholds> }
+): {
   checks: QualityCheck[]
   health: number
   publishable: boolean
@@ -184,6 +212,7 @@ export function planQualityChecks(nodes: WbsNode[], opts?: { longLag?: number; b
   const longLag = opts?.longLag ?? 5
   const bigFloat = opts?.bigFloat ?? 20
   const bigDuration = opts?.bigDuration ?? 20
+  const th: QualityThresholds = { ...DEFAULT_QUALITY_THRESHOLDS, ...(opts?.thresholds ?? {}) }
   const n = nodes.length || 1
   const deps = nodes.flatMap((x) => (x.deps || []).map((d) => ({ ...d, node: x })))
   const allDeps = deps.length || 1
@@ -220,17 +249,17 @@ export function planQualityChecks(nodes: WbsNode[], opts?: { longLag?: number; b
 
   const checks: QualityCheck[] = [
     check(1, '缺逻辑关系', pct(noLogic.length), 'percent', '0%', noLogic.length === 0, noLogic.map((x) => x.code)),
-    check(2, '负滞后', Math.round((negLag.length / allDeps) * 10000) / 100, 'percent', '≤5%', negLag.length / allDeps <= 0.05, negLag.map((d) => d.node.code)),
-    check(3, '正滞后', Math.round((posLag.length / allDeps) * 10000) / 100, 'percent', '≤1%', posLag.length / allDeps <= 0.01, posLag.map((d) => d.node.code)),
-    check(4, '长滞后', Math.round((longLagList.length / allDeps) * 10000) / 100, 'percent', `≤5%（>${longLag} 工作日）`, longLagList.length / allDeps <= 0.05, longLagList.map((d) => d.node.code)),
-    check(5, '关系类型单一（FS 占比）', Math.round((fs.length / allDeps) * 10000) / 100, 'percent', '≥90%', fs.length / allDeps >= 0.9, []),
-    check(6, '硬约束', pct(hard.length), 'percent', '≤1%', hard.length / n <= 0.01, hard.map((x) => x.code)),
-    check(7, '软约束', pct(soft.length), 'percent', '≤5%', soft.length / n <= 0.05, soft.map((x) => x.code)),
-    check(8, '大浮时', pct(bigFloatList.length), 'percent', `≤1%（>${bigFloat} 天）`, bigFloatList.length / n <= 0.01, bigFloatList.map((x) => x.code)),
+    check(2, '负滞后', Math.round((negLag.length / allDeps) * 10000) / 100, 'percent', `≤${th.negLagPct}%`, negLag.length / allDeps <= th.negLagPct / 100, negLag.map((d) => d.node.code)),
+    check(3, '正滞后', Math.round((posLag.length / allDeps) * 10000) / 100, 'percent', `≤${th.posLagPct}%`, posLag.length / allDeps <= th.posLagPct / 100, posLag.map((d) => d.node.code)),
+    check(4, '长滞后', Math.round((longLagList.length / allDeps) * 10000) / 100, 'percent', `≤${th.longLagPct}%（>${longLag} 工作日）`, longLagList.length / allDeps <= th.longLagPct / 100, longLagList.map((d) => d.node.code)),
+    check(5, '关系类型单一（FS 占比）', Math.round((fs.length / allDeps) * 10000) / 100, 'percent', `≥${th.fsRatioPct}%`, fs.length / allDeps >= th.fsRatioPct / 100, []),
+    check(6, '硬约束', pct(hard.length), 'percent', `≤${th.hardPct}%`, hard.length / n <= th.hardPct / 100, hard.map((x) => x.code)),
+    check(7, '软约束', pct(soft.length), 'percent', `≤${th.softPct}%`, soft.length / n <= th.softPct / 100, soft.map((x) => x.code)),
+    check(8, '大浮时', pct(bigFloatList.length), 'percent', `≤${th.bigFloatPct}%（>${bigFloat} 天）`, bigFloatList.length / n <= th.bigFloatPct / 100, bigFloatList.map((x) => x.code)),
     check(9, '负浮时', pct(negFloat.length), 'percent', '0%', negFloat.length === 0, negFloat.map((x) => x.code)),
-    check(10, '大工期', pct(bigDur.length), 'percent', `≤5%（>${bigDuration} 天）`, bigDur.length / n <= 0.05, bigDur.map((x) => x.code)),
+    check(10, '大工期', pct(bigDur.length), 'percent', `≤${th.bigDurationPct}%（>${bigDuration} 天）`, bigDur.length / n <= th.bigDurationPct / 100, bigDur.map((x) => x.code)),
     check(11, '无效进展日期', badDates.length, 'count', '0 条', badDates.length === 0, badDates.map((x) => x.code)),
-    check(12, '未分配资源', pct(noResource.length), 'percent', '≤1%', noResource.length / n <= 0.01, noResource.map((x) => x.code)),
+    check(12, '未分配资源', pct(noResource.length), 'percent', `≤${th.noResourcePct}%`, noResource.length / n <= th.noResourcePct / 100, noResource.map((x) => x.code)),
     check(13, '异常日历', oddCalendar.length, 'count', '0 条', oddCalendar.length === 0, oddCalendar.map((x) => x.code))
   ]
 

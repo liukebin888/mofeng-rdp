@@ -497,6 +497,44 @@ describe('QA-d CPM：成环拒绝、四类依赖 + 滞后、关键路径与零�
   })
 })
 
+describe('QA-d2 质量阈值：可编辑项覆盖重算 + 默认值零回归', () => {
+  it('negLagPct=3 覆盖后阈值字符串变 ≤3%，且按 3% 重算（默认 ≤5% 通过）', () => {
+    // 25 条依赖、1 条负滞后 → 负滞后占比 4%：默认 ≤5% 通过，改成 ≤3% 后不通过
+    const nodes = Array.from({ length: 25 }, (_, i) =>
+      node(`n${i}`, `N${i}`, 10, [{ predId: 'ghost', type: 'FS', lag: i === 0 ? -1 : 0 }])
+    )
+    const def = planQualityChecks(nodes)
+    expect(def.checks.find((c) => c.no === 2)!.threshold).toBe('≤5%')
+    expect(def.checks.find((c) => c.no === 2)!.ok).toBe(true)
+
+    const over = planQualityChecks(nodes, { thresholds: { negLagPct: 3 } })
+    const c2 = over.checks.find((c) => c.no === 2)!
+    expect(c2.threshold).toBe('≤3%')
+    expect(c2.ok).toBe(false)
+    // 其它可改项未被覆盖时保持默认
+    expect(over.checks.find((c) => c.no === 5)!.threshold).toBe('≥90%')
+  })
+
+  it('不传 thresholds 时 13 项阈值字符串与改动前完全一致（含零容忍项）', () => {
+    const q = planQualityChecks(qaSeed().wbs)
+    expect(q.checks.map((c) => c.threshold)).toEqual([
+      '0%',
+      '≤5%',
+      '≤1%',
+      '≤5%（>5 工作日）',
+      '≥90%',
+      '≤1%',
+      '≤5%',
+      '≤1%（>20 天）',
+      '0%',
+      '≤5%（>20 天）',
+      '0 条',
+      '≤1%',
+      '0 条'
+    ])
+  })
+})
+
 describe('QA-e 审计链：篡改定位到具体行、链不可被"修复"', () => {
   const build4 = () => {
     const rows: AuditRow[] = []

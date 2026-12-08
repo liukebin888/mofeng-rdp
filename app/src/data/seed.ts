@@ -7,6 +7,7 @@ import { appendAudit } from '@/domain/audit'
 import { buildBaseline } from '@/domain/baseline'
 import { grade } from '@/domain/grading'
 import { hashOf } from '@/domain/hash'
+import type { QualityThresholds } from '@/domain/schedule'
 import type {
   ActorContext,
   AuditRow,
@@ -1149,6 +1150,8 @@ export function buildSeed() {
     resolutions,
     supervises,
     investments,
+    /** 质量阈值按项目覆盖（未配置的项目回退到引擎默认值，见 DEFAULT_QUALITY_THRESHOLDS） */
+    qualityThresholds: [] as { projectId: string; thresholds: QualityThresholds }[],
     decisions,
     whatIfs,
     calendars,

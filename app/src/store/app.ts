@@ -32,7 +32,7 @@ import { applySeverityChange, findRejectionPolicy, severitySummary, shouldReject
 import { freeze as freezeBaseline, verifyBaseline } from '@/domain/baseline'
 import { appendAudit, verifyChain } from '@/domain/audit'
 import { appendRecord, archiveFromAudit, DEFAULT_RETENTION_YEARS, destroyVolume, retentionVerdict, verifyLayer, type ArchiveLayer, type ArchiveVolume } from '@/domain/archiveLayer'
-import { computeCpm, planQualityChecks, plannedValue, statusDayOf, weightedCompletion } from '@/domain/schedule'
+import { computeCpm, DEFAULT_QUALITY_THRESHOLDS, planQualityChecks, plannedValue, statusDayOf, weightedCompletion, type QualityThresholds } from '@/domain/schedule'
 import { computeEvm } from '@/domain/evm'
 import { rankProjects } from '@/domain/portfolio'
 import { coverage, detectBreaks } from '@/domain/trace'
@@ -1564,7 +1564,12 @@ export const useAppStore = defineStore('app', () => {
 
   // —— 派生：计划 / 挣值（必须先于控制点，控制点 C-05/C-11 要引用同一份 EVM）——
   const cpm = computed(() => computeCpm(projectWbs.value))
-  const quality = computed(() => planQualityChecks(projectWbs.value))
+  /** 当前项目的质量阈值覆盖（未配置时返回 undefined，引擎回退 DEFAULT_QUALITY_THRESHOLDS） */
+  const qualityThresholdOverrides = computed<QualityThresholds | undefined>(() => {
+    const row = data.value.qualityThresholds.find((x) => x.projectId === projectId.value)
+    return row?.thresholds
+  })
+  const quality = computed(() => planQualityChecks(projectWbs.value, { thresholds: qualityThresholdOverrides.value }))
   const completion = computed(() => weightedCompletion(projectWbs.value, currentProject.value.budget))
   /** 统计日（状态日期）：PV 起算基准，锚定在计划工期的 65%（口径可见于挣值页） */
   const statusDay = computed(() => statusDayOf(projectWbs.value))
@@ -1574,6 +1579,32 @@ export const useAppStore = defineStore('app', () => {
     const ev = (completion.value.weightedPercent / 100) * currentProject.value.budget
     return computeEvm({ pv: pvInfo.value.pv, ev, ac: currentProject.value.spent, bac: currentProject.value.budget })
   })
+
+  /**
+   * 修改当前项目的单条质量阈值（仅数值，比较符与判定逻辑固定）。
+   * 校验：value ∈ [0, 100] 且 reason 非空；按项目持久化；写入 append-only 审计链留痕。
+   */
+  function updateQualityThreshold(key: keyof QualityThresholds, value: number, reason: string): boolean {
+    if (!Number.isFinite(value) || value < 0 || value > 100) {
+      notify('error', '阈值必须是 0~100 之间的数字')
+      return false
+    }
+    if (!reason?.trim()) {
+      notify('error', '修改阈值必须填写理由（留痕必填）')
+      return false
+    }
+    const list = data.value.qualityThresholds
+    const row = list.find((x) => x.projectId === projectId.value)
+    const before = row?.thresholds[key] ?? DEFAULT_QUALITY_THRESHOLDS[key]
+    if (row) {
+      row.thresholds[key] = value
+    } else {
+      list.push({ projectId: projectId.value, thresholds: { ...DEFAULT_QUALITY_THRESHOLDS, [key]: value } })
+    }
+    log('UPDATE', '质量阈值', projectId.value, { key, before, after: value, reason })
+    notify('success', `阈值「${key}」已更新为 ${value}%`)
+    return true
+  }
 
   // —— 界面计划管理（对标 Oracle Interface Plan：跨专业交接点三态闭环 + 硬约束逾期）——
   /** 交接点评估（单一权威：evaluateHandoffs 纯函数，禁止自造状态/逾期） */
@@ -6568,6 +6599,8 @@ export const useAppStore = defineStore('app', () => {
     toggleAiSwitch,
     cpm,
     quality,
+    qualityThresholdOverrides,
+    updateQualityThreshold,
     completion,
     evm,
     projectReview,
