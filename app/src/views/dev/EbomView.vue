@@ -48,7 +48,7 @@
           </div>
           <div class="row" style="margin-top: 10px">
             <el-button size="small" @click="$router.push('/dev/ecr')">发起 ECR 变更</el-button>
-            <el-button size="small" @click="$router.push('/trial/kitting')">查看齐套校验</el-button>
+            <el-button size="small" @click="$router.push('/trial/samples')">查看齐套/试制需求</el-button>
           </div>
         </div>
       </div>

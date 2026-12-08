@@ -1,14 +1,12 @@
 <template>
   <div>
-    <PageHeader title="齐套校验" desc="按 EBOM × 到货核算齐套率，不齐套不开工（K9）；齐套率同时是 Gate4 的硬判据（GAT-006）">
+    <PageHeader title="试制需求" desc="样件需求提报（A/B/C/OTS）与齐套状态；齐套率同时是 Gate4 的硬判据（GAT-006）">
       <template #actions>
         <el-button size="small" type="primary" plain @click="openSubmit">提报样件需求</el-button>
         <el-button size="small" @click="$router.push('/dev/gate')">查看门禁（Gate4）</el-button>
         <el-button size="small" :disabled="!canStart" type="primary" @click="start">下达试制工单</el-button>
       </template>
     </PageHeader>
-
-    <SemanticTabs :tabs="tabs" />
 
     <div class="grid grid-4" style="margin-bottom: 12px">
       <KpiCard label="试制需求" :value="store.data.samples.length" unit="单" />
@@ -121,7 +119,6 @@
 import { computed, ref } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
-import SemanticTabs from '@/components/SemanticTabs.vue'
 import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { explodeBom, kitRate } from '@/domain/kitting'
@@ -130,11 +127,6 @@ import { SAMPLE_TYPES, SAMPLE_PURPOSES, nextSampleCode, type SampleType, type Sa
 const store = useAppStore()
 const { te } = useI18n()
 
-/** 本组件被 2 个菜单复用：试制需求 / 齐套校验（同一「样件试制」域） */
-const tabs = [
-  { path: '/trial/samples', label: '试制需求' },
-  { path: '/trial/kitting', label: '齐套校验' }
-]
 const lines = computed(() => explodeBom(store.data.boms, 30))
 const kit = computed(() => ({ ...kitRate(lines.value), lines: lines.value }))
 const canStart = computed(() => !kit.value.blocked)
