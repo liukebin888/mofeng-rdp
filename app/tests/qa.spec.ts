@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import { GRADING_ROWS, GRADING_TABLE_VERSION, grade } from '../src/domain/grading'
 import { CP_DEFINITIONS, evaluateControlPoints, strengthDistribution, summarize } from '../src/domain/controlPoints'
-import { computeCpm, CyclicDependencyError, planQualityChecks, topoSort, weightedCompletion } from '../src/domain/schedule'
+import { computeCpm, CyclicDependencyError, DEFAULT_QUALITY_THRESHOLDS, planQualityChecks, topoSort, weightedCompletion, type QualityCheck } from '../src/domain/schedule'
 import { appendAudit, diffFields, guardImmutable, verifyChain } from '../src/domain/audit'
 import { BaselineImmutableError, buildBaseline, freeze, guardMutable, verifyBaseline } from '../src/domain/baseline'
 import { closure, coverage, detectBreaks } from '../src/domain/trace'
@@ -532,6 +532,61 @@ describe('QA-d2 质量阈值：可编辑项覆盖重算 + 默认值零回归', (
       '≤1%',
       '0 条'
     ])
+  })
+})
+
+describe('QA-d3 健康度分母：no.4/8/10 用数值阈值而非回解析字符串', () => {
+  /** 独立复算健康度：getT(no) 提供 percent 项分母（count 项沿用 value===0 语义） */
+  function healthOf(checks: QualityCheck[], getT: (no: number) => number): number {
+    const ratios = checks.map((c) => {
+      if (c.unit === 'count') return c.value === 0 ? 0 : 1
+      const t = getT(c.no)
+      if (t === 0) return c.value === 0 ? 0 : 1
+      return Math.min(c.value / t, 1)
+    })
+    const penalty = ratios.reduce((s, r) => s + r, 0) * 1.9
+    return Math.max(0, Math.round((100 - penalty) * 10) / 10)
+  }
+
+  /** 正确分母：9 个可改项取默认阈值，零容忍 percent 项（1/9）为 0 */
+  function correctT(no: number): number {
+    switch (no) {
+      case 2: return DEFAULT_QUALITY_THRESHOLDS.negLagPct
+      case 3: return DEFAULT_QUALITY_THRESHOLDS.posLagPct
+      case 4: return DEFAULT_QUALITY_THRESHOLDS.longLagPct
+      case 5: return DEFAULT_QUALITY_THRESHOLDS.fsRatioPct
+      case 6: return DEFAULT_QUALITY_THRESHOLDS.hardPct
+      case 7: return DEFAULT_QUALITY_THRESHOLDS.softPct
+      case 8: return DEFAULT_QUALITY_THRESHOLDS.bigFloatPct
+      case 10: return DEFAULT_QUALITY_THRESHOLDS.bigDurationPct
+      case 12: return DEFAULT_QUALITY_THRESHOLDS.noResourcePct
+      default: return 0
+    }
+  }
+
+  it('长滞后/大浮时/大工期超标时，健康度用 5/1/5 而非 55/120/520 作分母', () => {
+    // A(40) 为长工期；B 依赖 A 且 lag=10 制造长滞后；D 与 A 并行制造大浮时
+    const nodes = [
+      node('a', 'A', 40),
+      node('b', 'B', 2, [{ predId: 'a', type: 'FS', lag: 10 }]),
+      node('c', 'C', 2, [{ predId: 'b', type: 'FS', lag: 0 }]),
+      node('d', 'D', 2, [{ predId: 'a', type: 'SS', lag: 0 }])
+    ]
+    const q = planQualityChecks(nodes)
+    const c4 = q.checks.find((c) => c.no === 4)!
+    const c8 = q.checks.find((c) => c.no === 8)!
+    const c10 = q.checks.find((c) => c.no === 10)!
+    // 场景必须确实触发三处「>0 实测」，否则本用例失去意义
+    expect(c4.value).toBeGreaterThan(0)
+    expect(c8.value).toBeGreaterThan(0)
+    expect(c10.value).toBeGreaterThan(0)
+
+    const correct = healthOf(q.checks, correctT)
+    // 修复前回解析阈值字符串会把括号内外数字拼接（55/120/520），分母虚高、健康度偏高
+    const buggy = healthOf(q.checks, (no) => parseFloat(q.checks.find((c) => c.no === no)!.threshold.replace(/[^\d.]/g, '')) || 0)
+
+    expect(q.health).toBe(correct)
+    expect(q.health).toBeLessThan(buggy)
   })
 })
 

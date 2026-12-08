@@ -264,15 +264,31 @@ export function planQualityChecks(
   ]
 
   // 健康度 = 100 − Σ min(实测/阈值, 1) × 25 / 4（PRD §4.4 口径：四项主导口径折算，超标项越多扣分越多）
+  // 分母直接取数值阈值（th.*），不回解析展示字符串：修复 no.4/8/10 括号内「>N 工作日/天」
+  // 的数字被 parseInt 拼接（如 ≤1%（>20 天）被误解析为 120）导致健康度分母虚高的缺陷。
+  const percentThreshold = (no: number): number => {
+    switch (no) {
+      case 2: return th.negLagPct
+      case 3: return th.posLagPct
+      case 4: return th.longLagPct
+      case 5: return th.fsRatioPct
+      case 6: return th.hardPct
+      case 7: return th.softPct
+      case 8: return th.bigFloatPct
+      case 10: return th.bigDurationPct
+      case 12: return th.noResourcePct
+      default: return 0 // no.1/9 零容忍（0% 语义）
+    }
+  }
   const ratios: number[] = []
   for (const c of checks) {
     if (c.unit === 'count') {
       ratios.push(c.value === 0 ? 0 : 1)
-    } else {
-      const t = parseFloat(c.threshold.replace(/[^\d.]/g, '')) || 0
-      if (t === 0) ratios.push(c.value === 0 ? 0 : 1)
-      else ratios.push(Math.min(c.value / t, 1))
+      continue
     }
+    const t = percentThreshold(c.no)
+    if (t === 0) ratios.push(c.value === 0 ? 0 : 1)
+    else ratios.push(Math.min(c.value / t, 1))
   }
   const penalty = ratios.reduce((s, r) => s + r, 0) * 1.9
   const health = Math.max(0, Math.round((100 - penalty) * 10) / 10)
