@@ -6279,7 +6279,8 @@ export const useAppStore = defineStore('app', () => {
 
   /**
    * 开发计划审批通过 → 回写「已批准」（生效）并存档（ARC-001，15 年卷）。
-   * 复用 archiveProject：把项目审批记录 + 关键输出物归档为合规卷。
+   * 归档采用精确关联：按流程实例 id / 开发计划 id 过滤该开发计划的审批审计记录，
+   * 复用 archiveLayer 纯函数（appendRecord / archiveFromAudit）生成合规卷。
    */
   function finalizeDevPlanApproval(inst: import('@/domain/flowEngine').FlowInstance) {
     const subPlanId = String(inst.form?.subPlanId ?? '')
