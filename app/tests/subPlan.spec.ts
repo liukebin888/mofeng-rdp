@@ -215,7 +215,7 @@ describe('开发计划：subPlanKpis 汇总（五态）', () => {
   })
 })
 
-describe('开发计划：submitSubPlanForApproval 状态守卫（store 编排）', () => {
+describe('开发计划：审批流程 store 编排（提交/驳回/批准存档）', () => {
   let store: ReturnType<typeof import('@/store/app')['useAppStore']>
 
   beforeEach(async () => {
@@ -282,5 +282,45 @@ describe('开发计划：submitSubPlanForApproval 状态守卫（store 编排）
       expect(store.submitSubPlanForApproval(plan)).toBe(false)
       expect(store.subPlans.find((s) => s.id === plan.id)!.status).toBe(status)
     }
+  })
+
+  it('驳回回写已驳回：rejectFlow 分支自动回写且可再次提交', () => {
+    const plan = seedPlan('草稿')
+    expect(store.submitSubPlanForApproval(plan)).toBe(true)
+    const instId = store.subPlans.find((s) => s.id === plan.id)!.flowInstanceId!
+    store.rejectFlow(instId, '方案不通过')
+    const after = store.subPlans.find((s) => s.id === plan.id)!
+    expect(after.status).toBe('已驳回')
+    // 已驳回可再次提交（重新进入审批中）
+    expect(store.submitSubPlanForApproval(after)).toBe(true)
+    expect(store.subPlans.find((s) => s.id === plan.id)!.status).toBe('审批中')
+  })
+
+  it('批准走完后归档卷 records>0 且状态已批准', () => {
+    const nodes = createSubPlanNodes('结构开发计划').map((n) => ({ ...n, date: '2026-12-31' }))
+    const created = store.createSubPlan({
+      type: '结构开发计划',
+      name: '测试结构开发计划',
+      code: 'SUB-STR-TEST-002',
+      projectId: 'PRJ-001',
+      status: '草稿',
+      nodes
+    })
+    expect(created).not.toBeNull()
+    expect(store.submitSubPlanForApproval(created!)).toBe(true)
+    const sp = store.subPlans.find((s) => s.id === created!.id)!
+    const instId = sp.flowInstanceId!
+    // 直接把流程实例推进到最后一个批准节点，模拟审批链走完（发起→审核→会签→批准）
+    const inst = store.data.flowInstances.find((x) => x.id === instId)!
+    inst.currentNodeId = 'ap'
+    inst.passedNodeIds = ['st', 'rv', 'sg']
+    // 切换到与提交人不同的用户，满足 SOD-01（提交人 ≠ 审批人）
+    const other = store.data.users.find((u) => u.name !== inst.submitter)!
+    store.setUser(other.id)
+    store.approveFlow(instId)
+    expect(store.subPlans.find((s) => s.id === created!.id)!.status).toBe('已批准')
+    const vol = store.archiveVolumes.find((v) => v.id.startsWith(`AV-${created!.id}-`))
+    expect(vol).toBeTruthy()
+    expect(vol!.records.length).toBeGreaterThan(0)
   })
 })

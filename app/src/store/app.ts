@@ -5563,6 +5563,15 @@ export const useAppStore = defineStore('app', () => {
     log('REJECT', '流程', id, { status: next.status })
     persist()
     notify('warning', `${inst.title} 已驳回，退回 ${inst.submitter}`)
+    // 开发计划审批驳回 → 回写开发计划状态「已驳回」（与 approveFlow 侧 finalizeDevPlanApproval 对称）
+    if (inst.defCode === 'FLOW-DEV-PLAN') {
+      const subPlanId = String(inst.form?.subPlanId ?? '')
+      const sp = (data.value.subPlans ?? []).find((s) => s.id === subPlanId)
+      if (sp) {
+        updateSubPlan(subPlanId, { status: '已驳回' })
+        log('REJECT', '子计划审批', subPlanId, { to: '已驳回', flowInstanceId: inst.id })
+      }
+    }
   }
 
   // ===========================================================================
@@ -6290,14 +6299,35 @@ export const useAppStore = defineStore('app', () => {
       notify('warning', '开发计划审批已走完，但未通过「已批准」校验（请确认全部节点已填计划日期）')
       return
     }
-    archiveProject(before.projectId, `${before.name} 开发计划合规归档卷`)
+    // 精确归档：按流程实例 id / 开发计划 id 关联该开发计划的审批审计记录
+    // （archiveProject 按 tenantId === projectId 过滤语义错误，不适用；此处复用 archiveLayer 纯函数）
+    const now = new Date().toISOString()
+    const volumeId = `AV-${before.id}-${now.slice(0, 7)}`
+    let volume: ArchiveVolume = {
+      id: volumeId,
+      name: `${before.name} 开发计划合规归档卷`,
+      projectId: before.projectId,
+      createdAt: now,
+      createdBy: currentUser.value.name,
+      retentionYears: DEFAULT_RETENTION_YEARS,
+      records: [],
+      manifestHash: ''
+    }
+    const approvalRows = data.value.audit.filter((r) => r.objId === inst.id || r.objId === before.id)
+    for (const row of approvalRows) {
+      volume = appendRecord(volume, archiveFromAudit(volumeId, row, '审批', undefined, currentUser.value.name, now))
+    }
+    const next = [...archiveVolumes.value, volume]
+    data.value.archiveLayer = { volumes: next }
+    log('ARCHIVE', '归档', volumeId, { subPlanId: before.id, flowInstanceId: inst.id, records: volume.records.length })
+    persist()
     log('UPDATE', '开发计划', subPlanId, { to: '已批准', flowInstanceId: inst.id })
     notify('success', `开发计划「${before.name}」已批准生效并存档`)
   }
 
   /**
-   * 驳回开发计划审批（SUB-PLN）：复用 rejectFlow 退回发起人，并把状态回写「已驳回」。
-   * 驳回后允许再改再提。
+   * 驳回开发计划审批（SUB-PLN）：复用 rejectFlow 退回发起人。
+   * 状态回写统一收敛在 rejectFlow 内的 FLOW-DEV-PLAN 分支（避免重复写），此处只做实例定位与调用。
    */
   function rejectSubPlan(subPlanId: string, note = ''): boolean {
     const list = data.value.subPlans ?? []
@@ -6314,12 +6344,7 @@ export const useAppStore = defineStore('app', () => {
       return false
     }
     rejectFlow(instId, note)
-    const ok = updateSubPlan(subPlanId, { status: '已驳回' })
-    if (ok) {
-      log('REJECT', '子计划审批', subPlanId, { to: '已驳回', flowInstanceId: instId })
-      notify('warning', `开发计划「${target.name}」已驳回，退回草稿可再改再提`)
-    }
-    return ok
+    return true
   }
 
   /**
