@@ -405,6 +405,8 @@ export interface Project {
   health: '绿' | '黄' | '红' | '灰'
   resourceRatio: number
   planFrozen: boolean
+  /** 结项（归档）时间戳（ISO），PRJ-014 状态机进入「已归档」时写入；未结项为 undefined */
+  archivedAt?: string
   /** 租户归属（TEN-004 数据强隔离：缺省视为集团租户 T-1001） */
   tenantId?: string
   /** 空间归属（SPA-003 空间级数据隔离：缺省视为无空间，仅参与租户级过滤） */

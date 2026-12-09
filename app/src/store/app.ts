@@ -5369,6 +5369,40 @@ export const useAppStore = defineStore('app', () => {
   }
 
   /**
+   * 项目结项（PRJ-014 状态机「归档」事件落库入口）。
+   *
+   * fail-closed 校验（对齐 PROJECT_TRANSITIONS 的「进行中 →(guard planFrozen)→ 已归档」）：
+   *   1) 项目必须存在；
+   *   2) status 必须为「进行中」（「策划中」/「已归档」拒绝）；
+   *   3) planFrozen 必须为 true（guard `(p) => p.planFrozen`）。
+   * 任一不满足即拒绝并留 DENY 审计。通过后写入 status=已归档 + archivedAt=当前 ISO 时间。
+   */
+  function closeProject(projectId: string): boolean {
+    const project = data.value.projects.find((p) => p.id === projectId)
+    if (!project) {
+      notify('error', '结项失败：项目不存在')
+      log('UPDATE', '项目', projectId, { status: '已归档' }, undefined, 'DENY')
+      return false
+    }
+    if (project.status !== '进行中') {
+      notify('error', `结项失败：项目状态为「${project.status}」，仅「进行中」项目可结项`)
+      log('UPDATE', '项目', projectId, { status: project.status }, undefined, 'DENY')
+      return false
+    }
+    if (!project.planFrozen) {
+      notify('error', '结项失败：主计划未冻结（PRJ-014 guard 不满足），请先冻结计划')
+      log('UPDATE', '项目', projectId, { status: '已归档', planFrozen: false }, undefined, 'DENY')
+      return false
+    }
+    const archivedAt = new Date().toISOString()
+    project.status = '已归档'
+    project.archivedAt = archivedAt
+    log('UPDATE', '项目', projectId, { status: '已归档', archivedAt })
+    notify('success', `项目「${project.name}」已结项归档`)
+    return true
+  }
+
+  /**
    * OTS 偏差整改问题同步：把 OTS 认可提交的问题清单（issuePlan）同步到问题台账（IssueLedger），
    * 并把生成的问题 id 回填到 OTS 认可台账记录的 issueIds（按报告编号查找）。
    * 幂等：同一问题描述不重复入账。
@@ -6646,6 +6680,7 @@ export const useAppStore = defineStore('app', () => {
     setAccent,
     applyTheme,
     setProject,
+    closeProject,
     cloneProjectStructure,
     guard,
     guardOperate,

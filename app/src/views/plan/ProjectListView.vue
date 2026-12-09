@@ -9,6 +9,41 @@
       <KpiCard label="L4 阻断项" :value="blockers.length" unit="项" :zone="blockers.length ? 'danger' : 'ok'" :sub="`48 控制点中不合格 ${store.cpResults.filter((c) => c.verdict === 'FAIL').length} 项`" />
     </div>
 
+    <!-- 项目看板：立项/进行中/结项按月分析 + 产品线×平台对比（只读，无写入） -->
+    <div class="panel" style="margin-bottom: 12px">
+      <div class="panel-title">项目看板（立项 / 进行中 / 结项 · 连续 5 年 × 12 个月）</div>
+      <div class="grid grid-4" style="margin-bottom: 12px">
+        <KpiCard label="累计立项数" :value="kpis.initiated" unit="个" />
+        <KpiCard label="当前进行中数" :value="kpis.ongoing" unit="个" zone="brand" />
+        <KpiCard label="累计结项数" :value="kpis.closed" unit="个" />
+        <KpiCard label="产品线数量" :value="kpis.productLines" unit="条" />
+      </div>
+
+      <div class="panel-title" style="margin-bottom: 6px">5 年 × 12 月趋势（立项 / 进行中 / 结项）</div>
+      <ProjectTrendChart :by-month="byMonth" />
+      <div class="legend">
+        <span class="lg"><i style="background:#60a5fa"></i>立项</span>
+        <span class="lg"><i style="background:#34d399"></i>进行中</span>
+        <span class="lg"><i style="background:#f87171"></i>结项</span>
+      </div>
+
+      <div class="panel-title" style="margin: 12px 0 6px">产品线 × 平台对比（全时段项目数）</div>
+      <el-table :data="byProductLine" size="small" row-key="productLine">
+        <el-table-column prop="productLine" label="产品线" min-width="160" />
+        <el-table-column label="项目总数" width="110" align="right">
+          <template #default="{ row }"><span class="num">{{ row.total }}</span></template>
+        </el-table-column>
+        <el-table-column label="平台细分" min-width="260">
+          <template #default="{ row }">
+            <span v-for="pf in row.platforms" :key="pf.platform" class="pf-chip">
+              {{ pf.platform }} <b class="num">{{ pf.total }}</b>
+            </span>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div v-if="!byProductLine.length" class="src-note" style="margin-top: 8px">暂无项目数据：立项审批通过后，项目将自动汇入本看板。</div>
+    </div>
+
     <div class="panel">
       <div class="panel-title">项目清单（按立项日期存档 · 每月一组 · 只读）</div>
       <div v-if="!grouped.length" class="src-note">暂无项目。请前往「项目前期 → 立项申请」发起立项，批准后项目将自动纳入本清单。</div>
@@ -36,9 +71,11 @@
           <el-table-column label="预算/已发生" width="130" align="right">
             <template #default="{ row }"><span class="num">{{ row.budget }} / {{ row.spent }}</span></template>
           </el-table-column>
-          <el-table-column label="操作" width="100">
+          <el-table-column label="操作" width="200">
             <template #default="{ row }">
               <el-button link size="small" @click="store.setProject(row.id)">切换上下文</el-button>
+              <el-button v-if="row.status === '进行中'" link type="primary" size="small" @click="store.closeProject(row.id)">结项</el-button>
+              <span v-else-if="row.status === '已归档'" class="muted">已结项</span>
             </template>
           </el-table-column>
         </el-table>
@@ -70,12 +107,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineComponent, h } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { GATE_TEMPLATES } from '@/domain/gate'
+import { computeProjectDashboard, type MonthlyPoint } from '@/domain/projectDashboard'
 
 const store = useAppStore()
 const { te } = useI18n()
@@ -96,6 +134,73 @@ const grouped = computed(() => {
     .map(([month, items]) => ({ month, items }))
     .sort((a, b) => (a.month === '未标注月份' ? 1 : b.month === '未标注月份' ? -1 : b.month.localeCompare(a.month)))
 })
+
+/** 项目看板基准年 = 当前年（窗口 = 当年 + 前 4 年） */
+const baseYear = computed(() => new Date().getFullYear())
+
+/** 项目看板聚合（立项 / 进行中 / 结项按月 + 产品线 × 平台对比），纯读、无写入 */
+const dashboard = computed(() => computeProjectDashboard(store.data.projects, baseYear.value))
+const byMonth = computed(() => dashboard.value.byMonth)
+const byProductLine = computed(() => dashboard.value.byProductLine)
+
+/** 看板 KPI（全时段口径：累计立项 = 台账项目数；累计结项 = 状态为已归档的项目数） */
+const kpis = computed(() => ({
+  initiated: store.data.projects.length,
+  ongoing: store.data.projects.filter((p) => p.status === '进行中').length,
+  closed: store.data.projects.filter((p) => p.status === '已归档').length,
+  productLines: byProductLine.value.length
+}))
+
+/** 内联 SVG 趋势图组件（零第三方图表库，自绘立项/进行中/结项三条折线，60 个月） */
+const ProjectTrendChart = defineComponent({
+  name: 'ProjectTrendChart',
+  props: { byMonth: { type: Array as () => MonthlyPoint[], required: true } },
+  setup(props) {
+    const W = 680
+    const H = 240
+    const PAD_L = 46
+    const PAD_R = 16
+    const PAD_T = 20
+    const PAD_B = 34
+    const innerW = W - PAD_L - PAD_R
+    const innerH = H - PAD_T - PAD_B
+    const n = props.byMonth.length
+    const series: Array<{ key: 'initiated' | 'ongoing' | 'closed'; label: string; color: string }> = [
+      { key: 'initiated', label: '立项', color: '#60a5fa' },
+      { key: 'ongoing', label: '进行中', color: '#34d399' },
+      { key: 'closed', label: '结项', color: '#f87171' }
+    ]
+    const maxVal = Math.max(1, ...props.byMonth.flatMap((m) => [m.initiated, m.ongoing, m.closed]))
+    const x = (i: number) => PAD_L + (n <= 1 ? innerW / 2 : (i / (n - 1)) * innerW)
+    const y = (v: number) => PAD_T + innerH - (v / maxVal) * innerH
+    const lines = series.map((s) => {
+      const pts = props.byMonth.map((m, i) => ({ x: x(i), y: y(m[s.key]) }))
+      return { ...s, pts }
+    })
+    const gridYs = [0, 0.25, 0.5, 0.75, 1].map((r) => ({ r, yy: PAD_T + innerH - r * innerH, label: Math.round(maxVal * r) }))
+    // X 轴标签：每年 1 月标注一次年份，避免 60 个标签拥挤
+    const xTicks = props.byMonth.map((m, i) => ({ i, ...m })).filter((m) => m.month === 1)
+
+    return () =>
+      h('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', style: 'display:block', role: 'img', 'aria-label': '项目看板 5 年 60 个月趋势图' }, [
+        ...gridYs.map((g) =>
+          h('g', { key: 'gy' + g.r }, [
+            h('line', { x1: PAD_L, y1: g.yy, x2: W - PAD_R, y2: g.yy, stroke: 'var(--line)', 'stroke-width': 1 }),
+            h('text', { x: PAD_L - 6, y: g.yy + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--text-3)' }, String(g.label))
+          ])
+        ),
+        ...lines.map((l) =>
+          h('polyline', { key: 'line' + l.key, points: l.pts.map((p) => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: l.color, 'stroke-width': 2 })
+        ),
+        ...lines.flatMap((l) =>
+          l.pts.map((p, i) => h('circle', { key: `dot${l.key}${i}`, cx: p.x, cy: p.y, r: 2.5, fill: l.color }))
+        ),
+        ...xTicks.map((m) =>
+          h('text', { key: 'x' + m.year, x: x(m.i), y: H - PAD_B + 16, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--text-2)' }, String(m.year))
+        )
+      ])
+  }
+})
 </script>
 
 <style scoped>
@@ -108,4 +213,10 @@ const grouped = computed(() => {
 .group-head { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin-bottom: 6px; border-radius: 8px; background: var(--panel-bg, #0d1b31); border: 1px solid var(--line); font-size: 13px; }
 .group-head .mono { font-weight: 600; color: #7dd3fc; }
 .group-head .muted { font-size: 12px; }
+.muted { color: var(--text-3); font-size: 12px; }
+.legend { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; }
+.lg { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.lg i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.pf-chip { display: inline-block; padding: 1px 8px; margin: 2px 6px 2px 0; border-radius: 999px; background: var(--panel-bg, #0d1b31); border: 1px solid var(--line); font-size: 11.5px; color: var(--text-2); }
+.pf-chip b { color: var(--text-1); font-weight: 600; }
 </style>
