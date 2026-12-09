@@ -1,8 +1,6 @@
 <template>
   <div>
-    <PageHeader title="项目清单" desc="项目全景：等级、健康度、Gate 状态、SPI/CPI、控制点阻断数（按立项日期每月分组，数据同源，不另存一份）">
-      <template #actions><el-button size="small" @click="$router.push('/presale/apply')">立项申请</el-button></template>
-    </PageHeader>
+    <PageHeader title="项目清单" desc="项目来自「项目前期 → 立项申请」批准后自动纳入，按立项日期每月存档；本页只读，不可增删项目（增删请走立项申请流程）" />
 
     <div class="grid grid-4" style="margin-bottom: 12px">
       <KpiCard label="在册项目" :value="store.data.projects.length" unit="个" />
@@ -12,8 +10,8 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title">项目清单（按立项日期分组 · 每月一组）</div>
-      <div v-if="!grouped.length" class="src-note">暂无项目，点击右上角「立项申请」创建第一个项目。</div>
+      <div class="panel-title">项目清单（按立项日期存档 · 每月一组 · 只读）</div>
+      <div v-if="!grouped.length" class="src-note">暂无项目。请前往「项目前期 → 立项申请」发起立项，批准后项目将自动纳入本清单。</div>
       <div v-for="grp in grouped" :key="grp.month" class="group-block">
         <div class="group-head">
           <span class="mono">{{ grp.month }}</span>
@@ -38,10 +36,9 @@
           <el-table-column label="预算/已发生" width="130" align="right">
             <template #default="{ row }"><span class="num">{{ row.budget }} / {{ row.spent }}</span></template>
           </el-table-column>
-          <el-table-column label="操作" width="180">
+          <el-table-column label="操作" width="100">
             <template #default="{ row }">
               <el-button link size="small" @click="store.setProject(row.id)">切换上下文</el-button>
-              <el-button link size="small" @click="clone(row)">复制结构</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -99,12 +96,6 @@ const grouped = computed(() => {
     .map(([month, items]) => ({ month, items }))
     .sort((a, b) => (a.month === '未标注月份' ? 1 : b.month === '未标注月份' ? -1 : b.month.localeCompare(a.month)))
 })
-
-/** PRJ-022：复制项目结构（WBS/Gate/交付物，业务数据 0 条） */
-function clone(row: { id: string; code: string }) {
-  const newId = `${row.id}-CPY-${Date.now().toString().slice(-4)}`
-  store.cloneProjectStructure(row.id, newId)
-}
 </script>
 
 <style scoped>
