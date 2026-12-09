@@ -2,7 +2,7 @@
  * 开发计划领域引擎独立 QA 用例（SUB-PLN）
  * 覆盖：6 类模板齐全 / 节点骨架非空 / validateSubPlan fail-closed / createSubPlanNodes 深拷贝 / subPlanKpis
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   SUB_PLAN_KEYS,
   SUB_PLAN_TEMPLATES,
@@ -167,28 +167,120 @@ describe('开发计划：validateSubPlan fail-closed', () => {
     const nodes = createSubPlanNodes('电子开发计划').map((n) => ({ ...n, date: '2026-12-31' }))
     expect(validateSubPlan(makeInput({ type: '电子开发计划', status: '已发布', nodes })).ok).toBe(true)
   })
+
+  it('已批准但存在节点日期未填 → 失败', () => {
+    expect(validateSubPlan(makeInput({ status: '已批准' })).ok).toBe(false)
+  })
+
+  it('已批准且全部节点日期已填 → 通过', () => {
+    const nodes = createSubPlanNodes('电子开发计划').map((n) => ({ ...n, date: '2026-12-31' }))
+    expect(validateSubPlan(makeInput({ type: '电子开发计划', status: '已批准', nodes })).ok).toBe(true)
+  })
+
+  it('审批中 / 已驳回允许日期留空 → 通过', () => {
+    expect(validateSubPlan(makeInput({ status: '审批中' })).ok).toBe(true)
+    expect(validateSubPlan(makeInput({ status: '已驳回' })).ok).toBe(true)
+  })
 })
 
-describe('开发计划：subPlanKpis 汇总', () => {
-  it('总数/已发布/草稿/各类型计数正确', () => {
+describe('开发计划：subPlanKpis 汇总（五态）', () => {
+  it('五态计数正确：published=已发布+已批准，pending=审批中，draft=草稿+已驳回', () => {
     const k = subPlanKpis([
       makeSubPlan('结构开发计划', '草稿'),
       makeSubPlan('电子开发计划', '已发布'),
-      makeSubPlan('电子开发计划', '草稿')
+      makeSubPlan('过程开发计划', '审批中'),
+      makeSubPlan('模具开发计划', '已批准'),
+      makeSubPlan('测试验证计划', '已驳回'),
+      makeSubPlan('外购外协件开发计划', '已批准')
     ])
-    expect(k.total).toBe(3)
-    expect(k.published).toBe(1)
+    expect(k.total).toBe(6)
+    expect(k.published).toBe(3)
+    expect(k.pending).toBe(1)
     expect(k.draft).toBe(2)
     expect(k.byType['结构开发计划']).toBe(1)
-    expect(k.byType['电子开发计划']).toBe(2)
-    expect(k.byType['模具开发计划']).toBe(0)
+    expect(k.byType['电子开发计划']).toBe(1)
+    expect(k.byType['过程开发计划']).toBe(1)
+    expect(k.byType['模具开发计划']).toBe(1)
+    expect(k.byType['测试验证计划']).toBe(1)
+    expect(k.byType['外购外协件开发计划']).toBe(1)
   })
 
-  it('空数组 → 全部为 0', () => {
+  it('空数组 → 全部为 0（含 pending）', () => {
     const k = subPlanKpis([])
     expect(k.total).toBe(0)
     expect(k.published).toBe(0)
+    expect(k.pending).toBe(0)
     expect(k.draft).toBe(0)
     expect(k.byType['外购外协件开发计划']).toBe(0)
+  })
+})
+
+describe('开发计划：submitSubPlanForApproval 状态守卫（store 编排）', () => {
+  let store: ReturnType<typeof import('@/store/app')['useAppStore']>
+
+  beforeEach(async () => {
+    const mem = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn((k: string) => mem.get(k) ?? null),
+      setItem: vi.fn((k: string, v: string) => { mem.set(k, v) }),
+      removeItem: vi.fn((k: string) => { mem.delete(k) }),
+      clear: vi.fn(() => { mem.clear() })
+    })
+    const sessionMem = new Map<string, string>()
+    vi.stubGlobal('sessionStorage', {
+      getItem: vi.fn((k: string) => sessionMem.get(k) ?? null),
+      setItem: vi.fn((k: string, v: string) => { sessionMem.set(k, v) }),
+      removeItem: vi.fn((k: string) => { sessionMem.delete(k) })
+    })
+    const { createPinia, setActivePinia } = await import('pinia')
+    const { useAppStore } = await import('@/store/app')
+    setActivePinia(createPinia())
+    store = useAppStore()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  /** 落一条草稿子计划；目标状态非草稿时直接改库内状态（绕过校验，仅测提交守卫） */
+  function seedPlan(status: SubPlanStatus): SubPlan {
+    const created = store.createSubPlan({
+      type: '结构开发计划',
+      name: '测试结构开发计划',
+      code: 'SUB-STR-TEST-001',
+      projectId: 'PRJ-001',
+      status: '草稿',
+      nodes: createSubPlanNodes('结构开发计划')
+    })
+    expect(created).not.toBeNull()
+    if (status !== '草稿') {
+      const idx = store.data.subPlans.findIndex((s) => s.id === created!.id)
+      store.data.subPlans[idx] = { ...store.data.subPlans[idx], status }
+    }
+    return store.subPlans.find((s) => s.id === created!.id)!
+  }
+
+  it('草稿可提交审批 → 状态审批中 + flowInstanceId 写入', () => {
+    const plan = seedPlan('草稿')
+    expect(store.submitSubPlanForApproval(plan)).toBe(true)
+    const saved = store.subPlans.find((s) => s.id === plan.id)!
+    expect(saved.status).toBe('审批中')
+    expect(saved.flowInstanceId).toBeTruthy()
+  })
+
+  it('已驳回可提交审批 → 状态审批中', () => {
+    const plan = seedPlan('已驳回')
+    expect(store.submitSubPlanForApproval(plan)).toBe(true)
+    const saved = store.subPlans.find((s) => s.id === plan.id)!
+    expect(saved.status).toBe('审批中')
+    expect(saved.flowInstanceId).toBeTruthy()
+  })
+
+  it('审批中 / 已批准 / 已发布 提交审批 → DENY 拒绝且状态不变', () => {
+    for (const status of ['审批中', '已批准', '已发布'] as SubPlanStatus[]) {
+      const plan = seedPlan(status)
+      expect(store.submitSubPlanForApproval(plan)).toBe(false)
+      expect(store.subPlans.find((s) => s.id === plan.id)!.status).toBe(status)
+    }
   })
 })

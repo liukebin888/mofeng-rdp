@@ -5201,6 +5201,10 @@ export const useAppStore = defineStore('app', () => {
     if (next.status === '已完成' && inst.defCode === 'FLOW-PRE-3') {
       finalizeProjectInitiation(inst)
     }
+    // 开发计划审批流程完成 → 回写「已批准」生效并存档（闭环：提交 → 审批 → 批准生效存档）
+    if (next.status === '已完成' && inst.defCode === 'FLOW-DEV-PLAN') {
+      finalizeDevPlanApproval(inst)
+    }
     persist()
     notify('success', next.status === '已完成' ? `${inst.title} 流程已走完` : `${inst.title} 已推进至下一节点`)
   }
@@ -6206,7 +6210,7 @@ export const useAppStore = defineStore('app', () => {
     return true
   }
 
-  /** 删除子计划（SUB-PLN）：仅草稿可删除，fail-closed */
+  /** 删除子计划（SUB-PLN）：仅草稿/已驳回可删除，fail-closed */
   function deleteSubPlan(id: string): boolean {
     const list = data.value.subPlans ?? []
     const idx = list.findIndex((s) => s.id === id)
@@ -6215,9 +6219,9 @@ export const useAppStore = defineStore('app', () => {
       return false
     }
     const target = list[idx]
-    if (target.status !== '草稿') {
-      notify('error', '仅草稿状态的子计划可删除')
-      log('DELETE', '子计划', id, { ok: false, reason: '仅草稿可删除' }, target, 'DENY')
+    if (target.status !== '草稿' && target.status !== '已驳回') {
+      notify('error', '仅草稿或已驳回状态的子计划可删除')
+      log('DELETE', '子计划', id, { ok: false, reason: '仅草稿/已驳回可删除' }, target, 'DENY')
       return false
     }
     data.value.subPlans = list.filter((s) => s.id !== id)
@@ -6225,6 +6229,97 @@ export const useAppStore = defineStore('app', () => {
     persist()
     notify('success', `子计划「${target.name}」已删除`)
     return true
+  }
+
+  /**
+   * 提交开发计划审批（SUB-PLN）：仅草稿 / 已驳回可提，fail-closed。
+   * 复用标准四步审批链 DEF-DEV-PLAN：发起 → 审核 → 并行会签 → 批准。
+   * 成功后回写 status=审批中 + flowInstanceId（关联审批流程实例，供批准后回写）。
+   */
+  function submitSubPlanForApproval(subPlan: SubPlan): boolean {
+    if (subPlan.status !== '草稿' && subPlan.status !== '已驳回') {
+      notify('error', `仅「草稿」或「已驳回」状态的开发计划可提交审批（当前：${subPlan.status}）`)
+      log('SUBMIT', '子计划审批', subPlan.id, { ok: false, reason: 'bad_status', from: subPlan.status }, undefined, 'DENY')
+      return false
+    }
+    const instId = launchFlow(
+      'DEF-DEV-PLAN',
+      `开发计划审批：${subPlan.name}`,
+      {
+        subPlanId: subPlan.id,
+        name: subPlan.name,
+        code: subPlan.code,
+        type: subPlan.type,
+        projectId: subPlan.projectId,
+        nodeCount: subPlan.nodes.length
+      },
+      undefined,
+      subPlan.projectId
+    )
+    if (!instId) {
+      notify('error', '开发计划审批流程模板不存在，无法提交')
+      log('SUBMIT', '子计划审批', subPlan.id, { ok: false, reason: 'no_flow_def' }, undefined, 'DENY')
+      return false
+    }
+    const ok = updateSubPlan(subPlan.id, { status: '审批中', flowInstanceId: instId })
+    if (!ok) return false
+    log('SUBMIT', '子计划审批', subPlan.id, { to: '审批中', flowInstanceId: instId })
+    notify('success', `开发计划「${subPlan.name}」已提交审批`)
+    return true
+  }
+
+  /**
+   * 开发计划审批通过 → 回写「已批准」（生效）并存档（ARC-001，15 年卷）。
+   * 复用 archiveProject：把项目审批记录 + 关键输出物归档为合规卷。
+   */
+  function finalizeDevPlanApproval(inst: import('@/domain/flowEngine').FlowInstance) {
+    const subPlanId = String(inst.form?.subPlanId ?? '')
+    const list = data.value.subPlans ?? []
+    const before = list.find((s) => s.id === subPlanId)
+    if (!before) {
+      log('UPDATE', '开发计划', subPlanId, { note: '审批完成但未找到开发计划' }, undefined, 'DENY')
+      notify('warning', '开发计划审批已走完，但未找到对应开发计划，未回写状态')
+      return
+    }
+    if (before.status === '已批准' || before.status === '已发布') {
+      log('UPDATE', '开发计划', subPlanId, { note: '已生效，跳过重复回写' })
+      return
+    }
+    const ok = updateSubPlan(subPlanId, { status: '已批准' })
+    if (!ok) {
+      notify('warning', '开发计划审批已走完，但未通过「已批准」校验（请确认全部节点已填计划日期）')
+      return
+    }
+    archiveProject(before.projectId, `${before.name} 开发计划合规归档卷`)
+    log('UPDATE', '开发计划', subPlanId, { to: '已批准', flowInstanceId: inst.id })
+    notify('success', `开发计划「${before.name}」已批准生效并存档`)
+  }
+
+  /**
+   * 驳回开发计划审批（SUB-PLN）：复用 rejectFlow 退回发起人，并把状态回写「已驳回」。
+   * 驳回后允许再改再提。
+   */
+  function rejectSubPlan(subPlanId: string, note = ''): boolean {
+    const list = data.value.subPlans ?? []
+    const target = list.find((s) => s.id === subPlanId)
+    if (!target) {
+      notify('error', '开发计划不存在')
+      log('REJECT', '子计划审批', subPlanId, { ok: false, reason: 'not_found' }, undefined, 'DENY')
+      return false
+    }
+    const instId = target.flowInstanceId
+    if (!instId) {
+      notify('error', '该开发计划没有关联的审批流程实例，无法驳回')
+      log('REJECT', '子计划审批', subPlanId, { ok: false, reason: 'no_flow_instance' }, undefined, 'DENY')
+      return false
+    }
+    rejectFlow(instId, note)
+    const ok = updateSubPlan(subPlanId, { status: '已驳回' })
+    if (ok) {
+      log('REJECT', '子计划审批', subPlanId, { to: '已驳回', flowInstanceId: instId })
+      notify('warning', `开发计划「${target.name}」已驳回，退回草稿可再改再提`)
+    }
+    return ok
   }
 
   /**
@@ -6652,6 +6747,8 @@ export const useAppStore = defineStore('app', () => {
     createSubPlan,
     updateSubPlan,
     deleteSubPlan,
+    submitSubPlanForApproval,
+    rejectSubPlan,
     masterPlans,
     createMasterPlan,
     updateMasterPlan,

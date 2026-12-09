@@ -1545,7 +1545,9 @@ export function buildSeed() {
       buildApprovalChain('DEF-DEL-D8', 'FLOW-DEL-8', 'DEL-008 PPAP 文件包审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['供应链', '质量中心', '工艺技术中心'] }, [{ key: 'deliverable', label: '交付物' }]),
       buildApprovalChain('DEF-DEL-D9', 'FLOW-DEL-9', 'DEL-009 追溯矩阵审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['系统', '软件', '质量中心'] }, [{ key: 'deliverable', label: '交付物' }]),
       buildApprovalChain('DEF-DEL-D10', 'FLOW-DEL-10', 'DEL-010 交付清单与签收单审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['计划物流中心', '质量中心'] }, [{ key: 'deliverable', label: '交付物' }]),
-      // ⑩ 零件号申请命名（CJQW0106 B1 附表5：发起 → 产品总监审核 → 项目号管理专员编号确认 → 标准化批准）
+      // ⑩·开发计划审批链（SUB-PLN：提交 → 审核 → 并行会签 → 批准 → 生效存档）
+      buildApprovalChain('DEF-DEV-PLAN', 'FLOW-DEV-PLAN', '开发计划审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['电子研发中心', '结构研发中心', '工艺技术中心', '质量中心'] }, [{ key: 'subPlanId', label: '开发计划' }, { key: 'name', label: '计划名称' }, { key: 'code', label: '计划编号' }, { key: 'type', label: '类型' }]),
+      // ⑪ 零件号申请命名（CJQW0106 B1 附表5：发起 → 产品总监审核 → 项目号管理专员编号确认 → 标准化批准）
       {
         id: 'DEF-PN',
         code: 'FLOW-PN',

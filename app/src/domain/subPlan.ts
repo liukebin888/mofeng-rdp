@@ -40,8 +40,12 @@ export type SubPlanKey = 'st' | 'el' | 'pr' | 'md' | 'tv' | 'op'
 /** 开发计划 key 顺序 */
 export const SUB_PLAN_KEYS: SubPlanKey[] = ['st', 'el', 'pr', 'md', 'tv', 'op']
 
-/** 开发计划状态 */
-export type SubPlanStatus = '草稿' | '已发布'
+/**
+ * 开发计划状态。
+ * 状态流：草稿 → 审批中 → 已批准（生效/存档）→ 已驳回（退回草稿，可再改再提）。
+ * 「已发布」为历史兼容态，视同「已批准」（已生效）。
+ */
+export type SubPlanStatus = '草稿' | '审批中' | '已批准' | '已驳回' | '已发布'
 
 /** 开发计划类型元信息（key / 模板前缀 / 泳道色 / 默认责任角色） */
 export interface SubPlanTypeMeta {
@@ -88,6 +92,8 @@ export interface SubPlan {
   ownerName: string
   ownerRole: string
   status: SubPlanStatus
+  /** 关联审批流程实例 id（提交审批后写入，批准后据此回写生效） */
+  flowInstanceId?: string
   nodes: PlanNode[]
   createdAt: string
   updatedAt: string
@@ -271,7 +277,7 @@ export interface SubPlanValidationResult {
  *   1. 类型必须是 6 类开发计划之一；
  *   2. 名称 / 编号非空；
  *   3. 至少 1 个节点；
- *   4. 已发布状态要求全部节点 date 已填；草稿允许 date 留空；
+ *   4. 已发布 / 已批准 状态要求全部节点 date 已填；草稿 / 审批中 / 已驳回 允许 date 留空；
  *   5. 开发计划项目专用，必须关联项目。
  */
 export function validateSubPlan(input: SubPlanInput): SubPlanValidationResult {
@@ -282,9 +288,9 @@ export function validateSubPlan(input: SubPlanInput): SubPlanValidationResult {
   if (!input.projectId || !input.projectId.trim()) errors.push('开发计划必须关联项目')
   if (!Array.isArray(input.nodes) || input.nodes.length === 0) {
     errors.push('开发计划至少需要一个节点')
-  } else if (input.status === '已发布') {
+  } else if (input.status === '已发布' || input.status === '已批准') {
     const missing = input.nodes.filter((n) => !n.date || !n.date.trim())
-    if (missing.length > 0) errors.push(`已发布开发计划存在 ${missing.length} 个节点未填写计划日期`)
+    if (missing.length > 0) errors.push(`${input.status}开发计划存在 ${missing.length} 个节点未填写计划日期`)
   }
   return { ok: errors.length === 0, errors }
 }
@@ -292,21 +298,30 @@ export function validateSubPlan(input: SubPlanInput): SubPlanValidationResult {
 /** 开发计划 KPI 汇总 */
 export interface SubPlanKpis {
   total: number
+  /** 已生效（已发布 + 已批准） */
   published: number
+  /** 审批中 */
+  pending: number
+  /** 未生效草稿（草稿 + 已驳回） */
   draft: number
   byType: Record<SubPlanType, number>
 }
 
-/** 开发计划 KPI 汇总（总数 / 已发布 / 草稿 / 各类型计数，单一权威） */
+/**
+ * 开发计划 KPI 汇总（总数 / 已生效 / 审批中 / 草稿 / 各类型计数，单一权威）。
+ * 五态映射：published = 已发布 + 已批准；pending = 审批中；draft = 草稿 + 已驳回。
+ */
 export function subPlanKpis(subPlans: SubPlan[]): SubPlanKpis {
   const byType = {} as Record<SubPlanType, number>
   for (const t of SUB_PLAN_TYPES) byType[t] = 0
   let published = 0
+  let pending = 0
   let draft = 0
   for (const s of subPlans) {
-    if (s.status === '已发布') published++
+    if (s.status === '已发布' || s.status === '已批准') published++
+    else if (s.status === '审批中') pending++
     else draft++
     if (byType[s.type] !== undefined) byType[s.type]++
   }
-  return { total: subPlans.length, published, draft, byType }
+  return { total: subPlans.length, published, pending, draft, byType }
 }
