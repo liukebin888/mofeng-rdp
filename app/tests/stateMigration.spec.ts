@@ -91,16 +91,18 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe(SEED_VERSION)
   })
 
-  it('首次迁移只变更 3 处：version / sampleReviewTemplates / DEF 就地替换', () => {
+  it('首次迁移只变更 4 处：version / sampleReviewTemplates / qualityThresholds / DEF 就地替换', () => {
     const prev = makeRemoteData()
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
-    expect(r.changed).toHaveLength(3)
+    expect(r.changed).toHaveLength(4)
     expect(r.changed).toContain('version')
     expect(r.changed).toContain('sampleReviewTemplates')
+    expect(r.changed).toContain('qualityThresholds')
     expect(r.changed).toContain(`flowDefinitions:${SAMPLE_REVIEW_TEMPLATE_DEF_ID}:replace`)
     expect(r.idempotent).toBe(false)
     expect(r.data.version).toBe('mofeng.rdp.v1.0.42')
     expect(r.data.sampleReviewTemplates).toEqual([])
+    expect(r.data.qualityThresholds).toEqual([])
   })
 
   it('幂等：二次调用 changed=[] 且 idempotent=true，data 逐字段不变', () => {
@@ -185,6 +187,27 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
     expect(r.data.sampleReviewTemplates).toBe(existing)
     expect(r.changed).not.toContain('sampleReviewTemplates')
+  })
+
+  it('缺 qualityThresholds 字段的旧 data 会补齐 [] 且 changed 包含该字段', () => {
+    const prev = makeRemoteData()
+    // makeRemoteData 未携带 qualityThresholds，模拟上一版本 state / localStorage 缓存
+    expect(Object.prototype.hasOwnProperty.call(prev, 'qualityThresholds')).toBe(false)
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.changed).toContain('qualityThresholds')
+    expect(Array.isArray(r.data.qualityThresholds)).toBe(true)
+    expect(r.data.qualityThresholds).toEqual([])
+    // 基底对象不被修改（纯函数，只在新对象上补字段）
+    expect(Object.prototype.hasOwnProperty.call(prev, 'qualityThresholds')).toBe(false)
+  })
+
+  it('已有 qualityThresholds 时原样保留（不清空既有阈值覆盖）', () => {
+    const prev = makeRemoteData()
+    const existing = [{ projectId: 'P1', thresholds: { planOnTimeRate: 88 } }]
+    prev.qualityThresholds = existing
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.data.qualityThresholds).toBe(existing)
+    expect(r.changed).not.toContain('qualityThresholds')
   })
 })
 

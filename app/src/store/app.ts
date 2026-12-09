@@ -1566,7 +1566,7 @@ export const useAppStore = defineStore('app', () => {
   const cpm = computed(() => computeCpm(projectWbs.value))
   /** 当前项目的质量阈值覆盖（未配置时返回 undefined，引擎回退 DEFAULT_QUALITY_THRESHOLDS） */
   const qualityThresholdOverrides = computed<QualityThresholds | undefined>(() => {
-    const row = data.value.qualityThresholds.find((x) => x.projectId === projectId.value)
+    const row = (data.value.qualityThresholds ?? []).find((x) => x.projectId === projectId.value)
     return row?.thresholds
   })
   const quality = computed(() => planQualityChecks(projectWbs.value, { thresholds: qualityThresholdOverrides.value }))
@@ -1592,6 +1592,11 @@ export const useAppStore = defineStore('app', () => {
     if (!reason?.trim()) {
       notify('error', '修改阈值必须填写理由（留痕必填）')
       return false
+    }
+    // 旧数据（上一版本 state / localStorage 缓存）可能缺 qualityThresholds 字段：
+    // 先补空数组并写回 data.value，确保后续 list.push 真正持久化。
+    if (!Array.isArray(data.value.qualityThresholds)) {
+      data.value.qualityThresholds = []
     }
     const list = data.value.qualityThresholds
     const row = list.find((x) => x.projectId === projectId.value)
