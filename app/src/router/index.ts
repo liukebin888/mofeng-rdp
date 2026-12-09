@@ -117,7 +117,7 @@ export const MENUS: MenuGroup[] = [
     key: 'quality', title: '质量管理', icon: 'CircleCheck', stage: 'P2–P7', role: '质量工程师 / 质量总监', cp: 'K14 C-07',
     items: [
       { path: '/quality/risk', title: '风险清单', desc: 'RPN 与红区强制策略', icon: 'Warning', comp: v('quality/RiskView') },
-      { path: '/quality/criteria', title: '评审条件定义', desc: '进入/退出准则（GAT-013）', icon: 'Notebook', comp: v('quality/CriteriaView') },
+      { path: '/quality/criteria', title: '评审管理', desc: '评审管理 + 闸门进入/退出准则（GAT-013）', icon: 'Notebook', comp: v('quality/CriteriaView') },
       { path: '/quality/coverage', title: '追溯覆盖率', desc: '安全 100% / ASPICE ≥95%', icon: 'Link', comp: v('dev/TraceView') },
       { path: '/quality/pdca', title: 'PDCA 闭环', desc: '处置与改进分离', icon: 'Refresh', comp: v('quality/PdcaView') },
       { path: '/quality/knowledge', title: '复盘与经验库', desc: '阶段复盘 + 经验打标签（C-34/C-35）', icon: 'Reading', comp: v('quality/KnowledgeView') },

@@ -91,20 +91,22 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe(SEED_VERSION)
   })
 
-  it('首次迁移只变更 5 处：version / sampleReviewTemplates / qualityThresholds / subPlans / DEF 就地替换', () => {
+  it('首次迁移只变更 6 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / DEF 就地替换', () => {
     const prev = makeRemoteData()
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
-    expect(r.changed).toHaveLength(5)
+    expect(r.changed).toHaveLength(6)
     expect(r.changed).toContain('version')
     expect(r.changed).toContain('sampleReviewTemplates')
     expect(r.changed).toContain('qualityThresholds')
     expect(r.changed).toContain('subPlans')
+    expect(r.changed).toContain('reviews')
     expect(r.changed).toContain(`flowDefinitions:${SAMPLE_REVIEW_TEMPLATE_DEF_ID}:replace`)
     expect(r.idempotent).toBe(false)
     expect(r.data.version).toBe('mofeng.rdp.v1.0.42')
     expect(r.data.sampleReviewTemplates).toEqual([])
     expect(r.data.qualityThresholds).toEqual([])
     expect(r.data.subPlans).toEqual([])
+    expect(r.data.reviews).toEqual([])
   })
 
   it('幂等：二次调用 changed=[] 且 idempotent=true，data 逐字段不变', () => {

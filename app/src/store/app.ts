@@ -226,6 +226,7 @@ import { evaluatePerformance, validatePerfScore, gradeOf, weightedTotal, summari
 import { transitionSupplier, checkAdmission, checkNomination, checkPpapComplete, SUPPLIER_STATUSES, type SupplierStatus, type SupplierEvent } from '@/domain/supplier'
 import { validateSubPlan, subPlanMetaOf, type SubPlan, type SubPlanType } from '@/domain/subPlan'
 import { validateMasterPlan, anchorNodesOf, ANCHOR_PREFIX, masterPlanKpis, type MasterPlan, type MasterPlanTemplate } from '@/domain/masterPlan'
+import { validateReview, type Review } from '@/domain/reviewManagement'
 
 const KEY = 'mofeng.rdp.state.v1'
 /** 语言偏好独立持久化（UI 偏好 ≠ 业务数据，不进入主文档乐观锁通道） */
@@ -396,6 +397,8 @@ export const useAppStore = defineStore('app', () => {
   const lightKanban = computed<KanbanBoard>(() => buildKanban(lightTasks.value))
   /** 子计划台账（7 种子计划 + 节点骨架模板，挂项目 + 关联项目主计划） */
   const subPlans = computed<SubPlan[]>(() => (data.value.subPlans ?? []) as SubPlan[])
+  /** 评审台账（五大类评审 + 完整字段集，挂项目 + 接入标准四步审批链） */
+  const reviews = computed<Review[]>(() => (data.value.reviews ?? []) as Review[])
   /** 项目主计划台账（上下级包含闭环上级实体：L1/L2/L3 关键节点 + L4 分计划专项节点） */
   const masterPlans = computed<MasterPlan[]>(() => (data.value.masterPlans ?? []) as MasterPlan[])
 
@@ -5205,6 +5208,10 @@ export const useAppStore = defineStore('app', () => {
     if (next.status === '已完成' && inst.defCode === 'FLOW-DEV-PLAN') {
       finalizeDevPlanApproval(inst)
     }
+    // 评审审批流程完成 → 回写「已批准」生效并存档（闭环：提交 → 审批 → 批准生效存档）
+    if (next.status === '已完成' && inst.defCode === 'FLOW-REVIEW') {
+      finalizeReviewApproval(inst)
+    }
     persist()
     notify('success', next.status === '已完成' ? `${inst.title} 流程已走完` : `${inst.title} 已推进至下一节点`)
   }
@@ -5570,6 +5577,15 @@ export const useAppStore = defineStore('app', () => {
       if (sp) {
         updateSubPlan(subPlanId, { status: '已驳回' })
         log('REJECT', '子计划审批', subPlanId, { to: '已驳回', flowInstanceId: inst.id })
+      }
+    }
+    // 评审审批驳回 → 回写评审状态「已驳回」（与 approveFlow 侧 finalizeReviewApproval 对称）
+    if (inst.defCode === 'FLOW-REVIEW') {
+      const reviewId = String(inst.form?.reviewId ?? '')
+      const rv = (data.value.reviews ?? []).find((r) => r.id === reviewId)
+      if (rv) {
+        updateReview(reviewId, { status: '已驳回' })
+        log('REJECT', '评审审批', reviewId, { to: '已驳回', flowInstanceId: inst.id })
       }
     }
   }
@@ -6348,6 +6364,192 @@ export const useAppStore = defineStore('app', () => {
     return true
   }
 
+  // ===========================================================================
+  // 评审管理（REV-001~005：五大类评审台账 + 标准四步审批链 + 批准生效存档）
+  // 分层铁律：校验单一权威在 reviewManagement.ts（validateReview / reviewKpis）；
+  // store 只做「实体持久化 + 审批编排 + 复用 flowEngine/approvalBinding/archiveLayer + 审计留痕」。
+  // ===========================================================================
+
+  /**
+   * 新建评审（REV）：校验 → 生成 id → 落 data.reviews → 审计。
+   * fail-closed：校验不通过不落表，返回 null。
+   */
+  function createReview(input: {
+    category: Review['category']
+    name: string
+    projectId: string
+    projectName?: string
+    reviewerName: string
+    reviewGroup?: string
+    reviewDate?: string
+    conclusion?: Review['conclusion']
+    attachments?: string[]
+    remark?: string
+    status?: Review['status']
+  }): Review | null {
+    const now = new Date().toISOString()
+    const list = data.value.reviews ?? []
+    const pid = (input.projectId || '').trim()
+    const project = pid ? data.value.projects.find((p) => p.id === pid) : undefined
+    const candidate: Review = {
+      id: `RV-${Date.now().toString(36)}-${String(list.length + 1).padStart(2, '0')}`,
+      category: input.category,
+      name: (input.name ?? '').trim(),
+      projectId: pid,
+      projectName: input.projectName || project?.name || '',
+      reviewerName: (input.reviewerName ?? '').trim(),
+      reviewGroup: (input.reviewGroup ?? '').trim(),
+      reviewDate: input.reviewDate ?? '',
+      conclusion: input.conclusion ?? '待评审',
+      attachments: Array.isArray(input.attachments) ? [...input.attachments] : [],
+      remark: input.remark ?? '',
+      status: input.status ?? '草稿',
+      createdAt: now,
+      updatedAt: now
+    }
+    const v = validateReview(candidate)
+    if (!v.ok) {
+      notify('error', v.errors[0] ?? '评审校验失败')
+      log('CREATE', '评审', candidate.id, { ok: false, errors: v.errors }, undefined, 'DENY')
+      return null
+    }
+    data.value.reviews = [...list, candidate]
+    log('CREATE', '评审', candidate.id, candidate)
+    persist()
+    notify('success', `评审「${candidate.name}」已保存草稿`)
+    return candidate
+  }
+
+  /** 更新评审（REV）：整体校验通过后落表，fail-closed */
+  function updateReview(id: string, patch: Partial<Review>): boolean {
+    const list = data.value.reviews ?? []
+    const idx = list.findIndex((r) => r.id === id)
+    if (idx < 0) {
+      notify('error', '评审不存在')
+      return false
+    }
+    const before = list[idx]
+    const candidate: Review = { ...before, ...patch, id: before.id, updatedAt: new Date().toISOString() }
+    const v = validateReview(candidate)
+    if (!v.ok) {
+      notify('error', v.errors[0] ?? '评审校验失败')
+      log('UPDATE', '评审', id, { ok: false, errors: v.errors }, before, 'DENY')
+      return false
+    }
+    const next = [...list]
+    next[idx] = candidate
+    data.value.reviews = next
+    log('UPDATE', '评审', id, candidate, before)
+    persist()
+    notify('success', `评审「${candidate.name}」已更新`)
+    return true
+  }
+
+  /** 删除评审（REV）：仅草稿/已驳回可删除，fail-closed */
+  function deleteReview(id: string): boolean {
+    const list = data.value.reviews ?? []
+    const idx = list.findIndex((r) => r.id === id)
+    if (idx < 0) {
+      notify('error', '评审不存在')
+      return false
+    }
+    const target = list[idx]
+    if (target.status !== '草稿' && target.status !== '已驳回') {
+      notify('error', '仅草稿或已驳回状态的评审可删除')
+      log('DELETE', '评审', id, { ok: false, reason: '仅草稿/已驳回可删除' }, target, 'DENY')
+      return false
+    }
+    data.value.reviews = list.filter((r) => r.id !== id)
+    log('DELETE', '评审', id, target)
+    persist()
+    notify('success', `评审「${target.name}」已删除`)
+    return true
+  }
+
+  /**
+   * 提交评审审批（REV）：仅草稿 / 已驳回可提，fail-closed。
+   * 复用标准四步审批链 DEF-REVIEW：发起 → 审核 → 并行会签 → 批准。
+   * 成功后回写 status=审批中 + flowInstanceId（关联审批流程实例，供批准后回写）。
+   */
+  function submitReviewForApproval(review: Review): boolean {
+    if (review.status !== '草稿' && review.status !== '已驳回') {
+      notify('error', `仅「草稿」或「已驳回」状态的评审可提交审批（当前：${review.status}）`)
+      log('SUBMIT', '评审审批', review.id, { ok: false, reason: 'bad_status', from: review.status }, undefined, 'DENY')
+      return false
+    }
+    const instId = launchFlow(
+      'DEF-REVIEW',
+      `评审审批：${review.name}`,
+      {
+        reviewId: review.id,
+        name: review.name,
+        category: review.category,
+        projectId: review.projectId
+      },
+      undefined,
+      review.projectId
+    )
+    if (!instId) {
+      notify('error', '评审审批流程模板不存在，无法提交')
+      log('SUBMIT', '评审审批', review.id, { ok: false, reason: 'no_flow_def' }, undefined, 'DENY')
+      return false
+    }
+    const ok = updateReview(review.id, { status: '审批中', flowInstanceId: instId })
+    if (!ok) return false
+    log('SUBMIT', '评审审批', review.id, { to: '审批中', flowInstanceId: instId })
+    notify('success', `评审「${review.name}」已提交审批`)
+    return true
+  }
+
+  /**
+   * 评审审批通过 → 回写「已批准」（生效）并存档（ARC-001，15 年卷）。
+   * 归档采用精确关联：按流程实例 id / 评审 id 过滤该评审的审批审计记录，
+   * 复用 archiveLayer 纯函数（appendRecord / archiveFromAudit）生成合规卷。
+   */
+  function finalizeReviewApproval(inst: import('@/domain/flowEngine').FlowInstance) {
+    const reviewId = String(inst.form?.reviewId ?? '')
+    const list = data.value.reviews ?? []
+    const before = list.find((r) => r.id === reviewId)
+    if (!before) {
+      log('UPDATE', '评审', reviewId, { note: '审批完成但未找到评审' }, undefined, 'DENY')
+      notify('warning', '评审审批已走完，但未找到对应评审，未回写状态')
+      return
+    }
+    if (before.status === '已批准') {
+      log('UPDATE', '评审', reviewId, { note: '已生效，跳过重复回写' })
+      return
+    }
+    const ok = updateReview(reviewId, { status: '已批准' })
+    if (!ok) {
+      notify('warning', '评审审批已走完，但未通过「已批准」校验（已批准要求评审结论非「待评审」）')
+      return
+    }
+    // 精确归档：按流程实例 id / 评审 id 关联该评审的审批审计记录
+    // （archiveProject 按 tenantId === projectId 过滤语义错误，不适用；此处复用 archiveLayer 纯函数）
+    const now = new Date().toISOString()
+    const volumeId = `AV-${before.id}-${now.slice(0, 7)}`
+    let volume: ArchiveVolume = {
+      id: volumeId,
+      name: `${before.name} 评审合规归档卷`,
+      projectId: before.projectId,
+      createdAt: now,
+      createdBy: currentUser.value.name,
+      retentionYears: DEFAULT_RETENTION_YEARS,
+      records: [],
+      manifestHash: ''
+    }
+    const approvalRows = data.value.audit.filter((r) => r.objId === inst.id || r.objId === before.id)
+    for (const row of approvalRows) {
+      volume = appendRecord(volume, archiveFromAudit(volumeId, row, '审批', undefined, currentUser.value.name, now))
+    }
+    const next = [...archiveVolumes.value, volume]
+    data.value.archiveLayer = { volumes: next }
+    log('ARCHIVE', '归档', volumeId, { reviewId: before.id, flowInstanceId: inst.id, records: volume.records.length })
+    persist()
+    log('UPDATE', '评审', reviewId, { to: '已批准', flowInstanceId: inst.id })
+    notify('success', `评审「${before.name}」已批准生效并存档`)
+  }
+
   /**
    * 新建项目主计划（MSP-002）：校验 → 生成 id → 落 data.masterPlans → 审计。
    * 主计划为上下级包含闭环的「上级」实体：L1/L2/L3 关键节点 + L4 分计划专项节点。
@@ -6775,6 +6977,11 @@ export const useAppStore = defineStore('app', () => {
     deleteSubPlan,
     submitSubPlanForApproval,
     rejectSubPlan,
+    reviews,
+    createReview,
+    updateReview,
+    deleteReview,
+    submitReviewForApproval,
     masterPlans,
     createMasterPlan,
     updateMasterPlan,

@@ -11,6 +11,7 @@
  *   ②b 缺 `qualityThresholds` 则补 `[]`（旧版本 state 未落盘该字段时兜底）；
  *   ②c 旧 `subPlans` 类型值迁移（`硬件开发计划`/`软件开发计划` → `电子开发计划`），
  *      缺失则补 `[]`；只改 `type` 字段值，其余字段逐字段原样保留（幂等）；
+ *   ②d 缺 `reviews` 则补 `[]`（旧版本 state 未落盘该字段时兜底）；
  *   ③ 按 `id` **就地替换** `flowDefinitions` 中的 `DEF-TRIAL-REVIEW`（缺失则追加）；
  *   ④ 其余所有字段（业务实体 / drafts / data.audit / 其余 35 条 def）原样保留。
  *
@@ -167,6 +168,12 @@ export function migrateSampleReviewState(
       data.subPlans = next
       changed.push('subPlans:type:migrate')
     }
+  }
+
+  // ②d reviews（缺则补空数组，已有则原样保留）
+  if (!Array.isArray(data.reviews)) {
+    data.reviews = []
+    changed.push('reviews')
   }
 
   // ③ 按 id 就地替换 DEF-TRIAL-REVIEW（缺失则追加）；其余 35 条 def 引用不变
