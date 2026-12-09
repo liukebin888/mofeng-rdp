@@ -118,7 +118,6 @@ export const MENUS: MenuGroup[] = [
     items: [
       { path: '/quality/risk', title: '风险清单', desc: 'RPN 与红区强制策略', icon: 'Warning', comp: v('quality/RiskView') },
       { path: '/quality/criteria', title: '评审条件定义', desc: '进入/退出准则（GAT-013）', icon: 'Notebook', comp: v('quality/CriteriaView') },
-      { path: '/quality/vuln', title: '漏洞台账', desc: '高危 0 方可结项（C-33）', icon: 'Lock', comp: v('quality/RiskView') },
       { path: '/quality/coverage', title: '追溯覆盖率', desc: '安全 100% / ASPICE ≥95%', icon: 'Link', comp: v('dev/TraceView') },
       { path: '/quality/pdca', title: 'PDCA 闭环', desc: '处置与改进分离', icon: 'Refresh', comp: v('quality/PdcaView') },
       { path: '/quality/knowledge', title: '复盘与经验库', desc: '阶段复盘 + 经验打标签（C-34/C-35）', icon: 'Reading', comp: v('quality/KnowledgeView') },

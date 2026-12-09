@@ -270,11 +270,10 @@ import type { RiskItem } from '@/domain/types'
 const store = useAppStore()
 const { te } = useI18n()
 
-/** 本组件被 3 个菜单复用：风险管理 / 风险台账 / 漏洞台账（风险与漏洞为两类不同对象，同域展示） */
+/** 本组件被 2 个菜单复用：风险管理 / 风险清单（漏洞台账作为同域区块内嵌展示，C-33 门禁约束仍在） */
 const tabs = [
   { path: '/issue-risk/risk', label: '风险管理' },
-  { path: '/quality/risk', label: '风险清单' },
-  { path: '/quality/vuln', label: '漏洞台账' }
+  { path: '/quality/risk', label: '风险清单' }
 ]
 const rows = computed(() => store.projectRisks.map((r) => ({ ...r })))
 const red = computed(() => store.projectRisks.filter((r) => rpn(r) >= 200))
