@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="项目台账" desc="项目全景：等级、健康度、Gate 状态、SPI/CPI、控制点阻断数（数据同源，不另存一份）">
+    <PageHeader title="项目清单" desc="项目全景：等级、健康度、Gate 状态、SPI/CPI、控制点阻断数（按立项日期每月分组，数据同源，不另存一份）">
       <template #actions><el-button size="small" @click="$router.push('/presale/apply')">立项申请</el-button></template>
     </PageHeader>
 
@@ -12,30 +12,40 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title">项目清单</div>
-      <el-table :data="rows" size="small">
-        <el-table-column prop="code" label="编码" width="130" />
-        <el-table-column prop="name" label="项目名称" min-width="180" />
-        <el-table-column prop="customer" label="客户" width="130" />
-        <el-table-column label="等级" width="70">
-          <template #default="{ row }"><span class="tag" :class="'l' + (row.level || '4').slice(1)">{{ te(row.level || '未定级') }}</span></template>
-        </el-table-column>
-        <el-table-column label="健康" width="66">
-          <template #default="{ row }"><span class="tag" :class="row.health === '绿' ? 'ok' : row.health === '红' ? 'fail' : 'cond'">{{ te(row.health) }}</span></template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="80">
-          <template #default="{ row }"><span class="tag">{{ te(row.status) }}</span></template>
-        </el-table-column>
-        <el-table-column label="预算/已发生" width="130" align="right">
-          <template #default="{ row }"><span class="num">{{ row.budget }} / {{ row.spent }}</span></template>
-        </el-table-column>
-        <el-table-column label="操作" width="180">
-          <template #default="{ row }">
-            <el-button link size="small" @click="store.setProject(row.id)">切换上下文</el-button>
-            <el-button link size="small" @click="clone(row)">复制结构</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="panel-title">项目清单（按立项日期分组 · 每月一组）</div>
+      <div v-if="!grouped.length" class="src-note">暂无项目，点击右上角「立项申请」创建第一个项目。</div>
+      <div v-for="grp in grouped" :key="grp.month" class="group-block">
+        <div class="group-head">
+          <span class="mono">{{ grp.month }}</span>
+          <span class="muted">{{ grp.items.length }} 个项目</span>
+        </div>
+        <el-table :data="grp.items" size="small">
+          <el-table-column prop="code" label="编码" width="130" />
+          <el-table-column prop="name" label="项目名称" min-width="180" />
+          <el-table-column prop="customer" label="客户" width="130" />
+          <el-table-column label="立项日期" width="110">
+            <template #default="{ row }"><span class="num">{{ row.start || '—' }}</span></template>
+          </el-table-column>
+          <el-table-column label="等级" width="70">
+            <template #default="{ row }"><span class="tag" :class="'l' + (row.level || '4').slice(1)">{{ te(row.level || '未定级') }}</span></template>
+          </el-table-column>
+          <el-table-column label="健康" width="66">
+            <template #default="{ row }"><span class="tag" :class="row.health === '绿' ? 'ok' : row.health === '红' ? 'fail' : 'cond'">{{ te(row.health) }}</span></template>
+          </el-table-column>
+          <el-table-column prop="status" label="状态" width="80">
+            <template #default="{ row }"><span class="tag">{{ te(row.status) }}</span></template>
+          </el-table-column>
+          <el-table-column label="预算/已发生" width="130" align="right">
+            <template #default="{ row }"><span class="num">{{ row.budget }} / {{ row.spent }}</span></template>
+          </el-table-column>
+          <el-table-column label="操作" width="180">
+            <template #default="{ row }">
+              <el-button link size="small" @click="store.setProject(row.id)">切换上下文</el-button>
+              <el-button link size="small" @click="clone(row)">复制结构</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
     </div>
 
     <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top: 12px">
@@ -76,6 +86,20 @@ const rows = computed(() => store.data.projects)
 const blockers = computed(() => store.cpResults.filter((c) => c.verdict === 'FAIL' && c.strength === 'L4'))
 const fails = computed(() => store.cpResults.filter((c) => c.verdict !== 'PASS').sort((a, b) => b.strength.localeCompare(a.strength)))
 
+/** 项目按立项日期（start）按月分组，每月一组，月份倒序（最近立项在前） */
+const grouped = computed(() => {
+  const map = new Map<string, typeof rows.value>()
+  for (const p of rows.value) {
+    // 立项日期 = start（YYYY-MM-DD），取 YYYY-MM 作为月份键；缺省归入「未标注月份」
+    const key = p.start ? String(p.start).slice(0, 7) : '未标注月份'
+    if (!map.has(key)) map.set(key, [])
+    map.get(key)!.push(p)
+  }
+  return Array.from(map.entries())
+    .map(([month, items]) => ({ month, items }))
+    .sort((a, b) => (a.month === '未标注月份' ? 1 : b.month === '未标注月份' ? -1 : b.month.localeCompare(a.month)))
+})
+
 /** PRJ-022：复制项目结构（WBS/Gate/交付物，业务数据 0 条） */
 function clone(row: { id: string; code: string }) {
   const newId = `${row.id}-CPY-${Date.now().toString().slice(-4)}`
@@ -88,4 +112,9 @@ function clone(row: { id: string; code: string }) {
 .failrow { display: grid; grid-template-columns: 46px 56px 60px 1fr; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px dashed #16233a; font-size: 11.5px; }
 .failrow em { font-style: normal; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nm { color: var(--text-2); }
+.group-block { margin-bottom: 16px; }
+.group-block:last-child { margin-bottom: 0; }
+.group-head { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin-bottom: 6px; border-radius: 8px; background: var(--panel-bg, #0d1b31); border: 1px solid var(--line); font-size: 13px; }
+.group-head .mono { font-weight: 600; color: #7dd3fc; }
+.group-head .muted { font-size: 12px; }
 </style>

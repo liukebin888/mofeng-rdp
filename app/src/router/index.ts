@@ -77,7 +77,7 @@ export const MENUS: MenuGroup[] = [
   {
     key: 'plan', title: '计划与进度', icon: 'Calendar', stage: 'P3', role: '项目经理', cp: 'K3 K15 K16',
     items: [
-      { path: '/plan/list', title: '项目台账', desc: '项目全景与健康度', icon: 'Grid', comp: v('plan/ProjectListView') },
+      { path: '/plan/list', title: '项目清单', desc: '项目全景与健康度', icon: 'Grid', comp: v('plan/ProjectListView') },
       { path: '/plan/wbs', title: 'WBS 与任务', desc: '四类依赖 + CPM 关键路径', icon: 'Operation', comp: v('plan/WbsView') },
       { path: '/plan/weight', title: '权重体系', desc: '加权完成率双路径复算', icon: 'ScaleToOriginal', comp: v('plan/WbsView') },
       { path: '/plan/quality', title: '质量定义', desc: '计划发布前体检 + 里程碑与关键节点（SCH-026 / PRJ-010）', icon: 'CircleCheck', comp: v('plan/QualityView') },
