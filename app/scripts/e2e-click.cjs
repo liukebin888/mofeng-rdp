@@ -98,13 +98,13 @@ async function login(page) {
   const projCards = await page.evaluate(() => [...document.querySelectorAll('.proj-card, .pcard, [class*="project"]')].length)
   ok('无演示项目卡片', projCards === 0, `项目卡片数=${projCards}`)
 
-  // ============ 链路 2：项目台账 → 立项申请入口可进入 ============
-  console.log('\n[链路2] 立项申请入口（空态创建路径）')
+  // ============ 链路 2：项目清单只读化（不可在此立项/增加/删除） ============
+  console.log('\n[链路2] 项目清单只读化（立项申请入口已移除）')
   const applyBtn = await page.evaluate(() => {
     const b = [...document.querySelectorAll('button')].find((x) => /立项申请/.test(x.innerText))
     return !!b
   })
-  ok('存在「立项申请」按钮（空态创建入口）', applyBtn)
+  ok('不存在「立项申请」按钮（只读化，入口已移除）', !applyBtn)
 
   // ============ 链路 3：研发阶段流程 + 审批链结构（不依赖项目数据） ============
   console.log('\n[链路3] 研发阶段流程与审批链结构')
