@@ -15,7 +15,7 @@
  * 红线：
  *   - 纯函数、零 DOM、零 vue/pinia（ARC-001）；
  *   - 上下级包含关系判定逻辑单一权威，禁止调用方自造；
- *   - 7 个子计划泳道 key 与 subPlan.ts.SUB_PLAN_KEYS 一致（st/hw/sw/tv/pr/md/op）。
+ *   - 6 类开发计划泳道 key 与 subPlan.ts.SUB_PLAN_KEYS 一致（st/el/pr/md/tv/op）。
  */
 
 import type { PlanNode } from './fourLevelPlan'
@@ -133,7 +133,7 @@ export function isAnchorNode(node: PlanNode): boolean {
  * 下→上：主计划各泳道投影（MSP-005 单一权威）。
  *
  * 把「已创建子计划」的真实节点投影到主计划对应泳道：
- *   - 泳道顺序 = SUB_PLAN_KEYS（st/hw/sw/tv/pr/md/op）；
+ *   - 泳道顺序 = SUB_PLAN_KEYS（st/el/pr/md/tv/op）；
  *   - 每个泳道取该项目下、对应类型子计划的节点（排除主计划注入的锚点，锚点已由主计划关键节点承载）；
  *   - 未创建对应子计划 → 泳道 nodes 为空（视图据此显示空 + 引导）。
  *
@@ -168,9 +168,9 @@ export interface MasterPlanKpis {
   milestones: number
   /** L1 里程碑已完成数（有 actualDate） */
   milestonesDone: number
-  /** 已创建子计划泳道数（0~7） */
+  /** 已创建开发计划泳道数（0~6） */
   subPlansSynced: number
-  /** 子计划泳道总数（恒 7） */
+  /** 开发计划泳道总数（恒 6） */
   subPlansTotal: number
 }
 

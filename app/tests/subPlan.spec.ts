@@ -1,6 +1,6 @@
 /**
- * 子计划领域引擎独立 QA 用例（SUB-PLN）
- * 覆盖：7 类型模板齐全 / 节点骨架非空 / validateSubPlan fail-closed / createSubPlanNodes 深拷贝 / subPlanKpis
+ * 开发计划领域引擎独立 QA 用例（SUB-PLN）
+ * 覆盖：6 类模板齐全 / 节点骨架非空 / validateSubPlan fail-closed / createSubPlanNodes 深拷贝 / subPlanKpis
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -22,7 +22,7 @@ import {
 function makeInput(overrides: Partial<SubPlanInput> = {}): SubPlanInput {
   return {
     type: '结构开发计划',
-    name: '组合开关结构开发子计划',
+    name: '组合开关结构开发计划',
     code: 'SUB-STR-001',
     projectId: 'PRJ-001',
     status: '草稿',
@@ -31,7 +31,7 @@ function makeInput(overrides: Partial<SubPlanInput> = {}): SubPlanInput {
   }
 }
 
-/** 构造一条完整子计划（供 KPI 汇总） */
+/** 构造一条完整开发计划（供 KPI 汇总） */
 function makeSubPlan(type: SubPlanType, status: SubPlanStatus): SubPlan {
   const meta = subPlanMetaOf(type)!
   return {
@@ -39,7 +39,7 @@ function makeSubPlan(type: SubPlanType, status: SubPlanStatus): SubPlan {
     projectId: 'PRJ-001',
     projectName: '演示项目',
     type,
-    name: `${type}子计划`,
+    name: type,
     code: `SUB-${meta.key.toUpperCase()}-001`,
     ownerName: '',
     ownerRole: meta.ownerRole,
@@ -50,37 +50,35 @@ function makeSubPlan(type: SubPlanType, status: SubPlanStatus): SubPlan {
   }
 }
 
-describe('子计划：7 类型与元信息', () => {
-  it('7 种子计划类型文案一字不差', () => {
+describe('开发计划：6 类与元信息', () => {
+  it('6 类开发计划文案一字不差', () => {
     expect(SUB_PLAN_TYPES).toEqual([
       '结构开发计划',
-      '硬件开发计划',
-      '软件开发计划',
-      '测试验证计划',
+      '电子开发计划',
       '过程开发计划',
       '模具开发计划',
+      '测试验证计划',
       '外购外协件开发计划'
     ])
   })
 
-  it('key 顺序为 st/hw/sw/tv/pr/md/op', () => {
-    expect(SUB_PLAN_KEYS).toEqual(['st', 'hw', 'sw', 'tv', 'pr', 'md', 'op'])
+  it('key 顺序为 st/el/pr/md/tv/op', () => {
+    expect(SUB_PLAN_KEYS).toEqual(['st', 'el', 'pr', 'md', 'tv', 'op'])
   })
 
-  it('模板前缀复用 L4 专项（模具/外购外协件独立）', () => {
+  it('模板前缀正确（电子取 PLT-ELC-，模具/外购外协件独立）', () => {
     expect(subPlanMetaOf('结构开发计划')?.templatePrefix).toBe('PLT-STR-')
-    expect(subPlanMetaOf('硬件开发计划')?.templatePrefix).toBe('PLT-HDW-')
-    expect(subPlanMetaOf('软件开发计划')?.templatePrefix).toBe('PLT-SW-')
-    expect(subPlanMetaOf('测试验证计划')?.templatePrefix).toBe('PLT-TST-')
+    expect(subPlanMetaOf('电子开发计划')?.templatePrefix).toBe('PLT-ELC-')
     expect(subPlanMetaOf('过程开发计划')?.templatePrefix).toBe('PLT-PRC-')
     expect(subPlanMetaOf('模具开发计划')?.templatePrefix).toBe('PLT-MLD-')
+    expect(subPlanMetaOf('测试验证计划')?.templatePrefix).toBe('PLT-TST-')
     expect(subPlanMetaOf('外购外协件开发计划')?.templatePrefix).toBe('PLT-PUR-')
   })
 })
 
-describe('子计划：7 套节点骨架模板', () => {
+describe('开发计划：6 套节点骨架模板', () => {
   it('模板齐全：每种类型都有模板', () => {
-    expect(SUB_PLAN_TEMPLATES).toHaveLength(7)
+    expect(SUB_PLAN_TEMPLATES).toHaveLength(6)
     for (const t of SUB_PLAN_TYPES) {
       expect(subPlanTemplateOf(t)).not.toBeNull()
     }
@@ -108,9 +106,9 @@ describe('子计划：7 套节点骨架模板', () => {
   })
 })
 
-describe('子计划：createSubPlanNodes 深拷贝', () => {
+describe('开发计划：createSubPlanNodes 深拷贝', () => {
   it('返回新对象且 date/ownerName 留空', () => {
-    const nodes = createSubPlanNodes('软件开发计划')
+    const nodes = createSubPlanNodes('电子开发计划')
     expect(nodes.length).toBeGreaterThan(0)
     for (const n of nodes) {
       expect(n.date).toBe('')
@@ -119,8 +117,8 @@ describe('子计划：createSubPlanNodes 深拷贝', () => {
   })
 
   it('修改拷贝不污染模板骨架', () => {
-    const tpl = subPlanTemplateOf('软件开发计划')!
-    const copy = createSubPlanNodes('软件开发计划')
+    const tpl = subPlanTemplateOf('电子开发计划')!
+    const copy = createSubPlanNodes('电子开发计划')
     expect(copy[0]).not.toBe(tpl.nodes[0])
     copy[0].date = '2099-01-01'
     copy[0].ownerName = '张三'
@@ -135,7 +133,7 @@ describe('子计划：createSubPlanNodes 深拷贝', () => {
   })
 })
 
-describe('子计划：validateSubPlan fail-closed', () => {
+describe('开发计划：validateSubPlan fail-closed', () => {
   it('草稿可留空日期 → 通过', () => {
     expect(validateSubPlan(makeInput()).ok).toBe(true)
   })
@@ -166,23 +164,23 @@ describe('子计划：validateSubPlan fail-closed', () => {
   })
 
   it('已发布且全部节点日期已填 → 通过', () => {
-    const nodes = createSubPlanNodes('软件开发计划').map((n) => ({ ...n, date: '2026-12-31' }))
-    expect(validateSubPlan(makeInput({ type: '软件开发计划', status: '已发布', nodes })).ok).toBe(true)
+    const nodes = createSubPlanNodes('电子开发计划').map((n) => ({ ...n, date: '2026-12-31' }))
+    expect(validateSubPlan(makeInput({ type: '电子开发计划', status: '已发布', nodes })).ok).toBe(true)
   })
 })
 
-describe('子计划：subPlanKpis 汇总', () => {
+describe('开发计划：subPlanKpis 汇总', () => {
   it('总数/已发布/草稿/各类型计数正确', () => {
     const k = subPlanKpis([
       makeSubPlan('结构开发计划', '草稿'),
-      makeSubPlan('软件开发计划', '已发布'),
-      makeSubPlan('软件开发计划', '草稿')
+      makeSubPlan('电子开发计划', '已发布'),
+      makeSubPlan('电子开发计划', '草稿')
     ])
     expect(k.total).toBe(3)
     expect(k.published).toBe(1)
     expect(k.draft).toBe(2)
     expect(k.byType['结构开发计划']).toBe(1)
-    expect(k.byType['软件开发计划']).toBe(2)
+    expect(k.byType['电子开发计划']).toBe(2)
     expect(k.byType['模具开发计划']).toBe(0)
   })
 

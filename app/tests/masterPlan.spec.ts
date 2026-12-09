@@ -142,7 +142,7 @@ describe('anchorNodesOf（上→下锚点注入，MSP-004）', () => {
 
   it('各分计划锚点一致（锚点为全局关键节点）', () => {
     const a = anchorNodesOf(makeMasterPlan(), 'st')
-    const b = anchorNodesOf(makeMasterPlan(), 'hw')
+    const b = anchorNodesOf(makeMasterPlan(), 'el')
     expect(a.map((n) => n.id)).toEqual(b.map((n) => n.id))
   })
 
@@ -153,10 +153,10 @@ describe('anchorNodesOf（上→下锚点注入，MSP-004）', () => {
 })
 
 describe('masterPlanLaneProjection（下→上泳道投影，MSP-005）', () => {
-  it('返回 7 个泳道（顺序 st/hw/sw/tv/pr/md/op）', () => {
+  it('返回 6 个泳道（顺序 st/el/pr/md/tv/op）', () => {
     const lanes = masterPlanLaneProjection([])
-    expect(lanes.length).toBe(7)
-    expect(lanes.map((l) => l.key)).toEqual(['st', 'hw', 'sw', 'tv', 'pr', 'md', 'op'])
+    expect(lanes.length).toBe(6)
+    expect(lanes.map((l) => l.key)).toEqual(['st', 'el', 'pr', 'md', 'tv', 'op'])
   })
 
   it('未创建子计划 → 泳道节点为空', () => {
@@ -176,19 +176,19 @@ describe('masterPlanLaneProjection（下→上泳道投影，MSP-005）', () => 
 
   it('hasSubPlanOfType 正确判定', () => {
     expect(hasSubPlanOfType([makeSubPlan('结构开发计划')], 'st')).toBe(true)
-    expect(hasSubPlanOfType([makeSubPlan('结构开发计划')], 'hw')).toBe(false)
+    expect(hasSubPlanOfType([makeSubPlan('结构开发计划')], 'el')).toBe(false)
   })
 })
 
 describe('masterPlanKpis（MSP-006）', () => {
   it('正确统计关键节点/里程碑/子计划承接数', () => {
     const mp = makeMasterPlan()
-    const subs = [makeSubPlan('结构开发计划'), makeSubPlan('硬件开发计划')]
+    const subs = [makeSubPlan('结构开发计划'), makeSubPlan('电子开发计划')]
     const k = masterPlanKpis(mp, subs)
     expect(k.keyNodes).toBe(4)
     expect(k.milestones).toBe(2)
     expect(k.subPlansSynced).toBe(2)
-    expect(k.subPlansTotal).toBe(7)
+    expect(k.subPlansTotal).toBe(6)
   })
 })
 

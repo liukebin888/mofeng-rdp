@@ -91,18 +91,20 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe(SEED_VERSION)
   })
 
-  it('首次迁移只变更 4 处：version / sampleReviewTemplates / qualityThresholds / DEF 就地替换', () => {
+  it('首次迁移只变更 5 处：version / sampleReviewTemplates / qualityThresholds / subPlans / DEF 就地替换', () => {
     const prev = makeRemoteData()
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
-    expect(r.changed).toHaveLength(4)
+    expect(r.changed).toHaveLength(5)
     expect(r.changed).toContain('version')
     expect(r.changed).toContain('sampleReviewTemplates')
     expect(r.changed).toContain('qualityThresholds')
+    expect(r.changed).toContain('subPlans')
     expect(r.changed).toContain(`flowDefinitions:${SAMPLE_REVIEW_TEMPLATE_DEF_ID}:replace`)
     expect(r.idempotent).toBe(false)
     expect(r.data.version).toBe('mofeng.rdp.v1.0.42')
     expect(r.data.sampleReviewTemplates).toEqual([])
     expect(r.data.qualityThresholds).toEqual([])
+    expect(r.data.subPlans).toEqual([])
   })
 
   it('幂等：二次调用 changed=[] 且 idempotent=true，data 逐字段不变', () => {
@@ -208,6 +210,53 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
     expect(r.data.qualityThresholds).toBe(existing)
     expect(r.changed).not.toContain('qualityThresholds')
+  })
+
+  it('旧 subPlans 的硬件/软件类型迁移为电子，其余字段保留，入参不被修改', () => {
+    const prev = makeRemoteData()
+    const hw = { id: 'SP-1', projectId: 'P1', projectName: '演示项目', type: '硬件开发计划', name: '硬件计划', code: 'SUB-HW-1', nodes: [] }
+    const sw = { id: 'SP-2', projectId: 'P1', projectName: '演示项目', type: '软件开发计划', name: '软件计划', code: 'SUB-SW-1', nodes: [] }
+    const st = { id: 'SP-3', projectId: 'P1', projectName: '演示项目', type: '结构开发计划', name: '结构计划', code: 'SUB-ST-1', nodes: [] }
+    prev.subPlans = [hw, sw, st]
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.changed).toContain('subPlans:type:migrate')
+    const subs = r.data.subPlans as Array<Record<string, unknown>>
+    expect(subs[0].type).toBe('电子开发计划')
+    expect(subs[1].type).toBe('电子开发计划')
+    expect(subs[2].type).toBe('结构开发计划')
+    expect(subs[0].name).toBe('硬件计划')
+    expect(subs[1].code).toBe('SUB-SW-1')
+    expect((prev.subPlans as Array<Record<string, unknown>>)[0].type).toBe('硬件开发计划')
+    expect((prev.subPlans as Array<Record<string, unknown>>)[1].type).toBe('软件开发计划')
+  })
+
+  it('subPlans 迁移幂等：二次调用不再变更，数组引用保持不变', () => {
+    const prev = makeRemoteData()
+    prev.subPlans = [{ id: 'SP-1', type: '硬件开发计划' }, { id: 'SP-2', type: '电子开发计划' }]
+    const first = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    const second = migrateSampleReviewState(first.data, twoStageDef(), SEED_VERSION)
+    expect(first.changed).toContain('subPlans:type:migrate')
+    expect(second.changed).not.toContain('subPlans:type:migrate')
+    expect(second.data.subPlans).toBe(first.data.subPlans)
+  })
+
+  it('缺 subPlans 字段的旧 data 会补齐 [] 且 changed 包含 subPlans', () => {
+    const prev = makeRemoteData()
+    expect(Object.prototype.hasOwnProperty.call(prev, 'subPlans')).toBe(false)
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.changed).toContain('subPlans')
+    expect(Array.isArray(r.data.subPlans)).toBe(true)
+    expect(r.data.subPlans).toEqual([])
+    expect(Object.prototype.hasOwnProperty.call(prev, 'subPlans')).toBe(false)
+  })
+
+  it('已有 subPlans 且无需迁移时原样保留（不 push migrate）', () => {
+    const prev = makeRemoteData()
+    const existing = [{ id: 'SP-1', type: '电子开发计划' }, { id: 'SP-2', type: '结构开发计划' }]
+    prev.subPlans = existing
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.data.subPlans).toBe(existing)
+    expect(r.changed).not.toContain('subPlans:type:migrate')
   })
 })
 

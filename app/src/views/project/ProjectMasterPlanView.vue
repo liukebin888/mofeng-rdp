@@ -1,6 +1,6 @@
 <template>
   <div class="mp-view">
-    <PageHeader title="项目主计划" desc="上下级包含闭环：主计划（上级）各泳道显示子计划（下级）关键节点；子计划自动承接主计划关键节点作为约束锚点。">
+    <PageHeader title="项目主计划" desc="上下级包含闭环：主计划（上级）各泳道显示开发计划（下级）关键节点；开发计划自动承接主计划关键节点作为约束锚点。">
       <template #actions>
         <el-button size="small" @click="$router.push('/plan/wbs')">查看 WBS 与任务</el-button>
         <el-button size="small" type="primary" @click="onNew">新建</el-button>
@@ -30,7 +30,7 @@
       <div class="empty-title">尚未创建项目主计划</div>
       <div class="empty-desc">
         项目主计划是魔程化解的「上级」计划，承载 L1 里程碑、L2 闸门、L3 控制活动；
-        7 个子计划（结构/硬件/软件/测试验证/过程/模具/外购外协件）作为「下级」自动承接主计划关键节点。
+        6 类开发计划（结构/电子/过程/模具/测试验证/外购外协件）作为「下级」自动承接主计划关键节点。
         请先选择模板新建主计划。
       </div>
       <el-button type="primary" @click="onNew">新建项目主计划</el-button>
@@ -45,7 +45,7 @@
           <div class="kpi"><div class="kpi-num">{{ kpis.keyNodes }}</div><div class="kpi-label">关键节点（L1+L2+L3）</div></div>
           <div class="kpi"><div class="kpi-num">{{ kpis.milestones }}</div><div class="kpi-label">里程碑（L1）</div></div>
           <div class="kpi"><div class="kpi-num">{{ kpis.milestonesDone }}/{{ kpis.milestones }}</div><div class="kpi-label">里程碑已达成</div></div>
-          <div class="kpi"><div class="kpi-num">{{ kpis.subPlansSynced }}/{{ kpis.subPlansTotal }}</div><div class="kpi-label">子计划已承接</div></div>
+          <div class="kpi"><div class="kpi-num">{{ kpis.subPlansSynced }}/{{ kpis.subPlansTotal }}</div><div class="kpi-label">开发计划已承接</div></div>
         </div>
         <div class="mp-meta">
           <span>项目：{{ masterPlan.projectName }}</span>
@@ -54,11 +54,11 @@
         </div>
       </div>
 
-      <!-- 上下级包含闭环：8 泳道统一时间轴 -->
+      <!-- 上下级包含闭环：7 泳道统一时间轴 -->
       <div class="panel" style="margin-top: 16px">
         <div class="panel-title">
-          上下级包含闭环（8 泳道）
-          <span class="hint">主计划泳道显示各子计划关键节点；子计划自动承接主计划关键节点作为锚点</span>
+          上下级包含闭环（7 泳道）
+          <span class="hint">主计划泳道显示各开发计划关键节点；开发计划自动承接主计划关键节点作为锚点</span>
         </div>
 
         <div class="lane-list">
@@ -78,7 +78,7 @@
             </div>
           </div>
 
-          <!-- 泳道 2~8：7 个子计划泳道（显示已创建子计划真实节点） -->
+          <!-- 泳道 2~7：6 类开发计划泳道（显示已创建开发计划真实节点） -->
           <div v-for="lane in laneProjection" :key="lane.key" class="lane-row" :style="{ '--hue': lane.hue }">
             <div class="lane-name">
               <span class="dot" :style="{ background: lane.hue }" />
@@ -93,7 +93,7 @@
                 </span>
               </template>
               <span v-else class="lane-empty">
-                未创建「{{ lane.name }}」子计划
+                未创建「{{ lane.name }}」开发计划
                 <a @click="goCreateSubPlan">去创建 →</a>
               </span>
             </div>
@@ -101,9 +101,9 @@
         </div>
       </div>
 
-      <!-- 子计划台账 -->
+      <!-- 开发计划台账 -->
       <div class="panel" style="margin-top: 16px">
-        <div class="panel-title">子计划台账（下级，自动承接主计划锚点）</div>
+        <div class="panel-title">开发计划台账（下级，自动承接主计划锚点）</div>
         <el-table :data="projectSubPlans" size="small" style="width: 100%">
           <el-table-column label="类型" min-width="140"><template #default="{ row }">{{ row.type }}</template></el-table-column>
           <el-table-column label="名称" min-width="180"><template #default="{ row }">{{ row.name }}</template></el-table-column>
@@ -111,7 +111,7 @@
           <el-table-column label="节点数" width="90"><template #default="{ row }">{{ row.nodes.length }}</template></el-table-column>
           <el-table-column label="含主计划锚点" width="120"><template #default="{ row }">{{ anchorCount(row) }} 个</template></el-table-column>
         </el-table>
-        <div v-if="!projectSubPlans.length" class="empty-desc" style="padding: 12px 0">暂无子计划，请到「计划与进度 → 子计划」新建（新建时自动注入主计划关键节点锚点）。</div>
+        <div v-if="!projectSubPlans.length" class="empty-desc" style="padding: 12px 0">暂无开发计划，请到「研发过程 → 开发计划」新建（新建时自动注入主计划关键节点锚点）。</div>
       </div>
     </template>
   </div>
@@ -145,11 +145,11 @@ const keyNodes = computed(() => (masterPlan.value ? masterKeyNodes(masterPlan.va
 // KPI
 const kpis = computed(() => {
   const mp = masterPlan.value
-  if (!mp) return { keyNodes: 0, milestones: 0, milestonesDone: 0, subPlansSynced: 0, subPlansTotal: 7 }
+  if (!mp) return { keyNodes: 0, milestones: 0, milestonesDone: 0, subPlansSynced: 0, subPlansTotal: 6 }
   return store.masterPlanKpisOf(mp)
 })
 
-// 7 个子计划泳道投影（下→上：显示已创建子计划真实节点）
+// 6 类开发计划泳道投影（下→上：显示已创建开发计划真实节点）
 const laneProjection = computed(() => masterPlanLaneProjection(projectSubPlans.value))
 
 const tplName = computed(() => (masterPlan.value ? templateOf(masterPlan.value.template)?.name ?? masterPlan.value.template : ''))
@@ -172,7 +172,7 @@ function onEdit() {
 }
 
 function goCreateSubPlan() {
-  router.push('/plan/sub-plan')
+  router.push('/dev/development-plan')
 }
 </script>
 

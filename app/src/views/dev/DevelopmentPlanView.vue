@@ -1,17 +1,17 @@
 <template>
   <div>
-    <PageHeader title="子计划" desc="7 种子计划（结构/硬件/软件/测试验证/过程/模具/外购外协件）+ 节点骨架模板：新建子计划自动加载节点骨架，用户仅填时间/负责人，挂项目并关联项目主计划">
+    <PageHeader title="开发计划" desc="六大开发计划（结构/电子/过程/模具/测试验证/外购外协件）+ 节点骨架模板：新建开发计划自动加载节点骨架，用户仅填时间/负责人，挂项目并关联项目主计划">
       <template #actions>
-        <el-button type="primary" size="small" @click="openCreate">新增子计划</el-button>
+        <el-button type="primary" size="small" @click="openCreate">新增开发计划</el-button>
       </template>
     </PageHeader>
 
     <!-- 顶部 KPI：总数 / 已发布 / 草稿 / 类型覆盖 -->
     <div class="grid grid-4" style="margin-bottom: 12px">
-      <KpiCard label="子计划总数" :value="kpis.total" unit="个" />
+      <KpiCard label="开发计划总数" :value="kpis.total" unit="个" />
       <KpiCard label="已发布" :value="kpis.published" unit="个" :zone="kpis.published ? 'ok' : ''" />
       <KpiCard label="草稿" :value="kpis.draft" unit="个" :zone="kpis.draft ? 'cond' : ''" />
-      <KpiCard label="类型覆盖" :value="`${coveredTypes}/7`" sub="7 种子计划类型" :zone="coveredTypes === 7 ? 'ok' : ''" />
+      <KpiCard label="类型覆盖" :value="`${coveredTypes}/6`" sub="6 类开发计划" :zone="coveredTypes === 6 ? 'ok' : ''" />
     </div>
 
     <!-- 按类型计数 -->
@@ -27,9 +27,9 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title">子计划列表</div>
+      <div class="panel-title">开发计划列表</div>
       <div v-if="!store.subPlans.length" class="note">
-        尚无子计划。点击「新增子计划」选择类型后，系统将自动加载该类型的节点骨架模板，您只需填写时间与负责人。
+        尚无开发计划。点击「新增开发计划」选择类型后，系统将自动加载该类型的节点骨架模板，您只需填写时间与负责人。
       </div>
       <el-table v-else :data="store.subPlans" size="small" row-key="id">
         <el-table-column type="expand">
@@ -90,12 +90,12 @@
       </el-table>
     </div>
 
-    <!-- 新增/编辑子计划共用对话框 -->
+    <!-- 新增/编辑开发计划共用对话框 -->
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="860px" :close-on-click-modal="false" append-to-body>
       <el-form label-width="96px" size="small">
         <el-row :gutter="12">
           <el-col :span="12">
-            <el-form-item label="子计划类型" required>
+            <el-form-item label="开发计划类型" required>
               <el-select v-model="form.type" style="width: 100%" @change="onTypeChange">
                 <el-option v-for="t in SUB_PLAN_TYPES" :key="t" :label="t" :value="t" />
               </el-select>
@@ -111,12 +111,12 @@
         </el-row>
         <el-row :gutter="12">
           <el-col :span="12">
-            <el-form-item label="子计划名称" required>
-              <el-input v-model="form.name" placeholder="如：组合开关结构开发子计划" />
+            <el-form-item label="开发计划名称" required>
+              <el-input v-model="form.name" placeholder="如：组合开关结构开发计划" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="子计划编号" required>
+            <el-form-item label="开发计划编号" required>
               <el-input v-model="form.code" placeholder="如：SUB-STR-2026-001" />
             </el-form-item>
           </el-col>
@@ -124,7 +124,7 @@
         <el-row :gutter="12">
           <el-col :span="12">
             <el-form-item label="负责人">
-              <el-input v-model="form.ownerName" placeholder="子计划负责人姓名" />
+              <el-input v-model="form.ownerName" placeholder="开发计划负责人姓名" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -198,7 +198,7 @@ const typeMeta = computed(() => SUB_PLAN_TYPE_META)
 
 const dialogVisible = ref(false)
 const editingId = ref<string | null>(null)
-const dialogTitle = computed(() => (editingId.value ? '编辑子计划' : '新增子计划'))
+const dialogTitle = computed(() => (editingId.value ? '编辑开发计划' : '新增开发计划'))
 
 interface SubPlanForm {
   type: SubPlanType

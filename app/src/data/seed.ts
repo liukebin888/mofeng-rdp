@@ -1128,7 +1128,7 @@ export function buildSeed() {
     sampleReviews: [] as SampleReview[],
     /** 样件评审模板（评审 + 审批 两段式单一数据源，空白模板：不预置演示数据） */
     sampleReviewTemplates: [] as SampleReviewTemplate[],
-    /** 子计划（计划与进度：7 种子计划 + 节点骨架模板；通用平台不预置演示数据，由用户新建） */
+    /** 开发计划（研发过程：6 类开发计划 + 节点骨架模板；通用平台不预置演示数据，由用户新建） */
     subPlans: [] as SubPlan[],
     /** 项目主计划（上下级包含闭环上级实体；空白模板：由用户新建后落库，含 L1/L2/L3 关键节点 + L4 分计划专项节点） */
     masterPlans: [] as MasterPlan[],

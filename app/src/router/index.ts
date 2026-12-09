@@ -85,14 +85,14 @@ export const MENUS: MenuGroup[] = [
       { path: '/plan/resource', title: '资源负荷', desc: '负荷率 >110% 冲突', icon: 'UserFilled', comp: v('plan/ResourceView') },
       { path: '/plan/change', title: '计划变更', desc: '双轨计划与变更留痕', icon: 'Refresh', comp: v('plan/ChangeView') },
       { path: '/plan/alert', title: '计划告警', desc: '四段式时点告警 S1~S4 巡检', icon: 'Bell', comp: v('plan/PlanAlertView') },
-      { path: '/plan/interface', title: '界面（接口）计划', desc: '跨项目四要素接口 + 延误下游标红', icon: 'Connection', comp: v('plan/InterfacePlanView') },
-      { path: '/plan/sub-plan', title: '子计划', desc: '7 种子计划（结构/硬件/软件/测试验证/过程/模具/外购外协件）+ 节点骨架模板', icon: 'Files', comp: v('plan/SubPlanView') }
+      { path: '/plan/interface', title: '界面（接口）计划', desc: '跨项目四要素接口 + 延误下游标红', icon: 'Connection', comp: v('plan/InterfacePlanView') }
     ]
   },
   {
     key: 'dev', title: '研发过程', icon: 'Cpu', stage: 'P4', role: '系统工程师 / 设计', cp: 'K4 K5 K6 K7',
     items: [
       { path: '/dev/part-number-apply', title: '零件号申请命名', desc: '附表5 零件号申请命名表：表一~四 + 型号自动生成 + 查重 + 审批流转', icon: 'EditPen', comp: v('dev/PartNumberApplyView') },
+      { path: '/dev/development-plan', title: '开发计划', desc: '六大开发计划（结构/电子/过程/模具/测试验证/外购外协件）+ 节点骨架模板', icon: 'Calendar', comp: v('dev/DevelopmentPlanView') },
       { path: '/dev/requirements', title: '需求条目库', desc: '六类多态 + 版本化', icon: 'Collection', comp: v('dev/RequirementsView') },
       { path: '/dev/grading', title: '分级判定', desc: '13 行真值表查表留痕', icon: 'Histogram', comp: v('dev/GradingView') },
       { path: '/dev/trace', title: '追溯与覆盖率', desc: '闭包 ≤6 跳 + 四类断链', icon: 'Link', comp: v('dev/TraceView') },

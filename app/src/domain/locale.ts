@@ -117,6 +117,7 @@ export const zhCN: Dict = {
   'menu.item./plan/change': '计划变更',
   'menu.item./basic/product-code': '产品型号编制',
   'menu.item./dev/part-number-apply': '零件号申请命名',
+  'menu.item./dev/development-plan': '开发计划',
   'menu.item./dev/requirements': '需求条目库',
   'menu.item./dev/grading': '分级判定',
   'menu.item./dev/trace': '追溯与覆盖率',
@@ -180,7 +181,6 @@ export const zhCN: Dict = {
   'menu.item./ai/assist': '智能辅助工作台',
   'menu.item./plan/alert': '计划告警',
   'menu.item./plan/interface': '界面（接口）计划',
-  'menu.item./plan/sub-plan': '子计划',
   'menu.item./quality/report': '质量评估统计报告',
   'menu.item./quality/nonconformity': '不符合项追踪表',
   'menu.item./flow/apqp': '流程管理（APQP）',
@@ -201,6 +201,7 @@ export const zhCN: Dict = {
   'menu.desc./doc/library': '文档库与版本（四态状态机 + 受控发布）',
   'menu.desc./doc/mdr': 'MDR / TDR 齐套（齐套率作 Gate 判据）',
   'menu.desc./doc/signoff': '会签工作台（并行会签、否决整体退回）',
+  'menu.desc./dev/development-plan': '六大开发计划（结构/电子/过程/模具/测试验证/外购外协件）+ 节点骨架模板',
 
   // —— 统一工作流单据（WF-001：新增/保存/关闭/提交）——
   'wf.btn.new': '新增',
@@ -365,6 +366,7 @@ export const enUS: Dict = {
   'menu.item./plan/change': 'Plan Change',
   'menu.item./basic/product-code': 'Product Code',
   'menu.item./dev/part-number-apply': 'Part Number Apply',
+  'menu.item./dev/development-plan': 'Development Plan',
   'menu.item./dev/requirements': 'Requirements Library',
   'menu.item./dev/grading': 'Grading',
   'menu.item./dev/trace': 'Traceability & Coverage',
@@ -428,7 +430,6 @@ export const enUS: Dict = {
   'menu.item./ai/assist': 'AI Assistance Workbench',
   'menu.item./plan/alert': 'Plan Alerts',
   'menu.item./plan/interface': 'Interface Plan',
-  'menu.item./plan/sub-plan': 'Sub Plan',
   'menu.item./quality/report': 'Quality Assessment Report',
   'menu.item./quality/nonconformity': 'Nonconformity Tracker',
   'menu.item./flow/apqp': 'APQP Process',
@@ -449,6 +450,7 @@ export const enUS: Dict = {
   'menu.desc./doc/library': 'Document library & versioning (four-state lifecycle + controlled release)',
   'menu.desc./doc/mdr': 'MDR / TDR completeness (completeness rate as gate criterion)',
   'menu.desc./doc/signoff': 'Sign-off workbench (parallel countersign, veto full return)',
+  'menu.desc./dev/development-plan': 'Six development plans (Structure / Electronics / Process / Tooling / Test & Validation / Purchased & Outsourced) + node skeleton templates',
 
   'wf.btn.new': 'New',
   'wf.btn.save': 'Save',
