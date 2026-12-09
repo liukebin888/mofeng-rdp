@@ -194,6 +194,27 @@ describe('评审管理：审批流程 store 编排（提交/驳回/批准存档�
     expect(saved.flowInstanceId).toBeTruthy()
   })
 
+  it('结论=待评审 提交审批 → DENY 拒绝且状态不变、无流程实例产生', () => {
+    const review = seedReview('草稿', '待评审')
+    const beforeFlowCount = store.data.flowInstances.length
+    expect(store.submitReviewForApproval(review)).toBe(false)
+    const after = store.reviews.find((r) => r.id === review.id)!
+    expect(after.status).toBe('草稿')
+    expect(after.flowInstanceId).toBeUndefined()
+    expect(store.data.flowInstances.length).toBe(beforeFlowCount)
+  })
+
+  it('结论改为「通过」后提交 → 正常进入审批中', () => {
+    const review = seedReview('草稿', '待评审')
+    expect(store.submitReviewForApproval(review)).toBe(false)
+    // 补全结论后再提：应正常进入审批中
+    const ok = store.updateReview(review.id, { conclusion: '通过' })
+    expect(ok).toBe(true)
+    const updated = store.reviews.find((r) => r.id === review.id)!
+    expect(store.submitReviewForApproval(updated)).toBe(true)
+    expect(store.reviews.find((r) => r.id === review.id)!.status).toBe('审批中')
+  })
+
   it('审批中 / 已批准 提交审批 → DENY 拒绝且状态不变', () => {
     for (const status of ['审批中', '已批准'] as ReviewStatus[]) {
       const review = seedReview(status)

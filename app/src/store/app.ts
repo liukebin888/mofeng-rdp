@@ -6477,6 +6477,13 @@ export const useAppStore = defineStore('app', () => {
       log('SUBMIT', '评审审批', review.id, { ok: false, reason: 'bad_status', from: review.status }, undefined, 'DENY')
       return false
     }
+    // 与 validateReview 规则#6 语义对齐：「待评审=尚未定论」，不得送审（否则批准环节会因
+    // 「已批准 + 待评审」fail-closed 而卡死在审批中）。守卫收敛在 store 层单一权威。
+    if (review.conclusion === '待评审') {
+      notify('error', '评审结论为「待评审」，尚未定论，不得提交审批')
+      log('SUBMIT', '评审审批', review.id, { ok: false, reason: 'conclusion_pending' }, undefined, 'DENY')
+      return false
+    }
     const instId = launchFlow(
       'DEF-REVIEW',
       `评审审批：${review.name}`,

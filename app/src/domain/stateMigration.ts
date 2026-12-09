@@ -103,7 +103,7 @@ export function assertTwoStageReviewDef(def: FlowDefinition): void {
 }
 
 /**
- * 幂等合并式迁移：以远程 data 为基底，仅补/换 5 处增量字段，其余原样保留。
+ * 幂等合并式迁移：以远程 data 为基底，仅补/换 6 处增量字段，其余原样保留。
  *
  * @param prevData 远程 `data` 对象（作为基底，不修改）
  * @param newDef   改造后的 `DEF-TRIAL-REVIEW`（两段式，version 2）
