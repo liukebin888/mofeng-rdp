@@ -80,6 +80,17 @@
           </el-table-column>
         </el-table>
       </div>
+      <el-pagination
+        v-if="store.data.projects.length"
+        v-model:current-page="currentPage"
+        v-model:page-size="pageSize"
+        :page-sizes="[20, 30, 50]"
+        :total="store.data.projects.length"
+        layout="total, sizes, prev, pager, next"
+        small
+        background
+        style="margin-top: 12px; justify-content: flex-end"
+      />
     </div>
 
     <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top: 12px">
@@ -107,31 +118,61 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineComponent, h } from 'vue'
+import { computed, defineComponent, h, ref, watch } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { GATE_TEMPLATES } from '@/domain/gate'
 import { computeProjectDashboard, type MonthlyPoint } from '@/domain/projectDashboard'
+import type { Project } from '@/domain/types'
 
 const store = useAppStore()
 const { te } = useI18n()
-const rows = computed(() => store.data.projects)
 const blockers = computed(() => store.cpResults.filter((c) => c.verdict === 'FAIL' && c.strength === 'L4'))
 const fails = computed(() => store.cpResults.filter((c) => c.verdict !== 'PASS').sort((a, b) => b.strength.localeCompare(a.strength)))
 
-/** 项目按立项日期（start）按月分组，每月一组，月份倒序（最近立项在前） */
+/** 项目清单分页：每页条数可选 20/30/50，默认 20 */
+const pageSize = ref(20)
+const currentPage = ref(1)
+
+/** 按立项日期 start 倒序（YYYY-MM-DD 字典序即时间序），空 start 排最后 */
+function byStartDesc(list: Project[]): Project[] {
+  return [...list].sort((a, b) => {
+    const sa = String(a.start ?? '')
+    const sb = String(b.start ?? '')
+    if (!sa && !sb) return 0
+    if (!sa) return 1
+    if (!sb) return -1
+    return sb.localeCompare(sa)
+  })
+}
+
+/** 全部项目按立项时间倒序（全局有序列表，作为分页切片的数据源） */
+const sortedProjects = computed(() => byStartDesc(store.data.projects))
+
+/** 当前页项目切片（跨月份组，先全局倒序再切片） */
+const pagedProjects = computed(() => {
+  const from = (currentPage.value - 1) * pageSize.value
+  return sortedProjects.value.slice(from, from + pageSize.value)
+})
+
+/** 每页条数变化时回到第 1 页，避免 currentPage 越界 */
+watch(pageSize, () => {
+  currentPage.value = 1
+})
+
+/** 当前页项目按立项日期（start）按月分组，每月一组，月份倒序（最近立项在前）；组内按 start 倒序 */
 const grouped = computed(() => {
-  const map = new Map<string, typeof rows.value>()
-  for (const p of rows.value) {
+  const map = new Map<string, Project[]>()
+  for (const p of pagedProjects.value) {
     // 立项日期 = start（YYYY-MM-DD），取 YYYY-MM 作为月份键；缺省归入「未标注月份」
     const key = p.start ? String(p.start).slice(0, 7) : '未标注月份'
     if (!map.has(key)) map.set(key, [])
     map.get(key)!.push(p)
   }
   return Array.from(map.entries())
-    .map(([month, items]) => ({ month, items }))
+    .map(([month, items]) => ({ month, items: byStartDesc(items) }))
     .sort((a, b) => (a.month === '未标注月份' ? 1 : b.month === '未标注月份' ? -1 : b.month.localeCompare(a.month)))
 })
 
