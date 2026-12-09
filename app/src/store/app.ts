@@ -1340,7 +1340,7 @@ export const useAppStore = defineStore('app', () => {
     { id: 'R1', name: '项目进度报表', group: '进度', metricIds: ['M1'], source: 'plan' },
     { id: 'R2', name: '成本挣值报表', group: '成本', metricIds: ['M2', 'M3'], source: 'evm' },
     { id: 'R3', name: '资源负荷报表', group: '资源', metricIds: ['M4'], source: 'resource' },
-    { id: 'R4', name: '风险台账报表', group: '风险', metricIds: ['M5'], source: 'risk' },
+    { id: 'R4', name: '风险清单报表', group: '风险', metricIds: ['M5'], source: 'risk' },
     { id: 'R5', name: '质量缺陷报表', group: '质量', metricIds: ['M1'], source: 'plan' },
     { id: 'R6', name: '组合视图报表', group: '组合', metricIds: ['M1'], source: 'portfolio' }
   ])

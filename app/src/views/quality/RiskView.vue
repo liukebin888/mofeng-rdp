@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="风险台账" desc="四要素齐全方可登记（C-13）；RPN = S×O×D，≥200 红区强制量化与策略（C-14）；关闭须评估残余风险并按级别签署（C-15）" />
+    <PageHeader title="风险清单" desc="四要素齐全方可登记（C-13）；RPN = S×O×D，≥200 红区强制量化与策略（C-14）；关闭须评估残余风险并按级别签署（C-15）" />
 
     <SemanticTabs :tabs="tabs" />
 
@@ -273,7 +273,7 @@ const { te } = useI18n()
 /** 本组件被 3 个菜单复用：风险管理 / 风险台账 / 漏洞台账（风险与漏洞为两类不同对象，同域展示） */
 const tabs = [
   { path: '/issue-risk/risk', label: '风险管理' },
-  { path: '/quality/risk', label: '风险台账' },
+  { path: '/quality/risk', label: '风险清单' },
   { path: '/quality/vuln', label: '漏洞台账' }
 ]
 const rows = computed(() => store.projectRisks.map((r) => ({ ...r })))
