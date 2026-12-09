@@ -5381,17 +5381,17 @@ export const useAppStore = defineStore('app', () => {
     const project = data.value.projects.find((p) => p.id === projectId)
     if (!project) {
       notify('error', '结项失败：项目不存在')
-      log('UPDATE', '项目', projectId, { status: '已归档' }, undefined, 'DENY')
+      log('UPDATE', '项目', projectId, { reason: 'not_found' }, undefined, 'DENY')
       return false
     }
     if (project.status !== '进行中') {
       notify('error', `结项失败：项目状态为「${project.status}」，仅「进行中」项目可结项`)
-      log('UPDATE', '项目', projectId, { status: project.status }, undefined, 'DENY')
+      log('UPDATE', '项目', projectId, { reason: 'bad_status', from: project.status }, undefined, 'DENY')
       return false
     }
     if (!project.planFrozen) {
       notify('error', '结项失败：主计划未冻结（PRJ-014 guard 不满足），请先冻结计划')
-      log('UPDATE', '项目', projectId, { status: '已归档', planFrozen: false }, undefined, 'DENY')
+      log('UPDATE', '项目', projectId, { reason: 'plan_not_frozen' }, undefined, 'DENY')
       return false
     }
     const archivedAt = new Date().toISOString()

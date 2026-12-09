@@ -92,7 +92,7 @@ describe('项目结项 store 编排（closeProject）', () => {
     expect(store.toast?.type).toBe('success')
   })
 
-  it('planFrozen=false 拒绝结项，状态不变且不写 archivedAt', async () => {
+  it('planFrozen=false 拒绝结项，状态不变且不写 archivedAt，留 reason=plan_not_frozen DENY 审计', async () => {
     const store = await freshStore()
     const p = proj({ status: '进行中', planFrozen: false })
     store.data.projects = [...store.data.projects, p]
@@ -102,27 +102,41 @@ describe('项目结项 store 编排（closeProject）', () => {
     const saved = store.data.projects.find((x) => x.id === p.id)!
     expect(saved.status).toBe('进行中')
     expect(saved.archivedAt).toBeUndefined()
+
+    const audit = store.data.audit[store.data.audit.length - 1]
+    expect(audit.action).toBe('UPDATE')
+    expect(audit.objType).toBe('项目')
+    expect(audit.result).toBe('DENY')
+    expect(audit.after).toMatchObject({ reason: 'plan_not_frozen' })
   })
 
-  it('已归档项目拒绝重复结项', async () => {
+  it('已归档项目拒绝重复结项，留 reason=bad_status DENY 审计', async () => {
     const store = await freshStore()
     const p = proj({ status: '已归档', planFrozen: true, archivedAt: '2026-01-01T00:00:00.000Z' })
     store.data.projects = [...store.data.projects, p]
 
     expect(store.closeProject(p.id)).toBe(false)
     expect(store.data.projects.find((x) => x.id === p.id)!.status).toBe('已归档')
+
+    const audit = store.data.audit[store.data.audit.length - 1]
+    expect(audit.result).toBe('DENY')
+    expect(audit.after).toMatchObject({ reason: 'bad_status', from: '已归档' })
   })
 
-  it('策划中项目拒绝结项', async () => {
+  it('策划中项目拒绝结项，留 reason=bad_status DENY 审计', async () => {
     const store = await freshStore()
     const p = proj({ status: '策划中', planFrozen: true })
     store.data.projects = [...store.data.projects, p]
 
     expect(store.closeProject(p.id)).toBe(false)
     expect(store.data.projects.find((x) => x.id === p.id)!.status).toBe('策划中')
+
+    const audit = store.data.audit[store.data.audit.length - 1]
+    expect(audit.result).toBe('DENY')
+    expect(audit.after).toMatchObject({ reason: 'bad_status', from: '策划中' })
   })
 
-  it('项目不存在拒绝结项并留 DENY 审计', async () => {
+  it('项目不存在拒绝结项并留 reason=not_found DENY 审计', async () => {
     const store = await freshStore()
     const before = store.data.audit.length
 
@@ -131,5 +145,6 @@ describe('项目结项 store 编排（closeProject）', () => {
     const audit = store.data.audit[store.data.audit.length - 1]
     expect(store.data.audit.length).toBeGreaterThan(before)
     expect(audit.result).toBe('DENY')
+    expect(audit.after).toMatchObject({ reason: 'not_found' })
   })
 })
