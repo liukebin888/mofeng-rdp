@@ -122,7 +122,8 @@ export const MENUS: MenuGroup[] = [
       { path: '/quality/pdca', title: 'PDCA 闭环', desc: '处置与改进分离', icon: 'Refresh', comp: v('quality/PdcaView') },
       { path: '/quality/knowledge', title: '复盘与经验库', desc: '阶段复盘 + 经验打标签（C-34/C-35）', icon: 'Reading', comp: v('quality/KnowledgeView') },
       { path: '/quality/report', title: '质量评估统计报告', desc: 'A-SPICE PQSR：周度质量趋势 R/Y/G/N（CAEA-E-PQSR-A2）', icon: 'DataAnalysis', comp: v('quality/QualityReportView') },
-      { path: '/quality/nonconformity', title: '不符合项追踪表', desc: 'A-SPICE NTTT：不符合项四态追踪（CAEA-E-NTTT-A0）', icon: 'DocumentRemove', comp: v('quality/NonconformityView') }
+      { path: '/quality/nonconformity', title: '不符合项追踪表', desc: 'A-SPICE NTTT：不符合项四态追踪（CAEA-E-NTTT-A0）', icon: 'DocumentRemove', comp: v('quality/NonconformityView') },
+      { path: '/quality/incident', title: '重大质量事故', desc: '事故报告→应急响应→8D根因→纠正预防→审批放行（重大一级）', icon: 'Warning', comp: v('quality/IncidentView') }
     ]
   },
   {

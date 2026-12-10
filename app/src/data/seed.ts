@@ -99,6 +99,7 @@ import type { SampleReviewTemplate } from '@/domain/sampleReviewTemplate'
 import type { SubPlan } from '@/domain/subPlan'
 import type { MasterPlan } from '@/domain/masterPlan'
 import type { Review } from '@/domain/reviewManagement'
+import type { QualityIncident } from '@/domain/incident'
 import type { MeetingNotice, MeetingMinutes, MeetingNoticeTemplate, MeetingMinutesTemplate } from '@/domain/meetingDoc'
 
 export const SEED_VERSION = 'mofeng.rdp.v1.0.42'
@@ -1143,6 +1144,8 @@ export function buildSeed() {
     subPlans: [] as SubPlan[],
     /** 评审台账（质量管理：五大类评审 + 完整字段集；通用平台不预置演示数据，由用户新建） */
     reviews: [] as Review[],
+    /** 重大质量事故台账（质量管理：重大一级，事故报告→应急响应→8D根因→纠正预防→审批放行；通用平台不预置演示数据，由用户新建） */
+    incidents: [] as QualityIncident[],
     /** 项目主计划（上下级包含闭环上级实体；空白模板：由用户新建后落库，含 L1/L2/L3 关键节点 + L4 分计划专项节点） */
     masterPlans: [] as MasterPlan[],
     otsAttachments,
@@ -1567,6 +1570,8 @@ export function buildSeed() {
       buildApprovalChain('DEF-DEV-PLAN', 'FLOW-DEV-PLAN', '开发计划审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['电子研发中心', '结构研发中心', '工艺技术中心', '质量中心'] }, [{ key: 'subPlanId', label: '开发计划' }, { key: 'name', label: '计划名称' }, { key: 'code', label: '计划编号' }, { key: 'type', label: '类型' }]),
       // ⑩b·评审审批链（REV：提交 → 审核 → 并行会签 → 批准 → 生效存档）
       buildApprovalChain('DEF-REVIEW', 'FLOW-REVIEW', '评审审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['电子研发中心', '结构研发中心', '工艺技术中心', '质量中心'] }, [{ key: 'reviewId', label: '评审' }, { key: 'name', label: '评审名称' }, { key: 'category', label: '评审大类' }]),
+      // ⑩c·重大质量事故审批链（INC：纠正预防 → 提交 → 审核 → 并行会签 → 批准 → 审批放行关闭存档）
+      buildApprovalChain('DEF-INCIDENT', 'FLOW-INCIDENT', '重大质量事故审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['电子研发中心', '结构研发中心', '工艺技术中心', '质量中心'] }, [{ key: 'incidentId', label: '重大质量事故' }, { key: 'title', label: '事故标题' }, { key: 'code', label: '事故编号' }]),
       // ⑪ 零件号申请命名（CJQW0106 B1 附表5：发起 → 产品总监审核 → 项目号管理专员编号确认 → 标准化批准）
       {
         id: 'DEF-PN',
