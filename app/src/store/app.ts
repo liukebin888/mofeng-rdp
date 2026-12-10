@@ -2996,10 +2996,15 @@ export const useAppStore = defineStore('app', () => {
     return m ? noticeFieldsFromMeeting(m) : null
   }
 
-  /** 关联会议自动带入纪要字段（视图选择会议后填充表单） */
+  /** 关联会议自动带入纪要字段（视图选择会议后填充表单）。
+   *  m.resolutions 存决议条目 id，此处按 id 查 ResolutionItem.content 转为可读文本带入。 */
   function minutesFromMeeting(meetingId: string): Omit<MeetingMinutesInput, 'meetingId'> | null {
     const m = data.value.meetings.find((x) => x.id === meetingId)
-    return m ? minutesFieldsFromMeeting(m) : null
+    if (!m) return null
+    const texts = (m.resolutions ?? [])
+      .map((id) => data.value.resolutions.find((r) => r.id === id)?.content ?? '')
+      .filter((t) => t.trim())
+    return minutesFieldsFromMeeting(m, texts)
   }
 
   function addNoticeTemplate(input: { name: string; content: string }): boolean {

@@ -188,12 +188,13 @@ export function renderNoticeTemplate(tpl: string, values: Record<string, string>
   })
 }
 
-/** 会议信息自动带入通知字段（关联已有会议） */
+/** 会议信息自动带入通知字段（关联已有会议）。
+ *  注意：MeetingItem 无「地点」字段，地点由用户填写（留空）；「阶段」不是「地点」，不得误填。 */
 export function noticeFieldsFromMeeting(m: MeetingItem): Omit<MeetingNoticeInput, 'meetingId'> {
   return {
     title: m.title,
     date: m.date,
-    location: m.stage ?? '',
+    location: '',
     host: m.host,
     attendees: [...m.attendees],
     agenda: m.agenda,
@@ -201,16 +202,20 @@ export function noticeFieldsFromMeeting(m: MeetingItem): Omit<MeetingNoticeInput
   }
 }
 
-/** 会议信息自动带入纪要字段（关联已有会议） */
-export function minutesFieldsFromMeeting(m: MeetingItem): Omit<MeetingMinutesInput, 'meetingId'> {
+/** 会议信息自动带入纪要字段（关联已有会议）。
+ *  注意：m.resolutions 存的是决议条目 id（非可读文本），可读内容须由 store 层按 id 查 ResolutionItem.content 后传入。 */
+export function minutesFieldsFromMeeting(
+  m: MeetingItem,
+  resolutionTexts?: string[]
+): Omit<MeetingMinutesInput, 'meetingId'> {
   return {
     title: m.title,
     date: m.date,
-    location: m.stage ?? '',
+    location: '',
     host: m.host,
     attendees: [...m.attendees],
     agenda: m.agenda,
-    resolutions: [...m.resolutions],
+    resolutions: resolutionTexts ?? [],
     todos: [],
     nextMeeting: ''
   }

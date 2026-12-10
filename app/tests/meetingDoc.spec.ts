@@ -130,18 +130,24 @@ describe('占位符渲染', () => {
 })
 
 describe('关联会议自动带入', () => {
-  it('通知字段从会议带入（名称/时间/主持人/参会人/议题）', () => {
+  it('通知字段从会议带入（名称/时间/主持人/参会人/议题；地点无源留空）', () => {
     const f = noticeFieldsFromMeeting(mkMeeting())
     expect(f.title).toBe('Gate3 评审会')
     expect(f.date).toBe('2026-11-03')
+    expect(f.location).toBe('')
     expect(f.host).toBe('陈志远')
     expect(f.attendees).toEqual(['林静', '冯磊'])
     expect(f.agenda).toBe('评审 Gate3 交付物')
   })
-  it('纪要字段从会议带入并继承决议条目', () => {
-    const f = minutesFieldsFromMeeting(mkMeeting())
-    expect(f.resolutions).toEqual(['RS1'])
+  it('纪要字段从会议带入，决议事项为传入的可读文本（非条目 id）', () => {
+    const f = minutesFieldsFromMeeting(mkMeeting(), ['通过样件评审', '补齐 DV 报告'])
+    expect(f.resolutions).toEqual(['通过样件评审', '补齐 DV 报告'])
     expect(f.title).toBe('Gate3 评审会')
+    expect(f.location).toBe('')
+  })
+  it('纪要未传入决议文本时决议为空数组', () => {
+    const f = minutesFieldsFromMeeting(mkMeeting())
+    expect(f.resolutions).toEqual([])
   })
 })
 
