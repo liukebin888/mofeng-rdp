@@ -1,12 +1,12 @@
 {
   "artifact": "isolated gates 4/5/6 recheck",
-  "generatedAt": "2026-12-10T11:28:40.023Z",
+  "generatedAt": "2026-12-10T11:38:16.029Z",
   "verdict": "PASS_ISOLATED_GATES_4_5_6",
   "fatal": null,
   "isolation": {
-    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902071649（系统临时目录，非 git 工作区）",
-    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902071649\\data",
-    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902071649\\gate-dist",
+    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902647217（系统临时目录，非 git 工作区）",
+    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902647217\\data",
+    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902647217\\gate-dist",
     "backendPort": 8788,
     "previewPort": 5181,
     "injectedBase": "http://127.0.0.1:8788",
@@ -14,7 +14,7 @@
   },
   "frontendInjection": {
     "injectedBase": "http://127.0.0.1:8788",
-    "assetPath": "assets/index-CMewlceU.js",
+    "assetPath": "assets/index-SEEcWHQB.js",
     "bytes": 1850332,
     "backend8788Count": 1,
     "node8787Count": 0,

@@ -4,7 +4,7 @@
       <template #actions>
         <template v-if="mainTab === 'resolution'">
           <el-button size="small" type="primary" @click="openMeeting">新建会议</el-button>
-          <el-button size="small" plain @click="openResolution">新增决议</el-button>
+          <el-button size="small" plain @click="openNoticeFromResolution">新增通知</el-button>
         </template>
         <template v-else>
           <el-button size="small" plain @click="openNoticeTemplate()">新建模板</el-button>
@@ -40,7 +40,7 @@
                 <ResolutionRow :resolution="resolutionById(rid)" />
               </div>
             </div>
-            <div v-else class="dim" style="margin-top: 4px">— 暂无决议，点击「新增决议」并选择本会议 —</div>
+            <div v-else class="dim" style="margin-top: 4px">— 暂无决议 —</div>
           </div>
         </div>
       </el-tab-pane>
@@ -270,6 +270,13 @@ function submitResolution() {
   if (store.addResolution(resolutionForm.meetingId, { content: resolutionForm.content, owner: resolutionForm.owner, due: resolutionForm.due })) {
     resolutionDialog.value = false
   }
+}
+
+/** 「会议与决议」tab 的「新增通知」：切到通知 tab 并弹出新建通知单据（决议台账/功能保留在会议 tab） */
+function openNoticeFromResolution() {
+  mainTab.value = 'notice'
+  noticeTab.value = 'doc'
+  openNotice()
 }
 
 // 决议行组件：展示条目 + 转任务/关闭动作（COM-007/008）
