@@ -99,6 +99,7 @@ import type { SampleReviewTemplate } from '@/domain/sampleReviewTemplate'
 import type { SubPlan } from '@/domain/subPlan'
 import type { MasterPlan } from '@/domain/masterPlan'
 import type { Review } from '@/domain/reviewManagement'
+import type { MeetingNotice, MeetingMinutes, MeetingNoticeTemplate, MeetingMinutesTemplate } from '@/domain/meetingDoc'
 
 export const SEED_VERSION = 'mofeng.rdp.v1.0.42'
 const TENANT = 'T-1001'
@@ -704,6 +705,15 @@ export function buildSeed() {
 
   const supervises: SuperviseItem[] = []
 
+  // —— 会议通知 / 会议纪要（模板库 + 单据，空白模板：不预置演示数据）——
+  const meetingNotices: MeetingNotice[] = []
+
+  const meetingMinutes: MeetingMinutes[] = []
+
+  const meetingNoticeTemplates: MeetingNoticeTemplate[] = []
+
+  const meetingMinutesTemplates: MeetingMinutesTemplate[] = []
+
   // —— PFM 组合与投资域（ROI 收益计划 / 决策留痕 / What-if 场景）——
   const investments: ProjectInvestment[] = []
 
@@ -1152,6 +1162,11 @@ export function buildSeed() {
     meetings,
     resolutions,
     supervises,
+    /** 会议通知 / 会议纪要（模板库 + 单据，空白模板：不预置演示数据，由用户新建） */
+    meetingNotices,
+    meetingMinutes,
+    meetingNoticeTemplates,
+    meetingMinutesTemplates,
     investments,
     /** 质量阈值按项目覆盖（未配置的项目回退到引擎默认值，见 DEFAULT_QUALITY_THRESHOLDS） */
     qualityThresholds: [] as { projectId: string; thresholds: QualityThresholds }[],

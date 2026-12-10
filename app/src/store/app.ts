@@ -163,6 +163,34 @@ import {
   type ResolutionInput,
   type SuperviseActionType
 } from '@/domain/collabEngine'
+import {
+  DEFAULT_NOTICE_TEMPLATE_CONTENT,
+  MINUTES_STATUSES,
+  NOTICE_STATUSES,
+  minutesFieldsFromMeeting,
+  minutesKpis,
+  nextMinutesCode,
+  nextMinutesTemplateCode,
+  nextNoticeCode,
+  nextNoticeTemplateCode,
+  noticeFieldsFromMeeting,
+  noticeKpis,
+  noticeTemplateValues,
+  renderMinutesContent,
+  renderNoticeTemplate,
+  validateMeetingMinutes,
+  validateMeetingNotice,
+  validateMinutesTemplate,
+  validateNoticeTemplate,
+  type MeetingMinutes,
+  type MeetingMinutesInput,
+  type MeetingMinutesTemplate,
+  type MeetingNotice,
+  type MeetingNoticeInput,
+  type MeetingNoticeTemplate,
+  type MinutesStatus,
+  type NoticeStatus
+} from '@/domain/meetingDoc'
 import { decisionComplete } from '@/domain/portfolio'
 import { roiOf, validateCurrency, type CurrencyAmount } from '@/domain/portfolioFinance'
 import { applyAdjustments, canMerge, diffScenarios, mergeScenario, removeScenario } from '@/domain/whatif'
@@ -1449,6 +1477,11 @@ export const useAppStore = defineStore('app', () => {
   const projectMeetings = computed(() => (data.value.meetings ?? []).filter((m) => m.projectId === projectId.value))
   const projectResolutions = computed(() => (data.value.resolutions ?? []).filter((r) => r.projectId === projectId.value))
   const projectSupervises = computed(() => (data.value.supervises ?? []).filter((s) => s.projectId === projectId.value))
+  /** 会议通知 / 会议纪要（模板库 + 单据，空白模板：不预置演示数据） */
+  const meetingNotices = computed<MeetingNotice[]>(() => (data.value.meetingNotices ?? []).filter((n) => n.projectId === projectId.value))
+  const meetingMinutes = computed<MeetingMinutes[]>(() => (data.value.meetingMinutes ?? []).filter((n) => n.projectId === projectId.value))
+  const meetingNoticeTemplates = computed<MeetingNoticeTemplate[]>(() => (data.value.meetingNoticeTemplates ?? []).filter((t) => t.projectId === projectId.value))
+  const meetingMinutesTemplates = computed<MeetingMinutesTemplate[]>(() => (data.value.meetingMinutesTemplates ?? []).filter((t) => t.projectId === projectId.value))
   const projectInvestments = computed(() => data.value.investments.filter((i) => i.projectId === projectId.value))
   const calendars = computed<CalendarDef[]>(() => (data.value.calendars ?? []) as CalendarDef[])
 
@@ -2952,6 +2985,258 @@ export const useAppStore = defineStore('app', () => {
     Object.assign(s, item)
     log('ADVANCE', '督办', superviseId, { action, status: item.status })
     notify('success', `督办 ${s.code} 已推进至「${item.status}」${item.escalated ? '（超期已升级）' : ''}`)
+    return true
+  }
+
+  // —— 会议通知 / 会议纪要（模板库 + 单据，协同沟通域扩展；不接审批流）——
+
+  /** 关联会议自动带入通知字段（视图选择会议后填充表单） */
+  function noticeFromMeeting(meetingId: string): Omit<MeetingNoticeInput, 'meetingId'> | null {
+    const m = data.value.meetings.find((x) => x.id === meetingId)
+    return m ? noticeFieldsFromMeeting(m) : null
+  }
+
+  /** 关联会议自动带入纪要字段（视图选择会议后填充表单） */
+  function minutesFromMeeting(meetingId: string): Omit<MeetingMinutesInput, 'meetingId'> | null {
+    const m = data.value.meetings.find((x) => x.id === meetingId)
+    return m ? minutesFieldsFromMeeting(m) : null
+  }
+
+  function addNoticeTemplate(input: { name: string; content: string }): boolean {
+    const errors = validateNoticeTemplate(input)
+    if (errors.length) {
+      notify('error', `通知模板保存被拒：${errors.join('；')}`)
+      return false
+    }
+    if (!Array.isArray(data.value.meetingNoticeTemplates)) data.value.meetingNoticeTemplates = []
+    const id = 'NTPL' + (data.value.meetingNoticeTemplates.length + 1)
+    const code = nextNoticeTemplateCode(data.value.meetingNoticeTemplates, projectId.value)
+    data.value.meetingNoticeTemplates.push({ id, projectId: projectId.value, code, name: input.name.trim(), content: input.content, createdAt: todayStr() })
+    log('CREATE', '通知模板', id, { code, name: input.name })
+    notify('success', `通知模板 ${code} 已创建`)
+    return true
+  }
+
+  function updateNoticeTemplate(id: string, input: { name: string; content: string }): boolean {
+    const t = data.value.meetingNoticeTemplates.find((x) => x.id === id)
+    if (!t) { notify('error', '通知模板不存在'); return false }
+    const errors = validateNoticeTemplate(input)
+    if (errors.length) {
+      notify('error', `通知模板保存被拒：${errors.join('；')}`)
+      return false
+    }
+    t.name = input.name.trim()
+    t.content = input.content
+    log('UPDATE', '通知模板', id, { name: t.name })
+    notify('success', `通知模板 ${t.code} 已更新`)
+    return true
+  }
+
+  function removeNoticeTemplate(id: string): boolean {
+    const idx = data.value.meetingNoticeTemplates.findIndex((x) => x.id === id)
+    if (idx < 0) { notify('error', '通知模板不存在'); return false }
+    const [t] = data.value.meetingNoticeTemplates.splice(idx, 1)
+    log('DELETE', '通知模板', id, undefined, { code: t.code })
+    notify('success', `通知模板 ${t.code} 已删除`)
+    return true
+  }
+
+  function addMinutesTemplate(input: { name: string; sections: string }): boolean {
+    const errors = validateMinutesTemplate(input)
+    if (errors.length) {
+      notify('error', `纪要模板保存被拒：${errors.join('；')}`)
+      return false
+    }
+    if (!Array.isArray(data.value.meetingMinutesTemplates)) data.value.meetingMinutesTemplates = []
+    const id = 'MTPL' + (data.value.meetingMinutesTemplates.length + 1)
+    const code = nextMinutesTemplateCode(data.value.meetingMinutesTemplates, projectId.value)
+    data.value.meetingMinutesTemplates.push({ id, projectId: projectId.value, code, name: input.name.trim(), sections: input.sections, createdAt: todayStr() })
+    log('CREATE', '纪要模板', id, { code, name: input.name })
+    notify('success', `纪要模板 ${code} 已创建`)
+    return true
+  }
+
+  function updateMinutesTemplate(id: string, input: { name: string; sections: string }): boolean {
+    const t = data.value.meetingMinutesTemplates.find((x) => x.id === id)
+    if (!t) { notify('error', '纪要模板不存在'); return false }
+    const errors = validateMinutesTemplate(input)
+    if (errors.length) {
+      notify('error', `纪要模板保存被拒：${errors.join('；')}`)
+      return false
+    }
+    t.name = input.name.trim()
+    t.sections = input.sections
+    log('UPDATE', '纪要模板', id, { name: t.name })
+    notify('success', `纪要模板 ${t.code} 已更新`)
+    return true
+  }
+
+  function removeMinutesTemplate(id: string): boolean {
+    const idx = data.value.meetingMinutesTemplates.findIndex((x) => x.id === id)
+    if (idx < 0) { notify('error', '纪要模板不存在'); return false }
+    const [t] = data.value.meetingMinutesTemplates.splice(idx, 1)
+    log('DELETE', '纪要模板', id, undefined, { code: t.code })
+    notify('success', `纪要模板 ${t.code} 已删除`)
+    return true
+  }
+
+  function addMeetingNotice(input: MeetingNoticeInput, templateId?: string): boolean {
+    const errors = validateMeetingNotice(input)
+    if (errors.length) {
+      notify('error', `会议通知保存被拒：${errors.join('；')}`)
+      return false
+    }
+    if (!Array.isArray(data.value.meetingNotices)) data.value.meetingNotices = []
+    const id = 'NT' + (data.value.meetingNotices.length + 1)
+    const code = nextNoticeCode(data.value.meetingNotices, projectId.value)
+    const tpl = templateId ? data.value.meetingNoticeTemplates.find((t) => t.id === templateId) : undefined
+    const content = renderNoticeTemplate(tpl?.content ?? DEFAULT_NOTICE_TEMPLATE_CONTENT, noticeTemplateValues(input))
+    data.value.meetingNotices.push({
+      id,
+      projectId: projectId.value,
+      code,
+      templateId: tpl?.id,
+      meetingId: input.meetingId,
+      title: input.title.trim(),
+      date: input.date,
+      location: input.location.trim(),
+      host: input.host.trim(),
+      attendees: [...input.attendees],
+      agenda: input.agenda.trim(),
+      attachments: [...input.attachments],
+      content,
+      status: '草稿',
+      createdAt: todayStr()
+    })
+    log('CREATE', '会议通知', id, { code, meetingId: input.meetingId, templateId: tpl?.id })
+    notify('success', `会议通知 ${code} 已创建（草稿）`)
+    return true
+  }
+
+  function updateMeetingNotice(id: string, input: MeetingNoticeInput, templateId?: string): boolean {
+    const n = data.value.meetingNotices.find((x) => x.id === id)
+    if (!n) { notify('error', '会议通知不存在'); return false }
+    const errors = validateMeetingNotice(input)
+    if (errors.length) {
+      notify('error', `会议通知保存被拒：${errors.join('；')}`)
+      return false
+    }
+    const tpl = templateId ? data.value.meetingNoticeTemplates.find((t) => t.id === templateId) : undefined
+    Object.assign(n, {
+      templateId: tpl?.id,
+      meetingId: input.meetingId,
+      title: input.title.trim(),
+      date: input.date,
+      location: input.location.trim(),
+      host: input.host.trim(),
+      attendees: [...input.attendees],
+      agenda: input.agenda.trim(),
+      attachments: [...input.attachments],
+      content: renderNoticeTemplate(tpl?.content ?? DEFAULT_NOTICE_TEMPLATE_CONTENT, noticeTemplateValues(input))
+    })
+    log('UPDATE', '会议通知', id, { code: n.code, meetingId: input.meetingId })
+    notify('success', `会议通知 ${n.code} 已更新`)
+    return true
+  }
+
+  function removeMeetingNotice(id: string): boolean {
+    const idx = data.value.meetingNotices.findIndex((x) => x.id === id)
+    if (idx < 0) { notify('error', '会议通知不存在'); return false }
+    const [n] = data.value.meetingNotices.splice(idx, 1)
+    log('DELETE', '会议通知', id, undefined, { code: n.code })
+    notify('success', `会议通知 ${n.code} 已删除`)
+    return true
+  }
+
+  function setNoticeStatus(id: string, status: NoticeStatus): boolean {
+    if (!NOTICE_STATUSES.includes(status)) { notify('error', '非法通知状态'); return false }
+    const n = data.value.meetingNotices.find((x) => x.id === id)
+    if (!n) { notify('error', '会议通知不存在'); return false }
+    n.status = status
+    log('STATUS', '会议通知', id, { status })
+    notify('success', `会议通知 ${n.code} 状态已更新为「${status}」`)
+    return true
+  }
+
+  function addMeetingMinutes(input: MeetingMinutesInput, templateId?: string): boolean {
+    const errors = validateMeetingMinutes(input)
+    if (errors.length) {
+      notify('error', `会议纪要保存被拒：${errors.join('；')}`)
+      return false
+    }
+    if (!Array.isArray(data.value.meetingMinutes)) data.value.meetingMinutes = []
+    const id = 'MM' + (data.value.meetingMinutes.length + 1)
+    const code = nextMinutesCode(data.value.meetingMinutes, projectId.value)
+    const tpl = templateId ? data.value.meetingMinutesTemplates.find((t) => t.id === templateId) : undefined
+    const content = renderMinutesContent(input, tpl?.sections)
+    data.value.meetingMinutes.push({
+      id,
+      projectId: projectId.value,
+      code,
+      templateId: tpl?.id,
+      meetingId: input.meetingId,
+      title: input.title.trim(),
+      date: input.date,
+      location: input.location.trim(),
+      host: input.host.trim(),
+      attendees: [...input.attendees],
+      agenda: input.agenda.trim(),
+      resolutions: [...input.resolutions],
+      todos: [...input.todos],
+      nextMeeting: input.nextMeeting.trim(),
+      content,
+      status: '草稿',
+      createdAt: todayStr()
+    })
+    log('CREATE', '会议纪要', id, { code, meetingId: input.meetingId, templateId: tpl?.id })
+    notify('success', `会议纪要 ${code} 已创建（草稿）`)
+    return true
+  }
+
+  function updateMeetingMinutes(id: string, input: MeetingMinutesInput, templateId?: string): boolean {
+    const n = data.value.meetingMinutes.find((x) => x.id === id)
+    if (!n) { notify('error', '会议纪要不存在'); return false }
+    const errors = validateMeetingMinutes(input)
+    if (errors.length) {
+      notify('error', `会议纪要保存被拒：${errors.join('；')}`)
+      return false
+    }
+    const tpl = templateId ? data.value.meetingMinutesTemplates.find((t) => t.id === templateId) : undefined
+    Object.assign(n, {
+      templateId: tpl?.id,
+      meetingId: input.meetingId,
+      title: input.title.trim(),
+      date: input.date,
+      location: input.location.trim(),
+      host: input.host.trim(),
+      attendees: [...input.attendees],
+      agenda: input.agenda.trim(),
+      resolutions: [...input.resolutions],
+      todos: [...input.todos],
+      nextMeeting: input.nextMeeting.trim(),
+      content: renderMinutesContent(input, tpl?.sections)
+    })
+    log('UPDATE', '会议纪要', id, { code: n.code, meetingId: input.meetingId })
+    notify('success', `会议纪要 ${n.code} 已更新`)
+    return true
+  }
+
+  function removeMeetingMinutes(id: string): boolean {
+    const idx = data.value.meetingMinutes.findIndex((x) => x.id === id)
+    if (idx < 0) { notify('error', '会议纪要不存在'); return false }
+    const [n] = data.value.meetingMinutes.splice(idx, 1)
+    log('DELETE', '会议纪要', id, undefined, { code: n.code })
+    notify('success', `会议纪要 ${n.code} 已删除`)
+    return true
+  }
+
+  function setMinutesStatus(id: string, status: MinutesStatus): boolean {
+    if (!MINUTES_STATUSES.includes(status)) { notify('error', '非法纪要状态'); return false }
+    const n = data.value.meetingMinutes.find((x) => x.id === id)
+    if (!n) { notify('error', '会议纪要不存在'); return false }
+    n.status = status
+    log('STATUS', '会议纪要', id, { status })
+    notify('success', `会议纪要 ${n.code} 状态已更新为「${status}」`)
     return true
   }
 
@@ -6912,6 +7197,10 @@ export const useAppStore = defineStore('app', () => {
     projectMeetings,
     projectResolutions,
     projectSupervises,
+    meetingNotices,
+    meetingMinutes,
+    meetingNoticeTemplates,
+    meetingMinutesTemplates,
     projectInvestments,
     calendars,
     myTasks,
@@ -7048,6 +7337,22 @@ export const useAppStore = defineStore('app', () => {
     addMeeting,
     dispatchSupervise,
     advanceSupervise,
+    noticeFromMeeting,
+    minutesFromMeeting,
+    addNoticeTemplate,
+    updateNoticeTemplate,
+    removeNoticeTemplate,
+    addMinutesTemplate,
+    updateMinutesTemplate,
+    removeMinutesTemplate,
+    addMeetingNotice,
+    updateMeetingNotice,
+    removeMeetingNotice,
+    setNoticeStatus,
+    addMeetingMinutes,
+    updateMeetingMinutes,
+    removeMeetingMinutes,
+    setMinutesStatus,
     addLesson,
     searchLessons,
     pushLessonToLibrary,

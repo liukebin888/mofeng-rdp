@@ -91,10 +91,10 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe(SEED_VERSION)
   })
 
-  it('首次迁移只变更 9 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / meetings / resolutions / supervises / DEF 就地替换', () => {
+  it('首次迁移只变更 13 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / meetings / resolutions / supervises / 会议通知纪要四字段 / DEF 就地替换', () => {
     const prev = makeRemoteData()
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
-    expect(r.changed).toHaveLength(9)
+    expect(r.changed).toHaveLength(13)
     expect(r.changed).toContain('version')
     expect(r.changed).toContain('sampleReviewTemplates')
     expect(r.changed).toContain('qualityThresholds')
@@ -103,6 +103,10 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.changed).toContain('meetings')
     expect(r.changed).toContain('resolutions')
     expect(r.changed).toContain('supervises')
+    expect(r.changed).toContain('meetingNotices')
+    expect(r.changed).toContain('meetingMinutes')
+    expect(r.changed).toContain('meetingNoticeTemplates')
+    expect(r.changed).toContain('meetingMinutesTemplates')
     expect(r.changed).toContain(`flowDefinitions:${SAMPLE_REVIEW_TEMPLATE_DEF_ID}:replace`)
     expect(r.idempotent).toBe(false)
     expect(r.data.version).toBe('mofeng.rdp.v1.0.42')
@@ -113,6 +117,10 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.data.meetings).toEqual([])
     expect(r.data.resolutions).toEqual([])
     expect(r.data.supervises).toEqual([])
+    expect(r.data.meetingNotices).toEqual([])
+    expect(r.data.meetingMinutes).toEqual([])
+    expect(r.data.meetingNoticeTemplates).toEqual([])
+    expect(r.data.meetingMinutesTemplates).toEqual([])
   })
 
   it('幂等：二次调用 changed=[] 且 idempotent=true，data 逐字段不变', () => {
@@ -304,6 +312,53 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.changed).not.toContain('meetings')
     expect(r.changed).not.toContain('resolutions')
     expect(r.changed).not.toContain('supervises')
+  })
+
+  it('缺会议通知/纪要四字段的旧 data 会补齐 [] 且 changed 包含四字段（②f）', () => {
+    const prev = makeRemoteData()
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetingNotices')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetingMinutes')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetingNoticeTemplates')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetingMinutesTemplates')).toBe(false)
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.changed).toContain('meetingNotices')
+    expect(r.changed).toContain('meetingMinutes')
+    expect(r.changed).toContain('meetingNoticeTemplates')
+    expect(r.changed).toContain('meetingMinutesTemplates')
+    expect(Array.isArray(r.data.meetingNotices)).toBe(true)
+    expect(r.data.meetingNotices).toEqual([])
+    expect(Array.isArray(r.data.meetingMinutes)).toBe(true)
+    expect(r.data.meetingMinutes).toEqual([])
+    expect(Array.isArray(r.data.meetingNoticeTemplates)).toBe(true)
+    expect(r.data.meetingNoticeTemplates).toEqual([])
+    expect(Array.isArray(r.data.meetingMinutesTemplates)).toBe(true)
+    expect(r.data.meetingMinutesTemplates).toEqual([])
+    // 入参不被修改（零污染）
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetingNotices')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetingMinutes')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetingNoticeTemplates')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetingMinutesTemplates')).toBe(false)
+  })
+
+  it('已有会议通知/纪要四字段时原样保留（不清空既有单据）', () => {
+    const prev = makeRemoteData()
+    const existingNotices = [{ id: 'NT1', title: '既有通知' }]
+    const existingMinutes = [{ id: 'MM1', title: '既有纪要' }]
+    const existingNoticeTpl = [{ id: 'NTPL1', name: '既有通知模板' }]
+    const existingMinutesTpl = [{ id: 'MTPL1', name: '既有纪要模板' }]
+    prev.meetingNotices = existingNotices
+    prev.meetingMinutes = existingMinutes
+    prev.meetingNoticeTemplates = existingNoticeTpl
+    prev.meetingMinutesTemplates = existingMinutesTpl
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.data.meetingNotices).toBe(existingNotices)
+    expect(r.data.meetingMinutes).toBe(existingMinutes)
+    expect(r.data.meetingNoticeTemplates).toBe(existingNoticeTpl)
+    expect(r.data.meetingMinutesTemplates).toBe(existingMinutesTpl)
+    expect(r.changed).not.toContain('meetingNotices')
+    expect(r.changed).not.toContain('meetingMinutes')
+    expect(r.changed).not.toContain('meetingNoticeTemplates')
+    expect(r.changed).not.toContain('meetingMinutesTemplates')
   })
 })
 
