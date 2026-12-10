@@ -5,7 +5,7 @@
  *   「远程 version 不符」分支必须以**远程 data 为基底**做增量合并，而不是用
  *   本地 `buildSeed()` 全量覆盖（后者会重置演示业务实体、破坏演示数据零改动）。
  *
- * 只做 8 件事（其余字段逐字段原样保留）：
+ * 只做 10 件事（其余字段逐字段原样保留）：
  *   ① 写 `version = toVersion`；
  *   ② 缺 `sampleReviewTemplates` 则补 `[]`；
  *   ②b 缺 `qualityThresholds` 则补 `[]`（旧版本 state 未落盘该字段时兜底）；

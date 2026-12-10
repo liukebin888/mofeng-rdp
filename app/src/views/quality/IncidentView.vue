@@ -48,6 +48,7 @@
               <el-button v-if="row.status === '事故报告'" link size="small" type="danger" @click="remove(row)">删除</el-button>
             </template>
             <template v-else-if="row.status === '审批中'">
+              <el-button link size="small" @click="openEdit(row)">详情</el-button>
               <el-button link size="small" type="success" @click="approve(row)">批准</el-button>
               <el-button link size="small" type="danger" @click="reject(row)">驳回</el-button>
             </template>

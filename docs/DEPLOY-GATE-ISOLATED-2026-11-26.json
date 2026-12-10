@@ -1,12 +1,12 @@
 {
   "artifact": "isolated gates 4/5/6 recheck",
-  "generatedAt": "2026-12-10T11:38:16.029Z",
+  "generatedAt": "2026-12-10T11:57:57.839Z",
   "verdict": "PASS_ISOLATED_GATES_4_5_6",
   "fatal": null,
   "isolation": {
-    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902647217（系统临时目录，非 git 工作区）",
-    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902647217\\data",
-    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796902647217\\gate-dist",
+    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796903829385（系统临时目录，非 git 工作区）",
+    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796903829385\\data",
+    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796903829385\\gate-dist",
     "backendPort": 8788,
     "previewPort": 5181,
     "injectedBase": "http://127.0.0.1:8788",
@@ -14,8 +14,8 @@
   },
   "frontendInjection": {
     "injectedBase": "http://127.0.0.1:8788",
-    "assetPath": "assets/index-SEEcWHQB.js",
-    "bytes": 1850332,
+    "assetPath": "assets/index-EJI2JpoH.js",
+    "bytes": 1859274,
     "backend8788Count": 1,
     "node8787Count": 0,
     "java8088Count": 1,
@@ -35,8 +35,8 @@
       "name": "smoke（104 路由真实浏览器冒烟）",
       "exit": 0,
       "base": "http://127.0.0.1:5181",
-      "total": 104,
-      "ok": 104,
+      "total": 105,
+      "ok": 105,
       "badCount": 0,
       "errorCount": 0,
       "errors": [],
@@ -74,7 +74,7 @@
     "before": [
       {
         "file": "server/data/state-T-1001.json",
-        "sha256": "d7a41d6a31296d537500e9c6951c31c0c1dc351d90cbf4dd47ad784191e5eb79"
+        "sha256": "85d595ad5ece75cf2c573bd1117f9220f74304f07e3e64b01269706ac9bda166"
       },
       {
         "file": "server/data/audit-T-1001.json",
@@ -84,7 +84,7 @@
     "after": [
       {
         "file": "server/data/state-T-1001.json",
-        "sha256": "d7a41d6a31296d537500e9c6951c31c0c1dc351d90cbf4dd47ad784191e5eb79"
+        "sha256": "85d595ad5ece75cf2c573bd1117f9220f74304f07e3e64b01269706ac9bda166"
       },
       {
         "file": "server/data/audit-T-1001.json",
@@ -96,7 +96,7 @@
   "isolatedDataFiles": [
     {
       "file": "state-T-1001.json",
-      "bytes": 240589
+      "bytes": 241441
     },
     {
       "file": "users-T-1001.json",
