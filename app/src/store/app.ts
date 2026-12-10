@@ -164,7 +164,7 @@ import {
   type SuperviseActionType
 } from '@/domain/collabEngine'
 import {
-  DEFAULT_NOTICE_TEMPLATE_CONTENT,
+  DEFAULT_NOTICE_TEMPLATE,
   MINUTES_STATUSES,
   NOTICE_STATUSES,
   minutesFieldsFromMeeting,
@@ -175,9 +175,10 @@ import {
   nextNoticeTemplateCode,
   noticeFieldsFromMeeting,
   noticeKpis,
+  noticeTemplateParts,
   noticeTemplateValues,
   renderMinutesContent,
-  renderNoticeTemplate,
+  renderNoticeContent,
   validateMeetingMinutes,
   validateMeetingNotice,
   validateMinutesTemplate,
@@ -3007,7 +3008,7 @@ export const useAppStore = defineStore('app', () => {
     return minutesFieldsFromMeeting(m, texts)
   }
 
-  function addNoticeTemplate(input: { name: string; content: string }): boolean {
+  function addNoticeTemplate(input: { name: string; title: string; body: string; closing: string }): boolean {
     const errors = validateNoticeTemplate(input)
     if (errors.length) {
       notify('error', `通知模板保存被拒：${errors.join('；')}`)
@@ -3016,13 +3017,13 @@ export const useAppStore = defineStore('app', () => {
     if (!Array.isArray(data.value.meetingNoticeTemplates)) data.value.meetingNoticeTemplates = []
     const id = 'NTPL' + (data.value.meetingNoticeTemplates.length + 1)
     const code = nextNoticeTemplateCode(data.value.meetingNoticeTemplates, projectId.value)
-    data.value.meetingNoticeTemplates.push({ id, projectId: projectId.value, code, name: input.name.trim(), content: input.content, createdAt: todayStr() })
+    data.value.meetingNoticeTemplates.push({ id, projectId: projectId.value, code, name: input.name.trim(), title: input.title, body: input.body, closing: input.closing, createdAt: todayStr() })
     log('CREATE', '通知模板', id, { code, name: input.name })
     notify('success', `通知模板 ${code} 已创建`)
     return true
   }
 
-  function updateNoticeTemplate(id: string, input: { name: string; content: string }): boolean {
+  function updateNoticeTemplate(id: string, input: { name: string; title: string; body: string; closing: string }): boolean {
     const t = data.value.meetingNoticeTemplates.find((x) => x.id === id)
     if (!t) { notify('error', '通知模板不存在'); return false }
     const errors = validateNoticeTemplate(input)
@@ -3031,7 +3032,9 @@ export const useAppStore = defineStore('app', () => {
       return false
     }
     t.name = input.name.trim()
-    t.content = input.content
+    t.title = input.title
+    t.body = input.body
+    t.closing = input.closing
     log('UPDATE', '通知模板', id, { name: t.name })
     notify('success', `通知模板 ${t.code} 已更新`)
     return true
@@ -3095,13 +3098,17 @@ export const useAppStore = defineStore('app', () => {
     const id = 'NT' + (data.value.meetingNotices.length + 1)
     const code = nextNoticeCode(data.value.meetingNotices, projectId.value)
     const tpl = templateId ? data.value.meetingNoticeTemplates.find((t) => t.id === templateId) : undefined
-    const content = renderNoticeTemplate(tpl?.content ?? DEFAULT_NOTICE_TEMPLATE_CONTENT, noticeTemplateValues(input))
+    const content = renderNoticeContent(noticeTemplateParts(tpl ?? DEFAULT_NOTICE_TEMPLATE), noticeTemplateValues(input))
     data.value.meetingNotices.push({
       id,
       projectId: projectId.value,
       code,
       templateId: tpl?.id,
       meetingId: input.meetingId,
+      noticeNo: input.noticeNo?.trim() ?? '',
+      sender: input.sender?.trim() ?? '',
+      contact: input.contact?.trim() ?? '',
+      phone: input.phone?.trim() ?? '',
       title: input.title.trim(),
       date: input.date,
       location: input.location.trim(),
@@ -3130,6 +3137,10 @@ export const useAppStore = defineStore('app', () => {
     Object.assign(n, {
       templateId: tpl?.id,
       meetingId: input.meetingId,
+      noticeNo: input.noticeNo?.trim() ?? '',
+      sender: input.sender?.trim() ?? '',
+      contact: input.contact?.trim() ?? '',
+      phone: input.phone?.trim() ?? '',
       title: input.title.trim(),
       date: input.date,
       location: input.location.trim(),
@@ -3137,7 +3148,7 @@ export const useAppStore = defineStore('app', () => {
       attendees: [...input.attendees],
       agenda: input.agenda.trim(),
       attachments: [...input.attachments],
-      content: renderNoticeTemplate(tpl?.content ?? DEFAULT_NOTICE_TEMPLATE_CONTENT, noticeTemplateValues(input))
+      content: renderNoticeContent(noticeTemplateParts(tpl ?? DEFAULT_NOTICE_TEMPLATE), noticeTemplateValues(input))
     })
     log('UPDATE', '会议通知', id, { code: n.code, meetingId: input.meetingId })
     notify('success', `会议通知 ${n.code} 已更新`)

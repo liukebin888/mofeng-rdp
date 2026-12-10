@@ -145,8 +145,7 @@ export const MENUS: MenuGroup[] = [
   {
     key: 'collab', title: '协同沟通', icon: 'ChatDotRound', stage: 'P2–P7', role: '全员 / 项目秘书', cp: 'COM-005~009',
     items: [
-      { path: '/collab/meeting', title: '会议与决议', desc: '会议策划→决议条目化→转任务（COM-005~008）', icon: 'ChatDotRound', comp: v('collab/MeetingResolutionView') },
-      { path: '/collab/meeting-notice', title: '会议通知', desc: '通知模板 + 通知单据：基于模板生成会议通知并关联会议自动带入（COM）', icon: 'Bell', comp: v('collab/MeetingNoticeView') },
+      { path: '/collab/meeting', title: '会议与通知', desc: '会议策划→决议条目化→转任务（COM-005~008）｜通知模板→通知单据', icon: 'ChatDotRound', comp: v('collab/MeetingResolutionView') },
       { path: '/collab/meeting-minutes', title: '会议纪要', desc: '纪要模板 + 纪要单据：基于模板生成会议纪要并关联会议自动带入（COM）', icon: 'Notebook', comp: v('collab/MeetingMinutesView') },
       { path: '/collab/supervise', title: '督办', desc: '交办→反馈→复核→销项 四态闭环（COM-009）', icon: 'BellFilled', comp: v('collab/SuperviseView') }
     ]

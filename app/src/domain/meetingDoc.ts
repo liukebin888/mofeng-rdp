@@ -2,9 +2,9 @@
  * 会议通知 + 会议纪要引擎（协同沟通域扩展）
  *
  * 解决「会议通知 / 会议纪要」两张单据的模板库 + 单据列表双态闭环：
- *   1. 模板：会议通知模板（固定格式 + 占位符）、会议纪要模板（分节结构）。
+ *   1. 模板：会议通知模板（结构化三段：标题/正文/落款 + 占位符）、会议纪要模板（分节结构）。
  *   2. 单据：基于模板创建，关联已有会议自动带入会议信息（名称/时间/主持人/参会人/议题）。
- *   3. 占位符渲染：{{会议名称}}/{{时间}}/{{地点}} 等占位符在创建单据时替换为实际值。
+ *   3. 占位符渲染：{{会议名称}}/{{时间}}/{{地点}} 等会议要素，及 {{发出单位}}/{{联系人}}/{{联系电话}}/{{通知编号}}/{{日期}} 等发件要素。
  *   4. 单据状态：通知 草稿→已发送→已归档；纪要 草稿→已确认→已归档（不接审批流）。
  *
  * 纯函数、零 DOM，供 vitest 直接调用；store 与视图仅编排不承载判定逻辑。
@@ -26,8 +26,12 @@ export interface MeetingNoticeTemplate {
   projectId: string
   code: string
   name: string
-  /** 固定格式 + 占位符（{{会议名称}}/{{时间}}/{{地点}}/{{主持人}}/{{参会人}}/{{议题}}/{{附件}}） */
-  content: string
+  /** 标题（如「关于召开{{会议名称}}的通知」） */
+  title: string
+  /** 正文（会议要素占位符 {{会议名称}}/{{时间}}/{{地点}}/{{主持人}}/{{参会人}}/{{议题}}/{{附件}}） */
+  body: string
+  /** 落款（发件要素占位符 {{发出单位}}/{{联系人}}/{{联系电话}}/{{日期}}） */
+  closing: string
   createdAt: string
 }
 
@@ -49,6 +53,10 @@ export interface MeetingNotice {
   code: string
   templateId?: string
   meetingId: string // 关联已有会议（自动带入会议信息）
+  noticeNo: string // 通知编号（发件要素，从模板落款继承默认值，可再编辑）
+  sender: string // 发出单位（发件要素）
+  contact: string // 联系人（发件要素）
+  phone: string // 联系电话（发件要素）
   title: string // 会议名称
   date: string // 会议时间
   location: string // 会议地点
@@ -85,7 +93,9 @@ export interface MeetingMinutes {
 
 export interface NoticeTemplateInput {
   name: string
-  content: string
+  title: string
+  body: string
+  closing: string
 }
 
 export interface MinutesTemplateInput {
@@ -102,6 +112,10 @@ export interface MeetingNoticeInput {
   attendees: string[]
   agenda: string
   attachments: string[]
+  noticeNo: string
+  sender: string
+  contact: string
+  phone: string
 }
 
 export interface MeetingMinutesInput {
@@ -120,7 +134,8 @@ export interface MeetingMinutesInput {
 export function validateNoticeTemplate(input: NoticeTemplateInput): string[] {
   const errors: string[] = []
   if (!input.name?.trim()) errors.push('模板名称不能为空')
-  if (!input.content?.trim()) errors.push('模板内容不能为空')
+  if (!input.title?.trim()) errors.push('模板标题不能为空')
+  if (!input.body?.trim()) errors.push('模板正文不能为空')
   return errors
 }
 
@@ -153,13 +168,20 @@ export function validateMeetingMinutes(input: MeetingMinutesInput): string[] {
 
 // —— 占位符渲染 ——
 
-/** 通知模板默认格式（未选择模板时的兜底正文骨架） */
-export const DEFAULT_NOTICE_TEMPLATE_CONTENT = '会议通知\n\n会议名称：{{会议名称}}\n会议时间：{{时间}}\n会议地点：{{地点}}\n主持人：{{主持人}}\n参会人：{{参会人}}\n议题：{{议题}}\n附件：{{附件}}'
+/** 通知模板默认三段骨架（未选择模板时的兜底） */
+export const DEFAULT_NOTICE_TITLE = '关于召开{{会议名称}}的通知'
+export const DEFAULT_NOTICE_BODY = '会议名称：{{会议名称}}\n会议时间：{{时间}}\n会议地点：{{地点}}\n主持人：{{主持人}}\n参会人：{{参会人}}\n议题：{{议题}}\n附件：{{附件}}'
+export const DEFAULT_NOTICE_CLOSING = '发出单位：{{发出单位}}\n联系人：{{联系人}}\n联系电话：{{联系电话}}\n日期：{{日期}}'
+export const DEFAULT_NOTICE_TEMPLATE: { title: string; body: string; closing: string } = {
+  title: DEFAULT_NOTICE_TITLE,
+  body: DEFAULT_NOTICE_BODY,
+  closing: DEFAULT_NOTICE_CLOSING
+}
 
 /** 纪要默认分节结构（未选择模板时的兜底骨架） */
 export const DEFAULT_MINUTES_SECTIONS = '一、会议基本信息\n二、决议事项\n三、待办事项\n四、下次会议安排'
 
-/** 通知模板占位符取值映射（会议名称/时间/地点/主持人/参会人/议题/附件） */
+/** 通知模板占位符取值映射（会议要素 7 项 + 发件要素 5 项：发出单位/联系人/联系电话/通知编号/日期） */
 export function noticeTemplateValues(input: {
   title: string
   date: string
@@ -168,6 +190,10 @@ export function noticeTemplateValues(input: {
   attendees: string[]
   agenda: string
   attachments: string[]
+  noticeNo: string
+  sender: string
+  contact: string
+  phone: string
 }): Record<string, string> {
   return {
     会议名称: input.title ?? '',
@@ -176,7 +202,12 @@ export function noticeTemplateValues(input: {
     主持人: input.host ?? '',
     参会人: (input.attendees ?? []).join('、'),
     议题: input.agenda ?? '',
-    附件: (input.attachments ?? []).join('、')
+    附件: (input.attachments ?? []).join('、'),
+    通知编号: input.noticeNo ?? '',
+    发出单位: input.sender ?? '',
+    联系人: input.contact ?? '',
+    联系电话: input.phone ?? '',
+    日期: input.date ?? ''
   }
 }
 
@@ -186,6 +217,62 @@ export function renderNoticeTemplate(tpl: string, values: Record<string, string>
     const k = key.trim()
     return Object.prototype.hasOwnProperty.call(values, k) ? (values[k] ?? '') : raw
   })
+}
+
+/** 三段式通知正文渲染：标题 + 正文 + 落款 逐段占位符替换后拼接（空段跳过） */
+export function renderNoticeContent(
+  tpl: { title: string; body: string; closing: string },
+  values: Record<string, string>
+): string {
+  const parts = [tpl.title, tpl.body, tpl.closing]
+    .map((s) => renderNoticeTemplate(s, values))
+    .map((s) => s.trim())
+    .filter(Boolean)
+  return parts.join('\n\n')
+}
+
+/** 归一化模板三段（兼容旧版单 content 字段：整体并入正文，标题/落款用默认兜底）。
+ *  供 store 渲染与视图预览使用，避免旧 localStorage 模板丢内容。 */
+export function noticeTemplateParts(
+  tpl?: { title?: string; body?: string; closing?: string; content?: string }
+): { title: string; body: string; closing: string } {
+  if (!tpl) return { ...DEFAULT_NOTICE_TEMPLATE }
+  const hasStructured = Boolean(tpl.title ?? tpl.body ?? tpl.closing)
+  if (hasStructured) {
+    return { title: tpl.title ?? '', body: tpl.body ?? '', closing: tpl.closing ?? '' }
+  }
+  return {
+    title: DEFAULT_NOTICE_TITLE,
+    body: tpl.content ?? DEFAULT_NOTICE_BODY,
+    closing: DEFAULT_NOTICE_CLOSING
+  }
+}
+
+/** 从模板落款提取发件要素默认值（供「选模板后自动带入，可再编辑」）。
+ *  仅提取「标签：具体文本」行的值；值为占位符 {{...}} 或缺失时置空。 */
+export function senderDefaultsFromClosing(closing: string): {
+  noticeNo: string
+  sender: string
+  contact: string
+  phone: string
+} {
+  const lines = String(closing ?? '').split(/\r?\n/)
+  const pick = (label: string): string => {
+    for (const line of lines) {
+      const m = line.match(new RegExp(`^\\s*${label}\\s*[:：]\\s*(.+)$`))
+      if (m) {
+        const v = m[1].trim()
+        return v && !/^\{\{.*\}\}$/.test(v) ? v : ''
+      }
+    }
+    return ''
+  }
+  return {
+    noticeNo: pick('通知编号'),
+    sender: pick('发出单位'),
+    contact: pick('联系人'),
+    phone: pick('联系电话')
+  }
 }
 
 /** 会议信息自动带入通知字段（关联已有会议）。
@@ -198,7 +285,11 @@ export function noticeFieldsFromMeeting(m: MeetingItem): Omit<MeetingNoticeInput
     host: m.host,
     attendees: [...m.attendees],
     agenda: m.agenda,
-    attachments: []
+    attachments: [],
+    noticeNo: '',
+    sender: '',
+    contact: '',
+    phone: ''
   }
 }
 
