@@ -1446,9 +1446,9 @@ export const useAppStore = defineStore('app', () => {
   const projectRetros = computed(() => data.value.retros.filter((r) => r.projectId === projectId.value))
   const projectLessons = computed(() => data.value.lessons.filter((l) => l.projectId === projectId.value))
   const projectDeviations = computed(() => data.value.deviations.filter((d) => d.projectId === projectId.value))
-  const projectMeetings = computed(() => data.value.meetings.filter((m) => m.projectId === projectId.value))
-  const projectResolutions = computed(() => data.value.resolutions.filter((r) => r.projectId === projectId.value))
-  const projectSupervises = computed(() => data.value.supervises.filter((s) => s.projectId === projectId.value))
+  const projectMeetings = computed(() => (data.value.meetings ?? []).filter((m) => m.projectId === projectId.value))
+  const projectResolutions = computed(() => (data.value.resolutions ?? []).filter((r) => r.projectId === projectId.value))
+  const projectSupervises = computed(() => (data.value.supervises ?? []).filter((s) => s.projectId === projectId.value))
   const projectInvestments = computed(() => data.value.investments.filter((i) => i.projectId === projectId.value))
   const calendars = computed<CalendarDef[]>(() => (data.value.calendars ?? []) as CalendarDef[])
 
@@ -2831,6 +2831,8 @@ export const useAppStore = defineStore('app', () => {
       notify('error', `决议登记被拒：${errors.join('；')}（COM-006）`)
       return false
     }
+    if (!Array.isArray(data.value.meetings)) data.value.meetings = []
+    if (!Array.isArray(data.value.resolutions)) data.value.resolutions = []
     const m = data.value.meetings.find((x) => x.id === meetingId)
     const id = 'RS' + (data.value.resolutions.length + 1)
     const code = nextResolutionCode(data.value.resolutions, projectId.value)
@@ -2892,6 +2894,7 @@ export const useAppStore = defineStore('app', () => {
       notify('error', `会议策划被拒：${errors.join('；')}（COM-005）`)
       return false
     }
+    if (!Array.isArray(data.value.meetings)) data.value.meetings = []
     const id = 'M' + (data.value.meetings.length + 1)
     const code = `MTG-${String(data.value.meetings.length + 1).padStart(3, '0')}`
     data.value.meetings.push({
@@ -2918,6 +2921,7 @@ export const useAppStore = defineStore('app', () => {
       notify('error', '督办须明确事项、责任人与时限（COM-009）')
       return false
     }
+    if (!Array.isArray(data.value.supervises)) data.value.supervises = []
     const id = 'SV' + (data.value.supervises.length + 1)
     const code = `SUP-${String(data.value.supervises.length + 1).padStart(4, '0')}`
     data.value.supervises.push({

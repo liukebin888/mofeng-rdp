@@ -91,15 +91,18 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe(SEED_VERSION)
   })
 
-  it('首次迁移只变更 6 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / DEF 就地替换', () => {
+  it('首次迁移只变更 9 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / meetings / resolutions / supervises / DEF 就地替换', () => {
     const prev = makeRemoteData()
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
-    expect(r.changed).toHaveLength(6)
+    expect(r.changed).toHaveLength(9)
     expect(r.changed).toContain('version')
     expect(r.changed).toContain('sampleReviewTemplates')
     expect(r.changed).toContain('qualityThresholds')
     expect(r.changed).toContain('subPlans')
     expect(r.changed).toContain('reviews')
+    expect(r.changed).toContain('meetings')
+    expect(r.changed).toContain('resolutions')
+    expect(r.changed).toContain('supervises')
     expect(r.changed).toContain(`flowDefinitions:${SAMPLE_REVIEW_TEMPLATE_DEF_ID}:replace`)
     expect(r.idempotent).toBe(false)
     expect(r.data.version).toBe('mofeng.rdp.v1.0.42')
@@ -107,6 +110,9 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.data.qualityThresholds).toEqual([])
     expect(r.data.subPlans).toEqual([])
     expect(r.data.reviews).toEqual([])
+    expect(r.data.meetings).toEqual([])
+    expect(r.data.resolutions).toEqual([])
+    expect(r.data.supervises).toEqual([])
   })
 
   it('幂等：二次调用 changed=[] 且 idempotent=true，data 逐字段不变', () => {
@@ -259,6 +265,45 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
     expect(r.data.subPlans).toBe(existing)
     expect(r.changed).not.toContain('subPlans:type:migrate')
+  })
+
+  it('缺 meetings/resolutions/supervises 字段的旧 data 会补齐 [] 且 changed 包含三字段（协同沟通域）', () => {
+    const prev = makeRemoteData()
+    // makeRemoteData 未携带 meetings/resolutions/supervises，模拟 12-08 恢复协同沟通域之前的旧 state / localStorage 缓存
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetings')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'resolutions')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'supervises')).toBe(false)
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.changed).toContain('meetings')
+    expect(r.changed).toContain('resolutions')
+    expect(r.changed).toContain('supervises')
+    expect(Array.isArray(r.data.meetings)).toBe(true)
+    expect(r.data.meetings).toEqual([])
+    expect(Array.isArray(r.data.resolutions)).toBe(true)
+    expect(r.data.resolutions).toEqual([])
+    expect(Array.isArray(r.data.supervises)).toBe(true)
+    expect(r.data.supervises).toEqual([])
+    // 入参不被修改（零污染）
+    expect(Object.prototype.hasOwnProperty.call(prev, 'meetings')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'resolutions')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(prev, 'supervises')).toBe(false)
+  })
+
+  it('已有 meetings/resolutions/supervises 时原样保留（不清空既有协同沟通单据）', () => {
+    const prev = makeRemoteData()
+    const existingMeetings = [{ id: 'M1', title: '既有会议' }]
+    const existingResolutions = [{ id: 'RS1', content: '既有决议' }]
+    const existingSupervises = [{ id: 'SV1', title: '既有督办' }]
+    prev.meetings = existingMeetings
+    prev.resolutions = existingResolutions
+    prev.supervises = existingSupervises
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.data.meetings).toBe(existingMeetings)
+    expect(r.data.resolutions).toBe(existingResolutions)
+    expect(r.data.supervises).toBe(existingSupervises)
+    expect(r.changed).not.toContain('meetings')
+    expect(r.changed).not.toContain('resolutions')
+    expect(r.changed).not.toContain('supervises')
   })
 })
 
