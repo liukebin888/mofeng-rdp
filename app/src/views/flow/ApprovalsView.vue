@@ -12,7 +12,7 @@
     <SemanticTabs :tabs="tabs" />
 
     <div class="grid grid-4" style="margin-bottom: 12px">
-      <KpiCard label="运行中流程" :value="running.length" unit="单" :zone="running.length ? 'brand' : 'ok'" />
+      <KpiCard label="运行中流程" :value="listed.length" unit="单" :zone="listed.length ? 'brand' : 'ok'" />
       <KpiCard label="已超时" :value="overdue.length" unit="单" :zone="overdue.length ? 'danger' : 'ok'" sub="超时即升级至上级（GAT-008）" />
       <KpiCard label="会签节点" :value="signNodes" unit="个" sub="全通过才过（DOC-014）" />
       <KpiCard label="当前身份" :value="store.currentUser.roleName" sub="SOD 校验以当前身份为准" />
@@ -20,7 +20,7 @@
 
     <div class="panel">
       <div class="panel-title">审批列表（点击操作触发 SOD-01 / 引擎流转）</div>
-      <el-table :data="running" size="small">
+      <el-table :data="listed" size="small">
         <el-table-column prop="defCode" label="流程" width="110" />
         <el-table-column prop="title" label="标题" min-width="240" />
         <el-table-column label="当前节点" width="130">
@@ -80,6 +80,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
@@ -90,6 +91,7 @@ import type { FlowInstance } from '@/domain/flowEngine'
 
 const store = useAppStore()
 const { te } = useI18n()
+const route = useRoute()
 const newDefId = ref<string>('')
 
 /** 本组件被 4 个菜单复用：发起流程 / 待我审批 / 流程监控 / 我的待办（同一「流程中心」域的不同操作视角） */
@@ -108,6 +110,18 @@ const running = computed(() =>
 const overdue = computed(() => running.value.filter((f) => f.view.overdue))
 const signNodes = computed(() => running.value.filter((f) => f.view.node?.type === 'sign').length)
 const runningWithCustom = computed(() => running.value.filter((f) => f.customNodes && f.customNodes.length > 0))
+
+/** 「待我审批」入口（/flow/approvals）：按当前节点审批角色 = 当前用户角色过滤，只显示真正需要当前身份审批的流程 */
+const isMyApproval = computed(() => route.path === '/flow/approvals')
+const myApproval = computed(() =>
+  running.value.filter((f) => {
+    const approverRole = f.view.node?.approverRole ?? ''
+    if (!approverRole) return false
+    return store.currentUserRoleNames.includes(approverRole)
+  })
+)
+/** 列表区在「待我审批」入口显示过滤后的流程，其余入口（发起/监控/待办）显示全部运行中流程 */
+const listed = computed(() => (isMyApproval.value ? myApproval.value : running.value))
 
 /** 自定义审批节点展示文案 */
 function customLabel(nodes: import('@/domain/flowEngine').CustomApproverAddition[]) {

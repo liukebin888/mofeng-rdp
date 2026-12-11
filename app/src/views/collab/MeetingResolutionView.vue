@@ -208,6 +208,7 @@
 
 <script setup lang="ts">
 import { computed, defineComponent, h, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import PersonSelect from '@/components/PersonSelect.vue'
@@ -283,6 +284,8 @@ function openNoticeFromResolution() {
 const ResolutionRow = defineComponent({
   props: { resolution: { type: Object as () => ResolutionItem | undefined, required: true } },
   setup(props) {
+    const router = useRouter()
+    const goTasks = () => router.push('/workbench/tasks')
     return () => {
       const r = props.resolution
       if (!r) return h('div', { class: 'dim' }, '决议已删除')
@@ -294,9 +297,9 @@ const ResolutionRow = defineComponent({
         h('div', { class: 'dim' }, `${r.content} · ${r.owner} · ${r.due}`),
         h('div', { class: 'res-acts' }, [
           r.status !== '已闭环' && !r.taskId
-            ? h('button', { class: 'mini-btn', onClick: () => { if (store.resolutionToTask(r.id)) { window.location.hash = '#/workbench/tasks' } } }, '转任务')
+            ? h('button', { class: 'mini-btn', onClick: () => { if (store.resolutionToTask(r.id)) { goTasks() } } }, '转任务')
             : r.taskId
-              ? h('button', { class: 'mini-btn', onClick: () => { window.location.hash = '#/workbench/tasks' } }, '查看任务')
+              ? h('button', { class: 'mini-btn', onClick: goTasks }, '查看任务')
               : null,
           r.status === '执行中' || r.status === '待执行'
             ? h('button', { class: 'mini-btn', onClick: () => { const ev = window.prompt('填写关闭证据（无证据关闭被拒 COM-008）'); if (ev) store.closeResolution(r.id, ev) } }, '关闭')
