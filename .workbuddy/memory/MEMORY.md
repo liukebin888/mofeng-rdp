@@ -52,10 +52,11 @@
 - **12-09 开发计划四大分类改造**（四大=结构/电子/过程/模具，电子=硬件+软件合并，+测试验证+外购外协件=六类）：`domain/subPlan.ts` `SubPlanType` 7→6 类；`views/dev/DevelopmentPlanView.vue` 替代 SubPlanView；router 删 `/plan/sub-plan`、dev 组加 `/dev/development-plan`；`stateMigration.ts` ②c 硬件/软件→电子幂等迁移；`ProjectMasterPlanView.vue` 泳道 8→7；`masterPlanLanes.ts` 9 泳道原样保留。
 - **12-10 会议与通知改造**：菜单「会议与决议」改名「会议与通知」，通知并入会议页 tab（删独立「会议通知」菜单）；通知模板结构化三段（标题/正文/落款）+ 单据 4 发件要素（编号/单位/联系人/电话）；「新增决议」按钮改「新增通知」（跳通知 tab + 弹窗）。
 - **12-10 重大质量事故**（quality 组 /quality/incident）：仅重大一级 + 审批流闭环（事故报告→应急响应→调查与根因→纠正预防→审批放行→已关闭）+ 复用 8D。数据四件套第 14 处（incidents）。
+- **12-11 计划变更申请单**（/plan/change，复用现有菜单改造）：针对开发计划的标准化变更申请（五类变更类型 + 独立审批流 DEF-PLAN-CHANGE/FLOW-PLAN-CHANGE + 批准后开发计划升版 A1→A2）；`domain/planChange.ts` + SubPlan 增 `version?` 字段（升版落点，planVersion 首次接入实体）。数据四件套第 15 处（planChanges）。ChangeView 由演示占位升级为真实台账。
 - 需求方裁决 REQ-CONF-2026-1101-01：48 点 29/10/7/2。
 
 ## 演示数据（用户 11-23 明确要求保留）
-- `server/data/state-T-1001.json` + `audit-T-1001.json`：1 项目(PRJ-DEMO-AI)/1 样件/1 试制单/3 采购单/审计 18 条 chainOk true。目录在 `.gitignore`，**零污染唯一判据是 sha256**。**当前基线（12-11）**：state `85d595ad…`（rev=13）/ audit `3727251b…85c5`（未变）。基线演进史（均合法 seed 迁移非污染）：`85af15a8…b4f`(rev=4)→`abf38f59…`(rev=7)→`276b10ec…`(rev=9)→`85d595ad…`(rev=13，业务数据完好、审计链 18 条 chainOk 未污染)。
+- `server/data/state-T-1001.json` + `audit-T-1001.json`：1 项目(PRJ-DEMO-AI)/1 样件/1 试制单/3 采购单(字段名 `samplePurchases`)/审计链 chainOk true。目录在 `.gitignore`，**零污染唯一判据是 sha256**。**当前基线（12-11 晚）**：state `4376aedc…`（rev=16，含 planChanges=[] 新字段）/ audit 20 条（18+2 条遗留 dev 环境「SUBMIT 计划变更 CHG」）。演进史：`85af15a8…`(rev=4)→`abf38f59…`(rev=7)→`276b10ec…`(rev=9)→`85d595ad…`(rev=13)→`4376aedc…`(rev=16)。rev=16/audit 20 系**遗留运行中的 dev(5178)+后端(8787)+nginx(8080) 进程写入**（旧版 ChangeView 演示 submitChange 触发），非门禁污染（门禁 unchanged=true 零污染）。
 - 恢复：会话 JSONL line 44239 的 `providerData.toolResult.renderer.value` 取回 `server/scripts/_restore-demo.cjs`。e2e 隔离坑：`app/scripts/e2e-click.cjs` `resetBackendState()` 已修为优先读 `MOFENG_DATA_DIR`；跑完必须复核正式数据。
 
 ## 无障碍取证（NFR-017，P2-1/2/3 已闭环）
