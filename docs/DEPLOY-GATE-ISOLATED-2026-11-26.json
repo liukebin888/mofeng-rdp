@@ -1,12 +1,12 @@
 {
   "artifact": "isolated gates 4/5/6 recheck",
-  "generatedAt": "2026-12-11T12:10:47.614Z",
+  "generatedAt": "2026-12-11T14:55:12.087Z",
   "verdict": "PASS_ISOLATED_GATES_4_5_6",
   "fatal": null,
   "isolation": {
-    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796990998832（系统临时目录，非 git 工作区）",
-    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796990998832\\data",
-    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1796990998832\\gate-dist",
+    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797000862455（系统临时目录，非 git 工作区）",
+    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797000862455\\data",
+    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797000862455\\gate-dist",
     "backendPort": 8788,
     "previewPort": 5181,
     "injectedBase": "http://127.0.0.1:8788",
@@ -14,8 +14,8 @@
   },
   "frontendInjection": {
     "injectedBase": "http://127.0.0.1:8788",
-    "assetPath": "assets/index-LsJtHlg8.js",
-    "bytes": 1859479,
+    "assetPath": "assets/index-BFOdEKKB.js",
+    "bytes": 1866981,
     "backend8788Count": 1,
     "node8787Count": 0,
     "java8088Count": 1,
@@ -74,21 +74,21 @@
     "before": [
       {
         "file": "server/data/state-T-1001.json",
-        "sha256": "85d595ad5ece75cf2c573bd1117f9220f74304f07e3e64b01269706ac9bda166"
+        "sha256": "4376aedcd92651d64aab02ffb98c0403ec9c018ff6f27fa3980507f4bf8de9a6"
       },
       {
         "file": "server/data/audit-T-1001.json",
-        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+        "sha256": "12699ffe3cb4a8e84037aede242c77f858bccda7770626064c1c5e2e586fecce"
       }
     ],
     "after": [
       {
         "file": "server/data/state-T-1001.json",
-        "sha256": "85d595ad5ece75cf2c573bd1117f9220f74304f07e3e64b01269706ac9bda166"
+        "sha256": "4376aedcd92651d64aab02ffb98c0403ec9c018ff6f27fa3980507f4bf8de9a6"
       },
       {
         "file": "server/data/audit-T-1001.json",
-        "sha256": "3727251ba41fa006609f2b9ce6fb3dd5925d84dd0026402dfc39b066b7cb85c5"
+        "sha256": "12699ffe3cb4a8e84037aede242c77f858bccda7770626064c1c5e2e586fecce"
       }
     ],
     "unchanged": true
@@ -96,7 +96,7 @@
   "isolatedDataFiles": [
     {
       "file": "state-T-1001.json",
-      "bytes": 241441
+      "bytes": 242343
     },
     {
       "file": "users-T-1001.json",

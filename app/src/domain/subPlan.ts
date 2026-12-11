@@ -92,6 +92,8 @@ export interface SubPlan {
   ownerName: string
   ownerRole: string
   status: SubPlanStatus
+  /** 计划版本（A1→A2→…，复用 planVersion 单一权威；新建默认 A1，变更审批通过后升版） */
+  version?: string
   /** 关联审批流程实例 id（提交审批后写入，批准后据此回写生效） */
   flowInstanceId?: string
   nodes: PlanNode[]

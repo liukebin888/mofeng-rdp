@@ -5,7 +5,7 @@
  *   「远程 version 不符」分支必须以**远程 data 为基底**做增量合并，而不是用
  *   本地 `buildSeed()` 全量覆盖（后者会重置演示业务实体、破坏演示数据零改动）。
  *
- * 只做 10 件事（其余字段逐字段原样保留）：
+ * 只做 11 件事（其余字段逐字段原样保留）：
  *   ① 写 `version = toVersion`；
  *   ② 缺 `sampleReviewTemplates` 则补 `[]`；
  *   ②b 缺 `qualityThresholds` 则补 `[]`（旧版本 state 未落盘该字段时兜底）；
@@ -16,6 +16,7 @@
  *   ②f 缺 `meetingNotices`/`meetingMinutes`/`meetingNoticeTemplates`/`meetingMinutesTemplates` 则补 `[]`
  *      （12-10 新增会议通知/会议纪要页，旧版本 state 未落盘时兜底）；
  *   ②g 缺 `incidents` 则补 `[]`（12-10 新增重大质量事故台账，旧版本 state 未落盘时兜底）；
+ *   ②h 缺 `planChanges` 则补 `[]`（12-11 新增计划变更申请单，旧版本 state 未落盘时兜底）；
  *   ③ 按 `id` **就地替换** `flowDefinitions` 中的 `DEF-TRIAL-REVIEW`（缺失则追加）；
  *   ④ 其余所有字段（业务实体 / drafts / data.audit / 其余 35 条 def）原样保留。
  *
@@ -217,6 +218,12 @@ export function migrateSampleReviewState(
   if (!Array.isArray(data.incidents)) {
     data.incidents = []
     changed.push('incidents')
+  }
+
+  // ②h planChanges（12-11 新增计划变更申请单；旧版本 state 未落盘时兜底）
+  if (!Array.isArray(data.planChanges)) {
+    data.planChanges = []
+    changed.push('planChanges')
   }
 
   // ③ 按 id 就地替换 DEF-TRIAL-REVIEW（缺失则追加）；其余 35 条 def 引用不变

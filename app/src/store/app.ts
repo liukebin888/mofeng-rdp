@@ -257,6 +257,7 @@ import { validateSubPlan, subPlanMetaOf, type SubPlan, type SubPlanType } from '
 import { validateMasterPlan, anchorNodesOf, ANCHOR_PREFIX, masterPlanKpis, type MasterPlan, type MasterPlanTemplate } from '@/domain/masterPlan'
 import { validateReview, type Review } from '@/domain/reviewManagement'
 import type { QualityIncident } from '@/domain/incident'
+import { validatePlanChange, nextPlanChangeCode, targetVersionOf, planChangeKpis, type PlanChangeRequest, type PlanChangeType } from '@/domain/planChange'
 import { useIncidentActions } from './incidentActions'
 
 const KEY = 'mofeng.rdp.state.v1'
@@ -434,6 +435,10 @@ export const useAppStore = defineStore('app', () => {
   const incidents = computed<QualityIncident[]>(() => (data.value.incidents ?? []) as QualityIncident[])
   /** 当前项目的重大质量事故（挂项目，兜底空数组） */
   const projectIncidents = computed(() => incidents.value.filter((i) => i.projectId === projectId.value))
+  /** 计划变更申请单台账（针对开发计划的标准化变更申请） */
+  const planChanges = computed<PlanChangeRequest[]>(() => (data.value.planChanges ?? []) as PlanChangeRequest[])
+  /** 当前项目的计划变更申请单（挂项目，兜底空数组） */
+  const projectPlanChanges = computed(() => planChanges.value.filter((r) => r.projectId === projectId.value))
   /** 项目主计划台账（上下级包含闭环上级实体：L1/L2/L3 关键节点 + L4 分计划专项节点） */
   const masterPlans = computed<MasterPlan[]>(() => (data.value.masterPlans ?? []) as MasterPlan[])
 
@@ -5527,6 +5532,10 @@ export const useAppStore = defineStore('app', () => {
     if (next.status === '已完成' && inst.defCode === 'FLOW-INCIDENT') {
       incidentActions.finalizeIncidentApproval(inst)
     }
+    // 计划变更审批流程完成 → 回写「已批准」+ 开发计划升版并存档（闭环：提交 → 审批 → 批准升版存档）
+    if (next.status === '已完成' && inst.defCode === 'FLOW-PLAN-CHANGE') {
+      finalizePlanChangeApproval(inst)
+    }
     persist()
     notify('success', next.status === '已完成' ? `${inst.title} 流程已走完` : `${inst.title} 已推进至下一节点`)
   }
@@ -5910,6 +5919,15 @@ export const useAppStore = defineStore('app', () => {
       if (inc) {
         incidentActions.updateIncident(incidentId, { status: '纠正预防' })
         log('REJECT', '重大质量事故审批', incidentId, { to: '纠正预防', flowInstanceId: inst.id })
+      }
+    }
+    // 计划变更审批驳回 → 回写申请单状态「已驳回」（与 approveFlow 侧 finalizePlanChangeApproval 对称）
+    if (inst.defCode === 'FLOW-PLAN-CHANGE') {
+      const planChangeId = String(inst.form?.planChangeId ?? '')
+      const pc = (data.value.planChanges ?? []).find((r) => r.id === planChangeId)
+      if (pc) {
+        updatePlanChange(planChangeId, { status: '已驳回' })
+        log('REJECT', '计划变更审批', planChangeId, { to: '已驳回', flowInstanceId: inst.id })
       }
     }
   }
@@ -6517,6 +6535,7 @@ export const useAppStore = defineStore('app', () => {
       ownerName: input.ownerName ?? '',
       ownerRole: input.ownerRole || meta?.ownerRole || '',
       status: input.status ?? '草稿',
+      version: 'A1',
       nodes: [...anchorNodes, ...(input.nodes ?? []).map((n) => ({ ...n }))],
       createdAt: now,
       updatedAt: now
@@ -6686,6 +6705,198 @@ export const useAppStore = defineStore('app', () => {
     }
     rejectFlow(instId, note)
     return true
+  }
+
+  // ===========================================================================
+  // 计划变更申请单（PCR-001~004：针对开发计划的标准化变更申请 + 标准四步审批链 + 批准升版存档）
+  // 分层铁律：校验/升版单一权威在 planChange.ts（validatePlanChange / targetVersionOf）；
+  // store 只做「实体持久化 + 审批编排 + 复用 flowEngine/approvalBinding/archiveLayer + 审计留痕」。
+  // ===========================================================================
+
+  /**
+   * 新建计划变更申请单（PCR）：校验 → 生成 id + 编号 + 升版目标 → 落 data.planChanges → 审计。
+   * fail-closed：校验不通过不落表，返回 null。
+   */
+  function createPlanChange(input: {
+    projectId: string
+    projectName?: string
+    subPlanId: string
+    subPlanName: string
+    subPlanType: SubPlanType
+    changeType: PlanChangeType
+    reason: string
+    impact: string
+    content: string
+    fromVersion?: string
+  }): PlanChangeRequest | null {
+    const now = new Date().toISOString()
+    const list = data.value.planChanges ?? []
+    const pid = (input.projectId || '').trim()
+    const fromVersion = input.fromVersion?.trim() || 'A1'
+    const candidate: PlanChangeRequest = {
+      id: `PCR-${Date.now().toString(36)}-${String(list.length + 1).padStart(2, '0')}`,
+      code: nextPlanChangeCode(list, pid),
+      projectId: pid,
+      projectName: (input.projectName ?? '').trim(),
+      subPlanId: (input.subPlanId ?? '').trim(),
+      subPlanName: (input.subPlanName ?? '').trim(),
+      subPlanType: input.subPlanType,
+      changeType: input.changeType,
+      reason: (input.reason ?? '').trim(),
+      impact: (input.impact ?? '').trim(),
+      content: (input.content ?? '').trim(),
+      fromVersion,
+      toVersion: targetVersionOf(fromVersion),
+      status: '草稿',
+      createdAt: now,
+      updatedAt: now
+    }
+    const v = validatePlanChange(candidate)
+    if (!v.ok) {
+      notify('error', v.errors[0] ?? '计划变更申请单校验失败')
+      log('CREATE', '计划变更申请单', candidate.code, { ok: false, errors: v.errors }, undefined, 'DENY')
+      return null
+    }
+    data.value.planChanges = [...list, candidate]
+    log('CREATE', '计划变更申请单', candidate.code, candidate)
+    persist()
+    notify('success', `计划变更申请单「${candidate.code}」已登记（${candidate.fromVersion} → ${candidate.toVersion}）`)
+    return candidate
+  }
+
+  /** 更新计划变更申请单（PCR）：整体校验通过后落表，fail-closed */
+  function updatePlanChange(id: string, patch: Partial<PlanChangeRequest>): boolean {
+    const list = data.value.planChanges ?? []
+    const idx = list.findIndex((r) => r.id === id)
+    if (idx < 0) {
+      notify('error', '计划变更申请单不存在')
+      return false
+    }
+    const before = list[idx]
+    const candidate: PlanChangeRequest = { ...before, ...patch, id: before.id, updatedAt: new Date().toISOString() }
+    const v = validatePlanChange(candidate)
+    if (!v.ok) {
+      notify('error', v.errors[0] ?? '计划变更申请单校验失败')
+      log('UPDATE', '计划变更申请单', id, { ok: false, errors: v.errors }, before, 'DENY')
+      return false
+    }
+    const next = [...list]
+    next[idx] = candidate
+    data.value.planChanges = next
+    log('UPDATE', '计划变更申请单', id, candidate, before)
+    persist()
+    notify('success', `计划变更申请单「${candidate.code}」已更新`)
+    return true
+  }
+
+  /** 删除计划变更申请单（PCR）：仅草稿/已驳回可删除，fail-closed */
+  function deletePlanChange(id: string): boolean {
+    const list = data.value.planChanges ?? []
+    const idx = list.findIndex((r) => r.id === id)
+    if (idx < 0) {
+      notify('error', '计划变更申请单不存在')
+      return false
+    }
+    const target = list[idx]
+    if (target.status !== '草稿' && target.status !== '已驳回') {
+      notify('error', '仅草稿或已驳回状态的计划变更申请单可删除')
+      log('DELETE', '计划变更申请单', id, { ok: false, reason: '仅草稿/已驳回可删除' }, target, 'DENY')
+      return false
+    }
+    data.value.planChanges = list.filter((r) => r.id !== id)
+    log('DELETE', '计划变更申请单', id, target)
+    persist()
+    notify('success', `计划变更申请单「${target.code}」已删除`)
+    return true
+  }
+
+  /**
+   * 提交计划变更审批（PCR）：仅草稿/已驳回可提，fail-closed。
+   * 复用标准四步审批链 DEF-PLAN-CHANGE：发起 → 审核 → 并行会签 → 批准。
+   * 成功后回写 status=审批中 + flowInstanceId（供批准后回写计划升版）。
+   */
+  function submitPlanChangeForApproval(change: PlanChangeRequest): boolean {
+    if (change.status !== '草稿' && change.status !== '已驳回') {
+      notify('error', `仅「草稿」或「已驳回」状态的计划变更申请单可提交审批（当前：${change.status}）`)
+      log('SUBMIT', '计划变更审批', change.id, { ok: false, reason: 'bad_status', from: change.status }, undefined, 'DENY')
+      return false
+    }
+    const instId = launchFlow(
+      'DEF-PLAN-CHANGE',
+      `计划变更审批：${change.subPlanName}（${change.fromVersion} → ${change.toVersion}）`,
+      {
+        planChangeId: change.id,
+        subPlanId: change.subPlanId,
+        subPlanName: change.subPlanName,
+        changeType: change.changeType,
+        toVersion: change.toVersion,
+        projectId: change.projectId
+      },
+      undefined,
+      change.projectId
+    )
+    if (!instId) {
+      notify('error', '计划变更审批流程模板不存在，无法提交')
+      log('SUBMIT', '计划变更审批', change.id, { ok: false, reason: 'no_flow_def' }, undefined, 'DENY')
+      return false
+    }
+    const ok = updatePlanChange(change.id, { status: '审批中', flowInstanceId: instId })
+    if (!ok) return false
+    log('SUBMIT', '计划变更审批', change.id, { to: '审批中', flowInstanceId: instId })
+    notify('success', `计划变更申请单「${change.code}」已提交审批`)
+    return true
+  }
+
+  /**
+   * 计划变更审批通过 → 回写「已批准」+ 开发计划升版生效 + 存档（ARC-001，15 年卷）。
+   * 升版：把关联开发计划（subPlan）的 version 字段推进到 toVersion（复用 planVersion 单一权威，
+   * 由 toVersion 已在提交时计算好，此处仅落盘生效）。
+   * 归档采用精确关联：按流程实例 id / 申请单 id 过滤该变更的审批审计记录。
+   */
+  function finalizePlanChangeApproval(inst: import('@/domain/flowEngine').FlowInstance) {
+    const planChangeId = String(inst.form?.planChangeId ?? '')
+    const list = data.value.planChanges ?? []
+    const before = list.find((r) => r.id === planChangeId)
+    if (!before) {
+      log('UPDATE', '计划变更申请单', planChangeId, { note: '审批完成但未找到申请单' }, undefined, 'DENY')
+      notify('warning', '计划变更审批已走完，但未找到对应申请单，未回写状态')
+      return
+    }
+    if (before.status === '已批准') {
+      log('UPDATE', '计划变更申请单', planChangeId, { note: '已批准，跳过重复回写' })
+      return
+    }
+    const ok = updatePlanChange(planChangeId, { status: '已批准' })
+    if (!ok) return
+    // 开发计划升版生效：把关联 subPlan 的 version 推进到 toVersion
+    const sp = (data.value.subPlans ?? []).find((s) => s.id === before.subPlanId)
+    if (sp) {
+      updateSubPlan(sp.id, { version: before.toVersion })
+      log('UPDATE', '开发计划', sp.id, { version: before.toVersion, fromVersion: before.fromVersion, planChangeId })
+    }
+    // 精确归档：按流程实例 id / 申请单 id 关联该变更的审批审计记录
+    const now = new Date().toISOString()
+    const volumeId = `AV-${before.id}-${now.slice(0, 7)}`
+    let volume: ArchiveVolume = {
+      id: volumeId,
+      name: `${before.subPlanName} 计划变更合规归档卷（${before.fromVersion} → ${before.toVersion}）`,
+      projectId: before.projectId,
+      createdAt: now,
+      createdBy: currentUser.value.name,
+      retentionYears: DEFAULT_RETENTION_YEARS,
+      records: [],
+      manifestHash: ''
+    }
+    const approvalRows = data.value.audit.filter((r) => r.objId === inst.id || r.objId === before.id)
+    for (const row of approvalRows) {
+      volume = appendRecord(volume, archiveFromAudit(volumeId, row, '审批', undefined, currentUser.value.name, now))
+    }
+    const next = [...archiveVolumes.value, volume]
+    data.value.archiveLayer = { volumes: next }
+    log('ARCHIVE', '归档', volumeId, { planChangeId: before.id, flowInstanceId: inst.id, records: volume.records.length })
+    persist()
+    log('UPDATE', '计划变更申请单', planChangeId, { to: '已批准', flowInstanceId: inst.id })
+    notify('success', `计划变更申请单「${before.code}」已批准生效，开发计划「${before.subPlanName}」升版至 ${before.toVersion} 并存档`)
   }
 
   // ===========================================================================
@@ -7331,6 +7542,13 @@ export const useAppStore = defineStore('app', () => {
     deleteSubPlan,
     submitSubPlanForApproval,
     rejectSubPlan,
+    planChanges,
+    projectPlanChanges,
+    createPlanChange,
+    updatePlanChange,
+    deletePlanChange,
+    submitPlanChangeForApproval,
+    planChangeKpis,
     reviews,
     createReview,
     updateReview,
