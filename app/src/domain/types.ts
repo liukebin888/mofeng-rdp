@@ -262,6 +262,10 @@ export interface BomNode {
   model?: string
   /** 规格（如 10KΩ±1% 0603） */
   spec?: string
+  /** 品牌（如 STMicroelectronics、Yageo） */
+  brand?: string
+  /** 备注（自由文本） */
+  remark?: string
   parentMaterialCode?: string
   qty: number
   version: string

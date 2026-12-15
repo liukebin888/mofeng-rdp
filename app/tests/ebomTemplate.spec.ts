@@ -108,6 +108,8 @@ describe('E-BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
       expect(n.name).toBe(src.name)
       expect(n.model).toBe(src.model)
       expect(n.spec).toBe(src.spec)
+      expect(n.brand).toBe(src.brand)
+      expect(n.remark).toBe(src.remark)
       expect(n.qty).toBe(src.qty)
       expect(n.parentMaterialCode).toBe(src.parentMaterialCode)
     })
