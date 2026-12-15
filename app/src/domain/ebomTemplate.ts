@@ -16,7 +16,10 @@
 
 import type { BomNode } from './types'
 
-/** E-BOM 模板项（模板骨架里的单条定义，IPC-2581 字段口径） */
+/** BOM 模板分类：E-BOM / 采购 BOM（PBOM）/ 制造 BOM（MBOM） */
+export type EbomCategory = 'EBOM' | 'PBOM' | 'MBOM'
+
+/** BOM 模板项（模板骨架里的单条定义，IPC-2581 字段口径 + 采购/制造扩展字段） */
 export interface EbomTemplateNode {
   /** 料号（IPC-2581 PartNumber） */
   materialCode: string
@@ -46,12 +49,22 @@ export interface EbomTemplateNode {
   makeBuy: '自制' | '外购' | '外协'
   /** 详细描述 */
   description?: string
+  /** 供应商（采购 BOM 口径） */
+  supplier?: string
+  /** 含税单价（采购 BOM 口径） */
+  price?: number
+  /** 工位（制造 BOM 口径） */
+  station?: string
+  /** 损耗率（制造 BOM 口径，小数，如 0.005 = 0.5%） */
+  lossRate?: number
 }
 
 /** E-BOM 模板 */
 export interface EbomTemplate {
   /** 模板 id，如 'TPL-EBOM-ELECTRONIC' */
   id: string
+  /** 模板分类：E-BOM / 采购 BOM（PBOM）/ 制造 BOM（MBOM） */
+  category: EbomCategory
   /** 模板名 */
   name: string
   /** 行业标准，如 'IPC-2581' */
@@ -72,6 +85,7 @@ export interface EbomTemplate {
 
 export const EBOM_TEMPLATE_ELECTRONIC: EbomTemplate = {
   id: 'TPL-EBOM-ELECTRONIC',
+  category: 'EBOM',
   name: '电子装配 E-BOM（三层）',
   standard: 'IPC-2581',
   tag: '电子装配',
@@ -169,8 +183,209 @@ export const EBOM_TEMPLATE_ELECTRONIC: EbomTemplate = {
   ]
 }
 
+// ---------------------------------------------------------------------------
+// 内置模板：采购 BOM（PBOM，IATF 16949 / 采购口径）
+// ---------------------------------------------------------------------------
+
+export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
+  id: 'TPL-PBOM-PURCHASE',
+  category: 'PBOM',
+  name: '采购 BOM（采购件清单）',
+  standard: 'IATF 16949 / 采购 BOM 口径',
+  tag: '采购',
+  version: 1,
+  description:
+    '按采购视角组织的标准 BOM 骨架：料号/名称/规格/品牌/供应商/含税单价/替代料/制造分类，聚焦外购与外协件的采购特征字段。',
+  nodes: [
+    {
+      materialCode: 'P-ASSY-TOP',
+      name: '采购总成（成品整机）',
+      model: 'MF-ECU-01',
+      spec: 'DC 12V / 2A，-40~85℃',
+      brand: '魔程化解',
+      remark: '顶层成品，采购 BOM 根节点',
+      level: 1,
+      qty: 1,
+      makeBuy: '自制',
+      description: '采购 BOM 顶层装配节点'
+    },
+    {
+      materialCode: 'P-R-0603-10K',
+      name: '贴片电阻 10KΩ',
+      model: 'RC0603FR-0710KL',
+      spec: '10KΩ ±1% 1/10W 0603',
+      brand: 'Yageo',
+      supplier: 'Yageo（国巨）',
+      price: 0.02,
+      remark: 'MOQ 5000，交期 4 周',
+      alternate: ['P-R-0603-10K-B', 'P-R-0603-10K-C'],
+      level: 2,
+      qty: 2,
+      parentMaterialCode: 'P-ASSY-TOP',
+      makeBuy: '外购'
+    },
+    {
+      materialCode: 'P-C-0603-100N',
+      name: '贴片电容 100nF',
+      model: 'CC0603KRX7R9BB104',
+      spec: '100nF ±10% 50V X7R 0603',
+      brand: 'Murata',
+      supplier: 'Murata（村田）',
+      price: 0.015,
+      remark: 'MOQ 4000，交期 6 周',
+      level: 2,
+      qty: 3,
+      parentMaterialCode: 'P-ASSY-TOP',
+      makeBuy: '外购'
+    },
+    {
+      materialCode: 'P-MCU-STM32',
+      name: 'MCU 微控制器',
+      model: 'STM32F103C8T6',
+      spec: 'ARM Cortex-M3 72MHz 64KB Flash',
+      brand: 'STMicroelectronics',
+      supplier: 'STMicroelectronics（意法半导体）',
+      price: 8.5,
+      remark: 'MOQ 1000，交期 12 周',
+      alternate: ['P-MCU-STM32-B'],
+      level: 2,
+      qty: 1,
+      parentMaterialCode: 'P-ASSY-TOP',
+      makeBuy: '外购'
+    },
+    {
+      materialCode: 'P-MECH-HOUSING',
+      name: '结构件外壳',
+      spec: 'ABS 注塑，阻燃 UL94-V0',
+      brand: '苏州精工',
+      supplier: '苏州精工塑胶',
+      price: 12.0,
+      remark: '开模件，MOQ 500，交期 8 周',
+      level: 2,
+      qty: 1,
+      parentMaterialCode: 'P-ASSY-TOP',
+      makeBuy: '外协'
+    },
+    {
+      materialCode: 'P-CONN-JST',
+      name: '连接器',
+      model: 'JST XH-2A',
+      spec: '2.5mm 间距 2P 直插',
+      brand: 'JST',
+      supplier: 'JST（日本压着端子）',
+      price: 0.6,
+      remark: 'MOQ 2000，交期 6 周',
+      level: 2,
+      qty: 2,
+      parentMaterialCode: 'P-ASSY-TOP',
+      makeBuy: '外购'
+    }
+  ]
+}
+
+// ---------------------------------------------------------------------------
+// 内置模板：制造 BOM（MBOM，工艺路线口径）
+// ---------------------------------------------------------------------------
+
+export const EBOM_TEMPLATE_MFG: EbomTemplate = {
+  id: 'TPL-MBOM-MFG',
+  category: 'MBOM',
+  name: '制造 BOM（工艺路线）',
+  standard: '制造 BOM / 工艺路线口径',
+  tag: '制造',
+  version: 1,
+  description:
+    '按制造视角组织的标准 BOM 骨架：料号/名称/规格/工位/工序/用量/损耗率/自制件/半成品/外协/替代料/制造分类。',
+  nodes: [
+    {
+      materialCode: 'M-ASSY-TOP',
+      name: '制造总成（成品整机）',
+      model: 'MF-ECU-01',
+      spec: 'DC 12V / 2A，-40~85℃',
+      brand: '魔程化解',
+      remark: '顶层成品，制造 BOM 根节点',
+      level: 1,
+      qty: 1,
+      makeBuy: '自制',
+      description: '制造 BOM 顶层装配节点'
+    },
+    {
+      materialCode: 'M-PCB-SMT',
+      name: '贴片半成品 PCBA',
+      spec: '100×80mm，4 层，沉金',
+      brand: '魔程化解',
+      station: 'SMT 贴片',
+      lossRate: 0.005,
+      remark: '贴片 → 回流焊 → AOI 检测',
+      level: 2,
+      qty: 1,
+      parentMaterialCode: 'M-ASSY-TOP',
+      makeBuy: '自制'
+    },
+    {
+      materialCode: 'M-R-0603-10K',
+      name: '贴片电阻 10KΩ',
+      model: 'RC0603FR-0710KL',
+      spec: '10KΩ ±1% 1/10W 0603',
+      brand: 'Yageo',
+      station: 'SMT 上料',
+      lossRate: 0.002,
+      remark: 'SMT 供料器上料，首件确认',
+      level: 3,
+      qty: 2,
+      parentMaterialCode: 'M-PCB-SMT',
+      makeBuy: '外购'
+    },
+    {
+      materialCode: 'M-MCU-STM32',
+      name: 'MCU 微控制器',
+      model: 'STM32F103C8T6',
+      spec: 'ARM Cortex-M3 72MHz 64KB Flash',
+      brand: 'STMicroelectronics',
+      station: 'SMT 贴片',
+      lossRate: 0.001,
+      remark: '贴片后烧录固件',
+      alternate: ['M-MCU-STM32-B'],
+      level: 3,
+      qty: 1,
+      parentMaterialCode: 'M-PCB-SMT',
+      makeBuy: '外购'
+    },
+    {
+      materialCode: 'M-HOUSING-ASSY',
+      name: '壳体组件',
+      spec: 'ABS 注塑，阻燃 UL94-V0',
+      brand: '苏州精工',
+      station: '总装',
+      lossRate: 0.003,
+      remark: '外协注塑 + 总装工位装配',
+      level: 2,
+      qty: 1,
+      parentMaterialCode: 'M-ASSY-TOP',
+      makeBuy: '外协'
+    },
+    {
+      materialCode: 'M-CABLE-HARNESS',
+      name: '线束组件',
+      spec: '2.5mm 间距，2P 线束',
+      brand: 'JST',
+      station: '线束预装',
+      lossRate: 0.01,
+      remark: '线束预装工位，端子压接',
+      level: 2,
+      qty: 1,
+      parentMaterialCode: 'M-ASSY-TOP',
+      makeBuy: '外协'
+    }
+  ]
+}
+
 /** 内置模板注册表（单一权威：模板定义只在此处） */
-export const EBOM_TEMPLATES: EbomTemplate[] = [EBOM_TEMPLATE_ELECTRONIC]
+export const EBOM_TEMPLATES: EbomTemplate[] = [
+  EBOM_TEMPLATE_ELECTRONIC,
+  EBOM_TEMPLATE_PURCHASE,
+  EBOM_TEMPLATE_MFG
+]
 
 // ---------------------------------------------------------------------------
 // 模板元信息（供视图渲染模板卡片）
@@ -180,6 +395,8 @@ export const EBOM_TEMPLATES: EbomTemplate[] = [EBOM_TEMPLATE_ELECTRONIC]
 export interface EbomTemplateMeta {
   id: string
   name: string
+  /** 模板分类：E-BOM / 采购 BOM（PBOM）/ 制造 BOM（MBOM） */
+  category: EbomCategory
   standard: string
   tag: string
   /** 模板节点数 */
@@ -187,11 +404,16 @@ export interface EbomTemplateMeta {
   version: number
 }
 
-/** 全部模板的元信息列表 */
-export function ebomTemplateMetas(templates: EbomTemplate[] = EBOM_TEMPLATES): EbomTemplateMeta[] {
-  return templates.map((t) => ({
+/** 模板元信息列表；传 category 时仅返回该分类的模板，否则返回全部 */
+export function ebomTemplateMetas(
+  category?: EbomCategory,
+  templates: EbomTemplate[] = EBOM_TEMPLATES
+): EbomTemplateMeta[] {
+  const list = category ? templates.filter((t) => t.category === category) : templates
+  return list.map((t) => ({
     id: t.id,
     name: t.name,
+    category: t.category,
     standard: t.standard,
     tag: t.tag,
     nodeCount: t.nodes.length,
@@ -234,7 +456,11 @@ export function instantiateEbomTemplate(
     version: 'A1',
     frozen: false,
     stock: 0,
-    incoming: 0
+    incoming: 0,
+    supplier: n.supplier,
+    price: n.price,
+    station: n.station,
+    lossRate: n.lossRate
   }))
 }
 

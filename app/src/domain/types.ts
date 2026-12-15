@@ -273,6 +273,14 @@ export interface BomNode {
   supplierCode?: string
   stock: number
   incoming: number
+  /** 供应商（采购 BOM 口径） */
+  supplier?: string
+  /** 含税单价（采购 BOM 口径） */
+  price?: number
+  /** 工位（制造 BOM 口径） */
+  station?: string
+  /** 损耗率（制造 BOM 口径，小数，如 0.005 = 0.5%） */
+  lossRate?: number
 }
 
 export interface DocSignoff {

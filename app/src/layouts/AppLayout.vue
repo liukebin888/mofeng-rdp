@@ -24,17 +24,44 @@
               <span class="caret">{{ open.includes(g.key) ? '▾' : '▸' }}</span>
             </div>
             <div v-show="open.includes(g.key)" class="items">
-              <div
-                v-for="it in g.items"
-                :key="it.path"
-                class="item"
-                :class="{ on: route.path === it.path }"
-                @click="go(it.path)"
-              >
-                <el-icon class="iicon"><component :is="it.icon || 'Menu'" /></el-icon>
-                <span class="t">{{ t('menu.item.' + it.path) }}</span>
-                <span v-if="it.batch" class="badge">{{ it.batch }}</span>
-              </div>
+              <template v-for="it in g.items" :key="it.path">
+                <!-- 含子菜单的父项：点击仅展开/收起，子项各自跳转 -->
+                <template v-if="hasChildren(it)">
+                  <div
+                    class="item"
+                    :class="{ on: hasActiveChild(it) }"
+                    @click="toggleSub(it.path)"
+                  >
+                    <el-icon class="iicon"><component :is="it.icon || 'Menu'" /></el-icon>
+                    <span class="t">{{ t('menu.item.' + it.path) }}</span>
+                    <span class="caret">{{ openSub.includes(it.path) ? '▾' : '▸' }}</span>
+                  </div>
+                  <div v-show="openSub.includes(it.path)" class="sub-items">
+                    <div
+                      v-for="c in childrenOf(it)"
+                      :key="c.path"
+                      class="item sub-item"
+                      :class="{ on: route.path === c.path }"
+                      @click="go(c.path)"
+                    >
+                      <el-icon class="iicon"><component :is="c.icon || 'Menu'" /></el-icon>
+                      <span class="t">{{ t('menu.item.' + c.path) }}</span>
+                      <span v-if="c.batch" class="badge">{{ c.batch }}</span>
+                    </div>
+                  </div>
+                </template>
+                <!-- 叶子菜单项：直接跳转 -->
+                <div
+                  v-else
+                  class="item"
+                  :class="{ on: route.path === it.path }"
+                  @click="go(it.path)"
+                >
+                  <el-icon class="iicon"><component :is="it.icon || 'Menu'" /></el-icon>
+                  <span class="t">{{ t('menu.item.' + it.path) }}</span>
+                  <span v-if="it.batch" class="badge">{{ it.batch }}</span>
+                </div>
+              </template>
             </div>
           </div>
         </el-scrollbar>
@@ -136,7 +163,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import en from 'element-plus/es/locale/lang/en'
-import { MENUS } from '@/router'
+import { MENUS, type MenuItem } from '@/router'
 import { useAppStore } from '@/store/app'
 import { useAuthStore } from '@/store/auth'
 import { roleOf } from '@/domain/rbac'
@@ -160,6 +187,8 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const open = ref<string[]>(['workbench'])
+/** 子菜单展开状态（key 为父项 path，如 '/dev/bom-template'） */
+const openSub = ref<string[]>([])
 
 /** 顶部横向导航：工作中心分组；侧栏渲染其余分组 */
 const workbenchItems = computed(() => MENUS.find((m) => m.key === 'workbench')?.items ?? [])
@@ -199,11 +228,31 @@ const isGroupActive = (key: string) => {
 watch(() => route.path, () => {
   const g = MENUS.find((m) => m.key === String(route.meta.group ?? ''))
   if (g && !open.value.includes(g.key)) open.value = [...open.value, g.key]
+  // 自动展开当前路由所在的子菜单
+  for (const m of MENUS) {
+    for (const it of m.items) {
+      if (it.children?.some((c) => c.path === route.path) && !openSub.value.includes(it.path)) {
+        openSub.value = [...openSub.value, it.path]
+      }
+    }
+  }
   // 移动端导航后自动收起抽屉
   if (bp.value === 'mobile') drawerOpen.value = false
 })
 function toggle(key: string) {
   open.value = open.value.includes(key) ? open.value.filter((k) => k !== key) : [...open.value, key]
+}
+function toggleSub(path: string) {
+  openSub.value = openSub.value.includes(path) ? openSub.value.filter((p) => p !== path) : [...openSub.value, path]
+}
+function hasChildren(it: MenuItem): boolean {
+  return (it.children?.length ?? 0) > 0
+}
+function childrenOf(it: MenuItem): MenuItem[] {
+  return it.children ?? []
+}
+function hasActiveChild(it: MenuItem): boolean {
+  return childrenOf(it).some((c) => route.path === c.path)
 }
 function go(path: string) {
   router.push(path)
@@ -251,6 +300,8 @@ async function onAuthCommand(cmd: string) {
 .gtitle { font-size: 12px; font-weight: 600; flex: 1; }
 .caret { font-size: 9px; color: var(--text-3); }
 .items { padding: 2px 0 4px 20px; }
+.sub-items { padding: 0 0 2px 14px; }
+.sub-item { padding-left: 12px; font-size: 11px; }
 .item { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 6px; cursor: pointer; color: var(--text-2); font-size: 11.5px; }
 .item:hover { background: var(--item-hover); color: var(--text-1); }
 .item.on { background: linear-gradient(90deg, var(--item-active-a), var(--item-active-b)); color: var(--text-1); box-shadow: inset 2px 0 0 var(--brand); }

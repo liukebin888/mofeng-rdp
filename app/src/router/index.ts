@@ -10,6 +10,7 @@ export interface MenuItem {
   icon?: string
   comp?: () => Promise<unknown>
   batch?: string
+  children?: MenuItem[]
 }
 export interface MenuGroup {
   key: string
@@ -98,7 +99,11 @@ export const MENUS: MenuGroup[] = [
       { path: '/dev/trace', title: '追溯与覆盖率', desc: '闭包 ≤6 跳 + 四类断链', icon: 'Link', comp: v('dev/TraceView') },
       { path: '/dev/drawing', title: '图纸', desc: '图纸台账 + 图文档审签（草稿→会签中→已发布→已作废）', icon: 'Picture', comp: v('dev/DrawingView') },
       { path: '/dev/ebom', title: 'E-BOM', desc: '三层用量汇总 + 冻结 + 齐套', icon: 'Files', comp: v('dev/EbomView') },
-      { path: '/dev/ebom-template', title: 'E-BOM 模板', desc: 'IPC-2581 口径标准模板 + 实例化', icon: 'Collection', comp: v('dev/EbomTemplateView') },
+      { path: '/dev/bom-template', title: 'BOM 模板', desc: 'E-BOM / 采购 BOM / 制造 BOM 三套标准模板 + 实例化', icon: 'Collection', children: [
+        { path: '/dev/bom-template/ebom', title: 'E-BOM', desc: 'IPC-2581 口径标准模板 + 实例化', icon: 'Files', comp: v('dev/EbomTemplateView') },
+        { path: '/dev/bom-template/purchase', title: '采购 BOM', desc: 'IATF 16949 采购口径标准模板 + 实例化', icon: 'Money', comp: v('dev/PurchaseBomTemplateView') },
+        { path: '/dev/bom-template/mfg', title: '制造 BOM', desc: '工艺路线口径标准模板 + 实例化', icon: 'Cpu', comp: v('dev/MfgBomTemplateView') }
+      ] },
       { path: '/dev/ecr', title: 'ECR / ECN', desc: '影响闭包逐项确认', icon: 'RefreshRight', comp: v('dev/EcrView') },
       { path: '/dev/gate', title: '评审与门禁', desc: '5 闸门 + 48 控制点', icon: 'Lock', comp: v('dev/GateView') },
       { path: '/dev/baseline', title: '基线管理', desc: '冻结不可变 + 哈希校验', icon: 'Cpu', comp: v('dev/BaselineView') },
@@ -230,6 +235,11 @@ export const MENUS: MenuGroup[] = [
   }
 ]
 
+/** 递归展开菜单项，返回所有叶子项（有 children 就递归展开，无 children 就返回自身） */
+function flattenMenuItems(items: MenuItem[]): MenuItem[] {
+  return items.flatMap((it) => (it.children?.length ? flattenMenuItems(it.children) : [it]))
+}
+
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/workbench/today' },
   {
@@ -237,7 +247,7 @@ const routes: RouteRecordRaw[] = [
     component: AppLayout,
     children: [
       ...MENUS.flatMap((g) =>
-        g.items.map((it) => ({
+        flattenMenuItems(g.items).map((it) => ({
           path: it.path.replace(/^\//, ''),
           name: it.path,
           component: it.comp || Placeholder,

@@ -1,16 +1,19 @@
 /**
- * E-BOM 模板引擎单测（IPC-2581 口径 · 内置模板 + 投影实例化）
+ * BOM 模板引擎单测（E-BOM / 采购 BOM / 制造 BOM 三套内置模板 + 投影实例化）
  *
  * 验收覆盖：
- *   - 内置模板非空且全部通过 validateEbomTemplate
+ *   - 内置模板含 3 套且 category 区分，全部通过 validateEbomTemplate
  *   - validateEbomTemplate fail-closed（name/nodes/materialCode/level/qty）
- *   - ebomTemplateMetas 元信息（id/name/standard/tag/nodeCount/version）
- *   - instantiateEbomTemplate 投影（projectId/version/frozen/stock/incoming/parentMaterialCode）
+ *   - ebomTemplateMetas 元信息（id/name/category/standard/tag/nodeCount/version）+ 按 category 过滤
+ *   - instantiateEbomTemplate 投影（projectId/version/frozen/stock/incoming/parentMaterialCode + 采购/制造特征字段）
  *   - 未知模板 id 返回空数组
  */
 import { describe, it, expect } from 'vitest'
 import {
   EBOM_TEMPLATES,
+  EBOM_TEMPLATE_ELECTRONIC,
+  EBOM_TEMPLATE_PURCHASE,
+  EBOM_TEMPLATE_MFG,
   validateEbomTemplate,
   ebomTemplateMetas,
   instantiateEbomTemplate,
@@ -19,19 +22,38 @@ import {
 
 /** 深拷贝内置模板作为可安全变异的基线 */
 function baseTemplate(): EbomTemplate {
-  return JSON.parse(JSON.stringify(EBOM_TEMPLATES[0])) as EbomTemplate
+  return JSON.parse(JSON.stringify(EBOM_TEMPLATE_ELECTRONIC)) as EbomTemplate
 }
 
-describe('E-BOM 模板引擎 · 内置模板', () => {
-  it('EBOM_TEMPLATES 非空且每个模板通过校验', () => {
-    expect(EBOM_TEMPLATES.length).toBeGreaterThan(0)
+describe('BOM 模板引擎 · 内置模板', () => {
+  it('EBOM_TEMPLATES 含 3 套模板且 category 区分', () => {
+    expect(EBOM_TEMPLATES.length).toBe(3)
+    expect(EBOM_TEMPLATES.map((t) => t.category)).toEqual(['EBOM', 'PBOM', 'MBOM'])
+    expect(EBOM_TEMPLATE_ELECTRONIC.category).toBe('EBOM')
+    expect(EBOM_TEMPLATE_PURCHASE.category).toBe('PBOM')
+    expect(EBOM_TEMPLATE_MFG.category).toBe('MBOM')
+  })
+
+  it('每个模板通过校验', () => {
     for (const t of EBOM_TEMPLATES) {
       expect(validateEbomTemplate(t).ok).toBe(true)
     }
   })
+
+  it('采购 BOM 节点含供应商/单价特征字段', () => {
+    const purchaseNodes = EBOM_TEMPLATE_PURCHASE.nodes
+    expect(purchaseNodes.some((n) => n.supplier)).toBe(true)
+    expect(purchaseNodes.some((n) => n.price != null)).toBe(true)
+  })
+
+  it('制造 BOM 节点含工位/损耗率特征字段', () => {
+    const mfgNodes = EBOM_TEMPLATE_MFG.nodes
+    expect(mfgNodes.some((n) => n.station)).toBe(true)
+    expect(mfgNodes.some((n) => n.lossRate != null)).toBe(true)
+  })
 })
 
-describe('E-BOM 模板引擎 · validateEbomTemplate fail-closed', () => {
+describe('BOM 模板引擎 · validateEbomTemplate fail-closed', () => {
   it('空 name 返回 error', () => {
     const t = baseTemplate()
     t.name = ''
@@ -75,22 +97,29 @@ describe('E-BOM 模板引擎 · validateEbomTemplate fail-closed', () => {
   })
 })
 
-describe('E-BOM 模板引擎 · ebomTemplateMetas', () => {
-  it('meta 数量等于模板数且字段齐全', () => {
+describe('BOM 模板引擎 · ebomTemplateMetas', () => {
+  it('无 category 时返回全部模板且字段齐全', () => {
     const metas = ebomTemplateMetas()
     expect(metas.length).toBe(EBOM_TEMPLATES.length)
     const m = metas[0]
     const t = EBOM_TEMPLATES[0]
     expect(m.id).toBe(t.id)
     expect(m.name).toBe(t.name)
+    expect(m.category).toBe(t.category)
     expect(m.standard).toBe(t.standard)
     expect(m.tag).toBe(t.tag)
     expect(m.nodeCount).toBe(t.nodes.length)
     expect(m.version).toBe(t.version)
   })
+
+  it('按 category 过滤只返回该分类模板', () => {
+    expect(ebomTemplateMetas('EBOM').map((m) => m.id)).toEqual(['TPL-EBOM-ELECTRONIC'])
+    expect(ebomTemplateMetas('PBOM').map((m) => m.id)).toEqual(['TPL-PBOM-PURCHASE'])
+    expect(ebomTemplateMetas('MBOM').map((m) => m.id)).toEqual(['TPL-MBOM-MFG'])
+  })
 })
 
-describe('E-BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
+describe('BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
   it('实例化电子装配模板返回与 nodes 等长的 BomNode 数组，字段投影正确', () => {
     const nodes = instantiateEbomTemplate('TPL-EBOM-ELECTRONIC', 'P1')
     const tpl = EBOM_TEMPLATES.find((t) => t.id === 'TPL-EBOM-ELECTRONIC')
@@ -113,6 +142,30 @@ describe('E-BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
       expect(n.qty).toBe(src.qty)
       expect(n.parentMaterialCode).toBe(src.parentMaterialCode)
     })
+  })
+
+  it('采购 BOM 投影透传供应商/单价', () => {
+    const nodes = instantiateEbomTemplate('TPL-PBOM-PURCHASE', 'P1')
+    const tpl = EBOM_TEMPLATE_PURCHASE
+    expect(nodes.length).toBe(tpl.nodes.length)
+    nodes.forEach((n, i) => {
+      expect(n.supplier).toBe(tpl.nodes[i].supplier)
+      expect(n.price).toBe(tpl.nodes[i].price)
+    })
+    expect(nodes.some((n) => n.supplier)).toBe(true)
+    expect(nodes.some((n) => n.price != null)).toBe(true)
+  })
+
+  it('制造 BOM 投影透传工位/损耗率', () => {
+    const nodes = instantiateEbomTemplate('TPL-MBOM-MFG', 'P1')
+    const tpl = EBOM_TEMPLATE_MFG
+    expect(nodes.length).toBe(tpl.nodes.length)
+    nodes.forEach((n, i) => {
+      expect(n.station).toBe(tpl.nodes[i].station)
+      expect(n.lossRate).toBe(tpl.nodes[i].lossRate)
+    })
+    expect(nodes.some((n) => n.station)).toBe(true)
+    expect(nodes.some((n) => n.lossRate != null)).toBe(true)
   })
 
   it('parentMaterialCode 按层级正确透传', () => {
