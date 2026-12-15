@@ -32,9 +32,11 @@
         <el-table-column v-if="category === 'PBOM'" label="含税单价" width="90"><template #default="{ row }">{{ row.price != null ? '¥' + row.price : '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'PBOM'" label="交期" width="90"><template #default="{ row }">{{ row.leadTime || '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'PBOM'" label="MOQ" width="90"><template #default="{ row }">{{ row.moq != null ? row.moq : '—' }}</template></el-table-column>
+        <el-table-column v-if="category === 'PBOM'" label="最小包装" width="90"><template #default="{ row }">{{ row.minPackQty != null ? row.minPackQty : '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'MBOM'" label="工位" width="110"><template #default="{ row }">{{ row.station || '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'MBOM'" label="损耗率" width="90"><template #default="{ row }">{{ row.lossRate != null ? (row.lossRate * 100).toFixed(2) + '%' : '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'MBOM'" label="工序" min-width="150"><template #default="{ row }">{{ row.process || '—' }}</template></el-table-column>
+        <el-table-column v-if="category === 'MBOM'" label="存放仓库" width="100"><template #default="{ row }">{{ row.warehouse || '—' }}</template></el-table-column>
         <el-table-column label="替代料" min-width="110"><template #default="{ row }">{{ (row.alternate || []).join(', ') || '—' }}</template></el-table-column>
         <el-table-column prop="level" label="层级" width="60" />
         <el-table-column prop="qty" label="用量" width="60" />
@@ -65,11 +67,11 @@ const HEADERS: Record<EbomCategory, { title: string; desc: string }> = {
   },
   PBOM: {
     title: '采购 BOM 模板',
-    desc: '按采购视角组织的采购 BOM 标准模板（IATF 16949 / 采购 BOM 口径）：料号 / 名称 / 规格 / 品牌 / 供应商 / 含税单价 / 替代料 / 制造分类；模板骨架可一键实例化到当前项目'
+    desc: '按采购视角组织的采购 BOM 标准模板（IATF 16949 / 采购 BOM 口径）：料号 / 名称 / 规格 / 品牌 / 供应商 / 含税单价 / 交期 / 最小起订量 MOQ / 最小包装数量 / 替代料 / 制造分类；模板骨架可一键实例化到当前项目'
   },
   MBOM: {
     title: '制造 BOM 模板',
-    desc: '按制造视角组织的制造 BOM 标准模板（工艺路线口径）：料号 / 名称 / 规格 / 工位 / 用量 / 损耗率 / 半成品 / 外协 / 替代料 / 制造分类；模板骨架可一键实例化到当前项目'
+    desc: '按制造视角组织的制造 BOM 标准模板（工艺路线口径）：料号 / 名称 / 规格 / 工位 / 工序 / 用量 / 损耗率 / 存放仓库 / 半成品 / 外协 / 替代料 / 制造分类；模板骨架可一键实例化到当前项目'
   }
 }
 const header = computed(() => HEADERS[props.category])

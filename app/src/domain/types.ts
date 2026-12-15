@@ -279,6 +279,8 @@ export interface BomNode {
   price?: number
   /** 最小起订量 MOQ（采购 BOM 口径） */
   moq?: number
+  /** 最小包装数量（采购 BOM 口径，区别于 MOQ） */
+  minPackQty?: number
   /** 交期（采购 BOM 口径，如 "4 周"） */
   leadTime?: string
   /** 工位（制造 BOM 口径） */
@@ -287,6 +289,8 @@ export interface BomNode {
   lossRate?: number
   /** 工序（制造 BOM 口径） */
   process?: string
+  /** 存放仓库（制造 BOM 口径） */
+  warehouse?: string
 }
 
 export interface DocSignoff {

@@ -55,6 +55,8 @@ export interface EbomTemplateNode {
   price?: number
   /** 最小起订量 MOQ（采购 BOM 口径） */
   moq?: number
+  /** 最小包装数量（采购 BOM 口径，区别于 MOQ，如 5000/卷） */
+  minPackQty?: number
   /** 交期（采购 BOM 口径，如 "4 周"） */
   leadTime?: string
   /** 工位（制造 BOM 口径） */
@@ -63,6 +65,8 @@ export interface EbomTemplateNode {
   lossRate?: number
   /** 工序（制造 BOM 口径） */
   process?: string
+  /** 存放仓库（制造 BOM 口径，如 "线边仓"、"原料仓"、"半成品仓"） */
+  warehouse?: string
 }
 
 /** E-BOM 模板 */
@@ -224,6 +228,7 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       supplier: 'Yageo（国巨）',
       price: 0.02,
       moq: 5000,
+      minPackQty: 5000,
       leadTime: '4 周',
       alternate: ['P-R-0603-10K-B', 'P-R-0603-10K-C'],
       level: 2,
@@ -240,6 +245,7 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       supplier: 'Murata（村田）',
       price: 0.015,
       moq: 4000,
+      minPackQty: 4000,
       leadTime: '6 周',
       level: 2,
       qty: 3,
@@ -255,6 +261,7 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       supplier: 'STMicroelectronics（意法半导体）',
       price: 8.5,
       moq: 1000,
+      minPackQty: 1000,
       leadTime: '12 周',
       alternate: ['P-MCU-STM32-B'],
       level: 2,
@@ -270,6 +277,7 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       supplier: '苏州精工塑胶',
       price: 12.0,
       moq: 500,
+      minPackQty: 200,
       leadTime: '8 周',
       remark: '开模件',
       level: 2,
@@ -286,6 +294,7 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       supplier: 'JST（日本压着端子）',
       price: 0.6,
       moq: 2000,
+      minPackQty: 2000,
       leadTime: '6 周',
       level: 2,
       qty: 2,
@@ -316,6 +325,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       spec: 'DC 12V / 2A，-40~85℃',
       brand: '魔程化解',
       remark: '顶层成品，制造 BOM 根节点',
+      warehouse: '成品仓',
       level: 1,
       qty: 1,
       makeBuy: '自制',
@@ -329,6 +339,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       station: 'SMT 贴片',
       lossRate: 0.005,
       process: '贴片 → 回流焊 → AOI 检测',
+      warehouse: '半成品仓',
       level: 2,
       qty: 1,
       parentMaterialCode: 'M-ASSY-TOP',
@@ -343,6 +354,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       station: 'SMT 上料',
       lossRate: 0.002,
       process: 'SMT 供料器上料',
+      warehouse: '原料仓',
       remark: '首件确认',
       level: 3,
       qty: 2,
@@ -358,6 +370,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       station: 'SMT 贴片',
       lossRate: 0.001,
       process: '贴片后烧录固件',
+      warehouse: '原料仓',
       alternate: ['M-MCU-STM32-B'],
       level: 3,
       qty: 1,
@@ -372,6 +385,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       station: '总装',
       lossRate: 0.003,
       process: '外协注塑 + 总装工位装配',
+      warehouse: '半成品仓',
       level: 2,
       qty: 1,
       parentMaterialCode: 'M-ASSY-TOP',
@@ -385,6 +399,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       station: '线束预装',
       lossRate: 0.01,
       process: '端子压接',
+      warehouse: '线边仓',
       remark: '线束预装工位',
       level: 2,
       qty: 1,
@@ -443,9 +458,10 @@ export function ebomTemplateMetas(
  * 把模板骨架节点投影为 BomNode 数组。
  *   - id 生成：`${seedId || 'EBOM'}-${materialCode}`（同一模板内料号唯一，保证稳定唯一）
  *   - projectId 透传
- *   - qty 透传；version 默认 'A1'
+ *   - qty 透传；version 按 category 区分（EBOM-A1 / PBOM-A1 / MBOM-A1，各自独立升版）
  *   - frozen 默认 false；supplierCode 留空（undefined）；stock/incoming 归零
  *   - parentMaterialCode / model / spec / brand / remark 透传
+ *   - 采购/制造特征字段（supplier/price/moq/minPackQty/leadTime/station/lossRate/process/warehouse）透传
  *   - 未找到模板返回空数组
  */
 export function instantiateEbomTemplate(
@@ -456,6 +472,7 @@ export function instantiateEbomTemplate(
   const tpl = EBOM_TEMPLATES.find((t) => t.id === templateId)
   if (!tpl) return []
   const seed = opts?.seedId || 'EBOM'
+  const versionPrefix = tpl.category === 'PBOM' ? 'PBOM' : tpl.category === 'MBOM' ? 'MBOM' : 'EBOM'
   return tpl.nodes.map((n) => ({
     id: `${seed}-${n.materialCode}`,
     projectId,
@@ -467,17 +484,19 @@ export function instantiateEbomTemplate(
     remark: n.remark,
     parentMaterialCode: n.parentMaterialCode,
     qty: n.qty,
-    version: 'A1',
+    version: `${versionPrefix}-A1`,
     frozen: false,
     stock: 0,
     incoming: 0,
     supplier: n.supplier,
     price: n.price,
     moq: n.moq,
+    minPackQty: n.minPackQty,
     leadTime: n.leadTime,
     station: n.station,
     lossRate: n.lossRate,
-    process: n.process
+    process: n.process,
+    warehouse: n.warehouse
   }))
 }
 

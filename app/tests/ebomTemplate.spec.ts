@@ -129,7 +129,7 @@ describe('BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
     nodes.forEach((n, i) => {
       const src = tpl!.nodes[i]
       expect(n.projectId).toBe('P1')
-      expect(n.version).toBe('A1')
+      expect(n.version).toBe('EBOM-A1')
       expect(n.frozen).toBe(false)
       expect(n.stock).toBe(0)
       expect(n.incoming).toBe(0)
@@ -144,7 +144,7 @@ describe('BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
     })
   })
 
-  it('采购 BOM 投影透传供应商/单价', () => {
+  it('采购 BOM 投影透传供应商/单价/交期/MOQ/最小包装', () => {
     const nodes = instantiateEbomTemplate('TPL-PBOM-PURCHASE', 'P1')
     const tpl = EBOM_TEMPLATE_PURCHASE
     expect(nodes.length).toBe(tpl.nodes.length)
@@ -152,15 +152,18 @@ describe('BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
       expect(n.supplier).toBe(tpl.nodes[i].supplier)
       expect(n.price).toBe(tpl.nodes[i].price)
       expect(n.moq).toBe(tpl.nodes[i].moq)
+      expect(n.minPackQty).toBe(tpl.nodes[i].minPackQty)
       expect(n.leadTime).toBe(tpl.nodes[i].leadTime)
+      expect(n.version).toBe('PBOM-A1')
     })
     expect(nodes.some((n) => n.supplier)).toBe(true)
     expect(nodes.some((n) => n.price != null)).toBe(true)
     expect(nodes.some((n) => n.moq != null)).toBe(true)
+    expect(nodes.some((n) => n.minPackQty != null)).toBe(true)
     expect(nodes.some((n) => n.leadTime)).toBe(true)
   })
 
-  it('制造 BOM 投影透传工位/损耗率', () => {
+  it('制造 BOM 投影透传工位/损耗率/工序/存放仓库', () => {
     const nodes = instantiateEbomTemplate('TPL-MBOM-MFG', 'P1')
     const tpl = EBOM_TEMPLATE_MFG
     expect(nodes.length).toBe(tpl.nodes.length)
@@ -168,10 +171,13 @@ describe('BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
       expect(n.station).toBe(tpl.nodes[i].station)
       expect(n.lossRate).toBe(tpl.nodes[i].lossRate)
       expect(n.process).toBe(tpl.nodes[i].process)
+      expect(n.warehouse).toBe(tpl.nodes[i].warehouse)
+      expect(n.version).toBe('MBOM-A1')
     })
     expect(nodes.some((n) => n.station)).toBe(true)
     expect(nodes.some((n) => n.lossRate != null)).toBe(true)
     expect(nodes.some((n) => n.process)).toBe(true)
+    expect(nodes.some((n) => n.warehouse)).toBe(true)
   })
 
   it('parentMaterialCode 按层级正确透传', () => {
