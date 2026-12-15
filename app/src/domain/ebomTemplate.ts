@@ -24,6 +24,10 @@ export interface EbomTemplateNode {
   name: string
   /** 位号 Reference Designator（如 R1/C2/U3，同一料号多颗元件用位号区分） */
   refDes?: string
+  /** 型号（如 STM32F103C8T6、XC6206P332MR） */
+  model?: string
+  /** 规格（如 10KΩ±1% 0603、100nF 50V） */
+  spec?: string
   /** 封装（如 0603、SOIC-8、QFP-144） */
   package?: string
   /** 替代料号（Alternate Part，可替代料号列表） */
@@ -75,6 +79,8 @@ export const EBOM_TEMPLATE_ELECTRONIC: EbomTemplate = {
     {
       materialCode: 'ASSY-TOP-01',
       name: '电子整机',
+      model: 'MF-ECU-01',
+      spec: 'DC 12V / 2A，-40~85℃',
       level: 1,
       qty: 1,
       makeBuy: '自制',
@@ -84,6 +90,8 @@ export const EBOM_TEMPLATE_ELECTRONIC: EbomTemplate = {
     {
       materialCode: 'PCB-ASSY-01',
       name: '主控电路板组件',
+      model: 'MF-PCB-01',
+      spec: '100×80mm，4 层，沉金',
       package: 'PCB-100x80',
       level: 2,
       qty: 1,
@@ -95,6 +103,8 @@ export const EBOM_TEMPLATE_ELECTRONIC: EbomTemplate = {
     {
       materialCode: 'R-0603-10K',
       name: '贴片电阻 10KΩ',
+      model: 'RC0603FR-0710KL',
+      spec: '10KΩ ±1% 1/10W 0603',
       refDes: 'R1',
       package: '0603',
       alternate: ['R-0603-10K-B', 'R-0603-10K-C'],
@@ -106,6 +116,8 @@ export const EBOM_TEMPLATE_ELECTRONIC: EbomTemplate = {
     {
       materialCode: 'C-0603-100N',
       name: '贴片电容 100nF',
+      model: 'CC0603KRX7R9BB104',
+      spec: '100nF ±10% 50V X7R 0603',
       refDes: 'C1',
       package: '0603',
       level: 3,
@@ -116,6 +128,8 @@ export const EBOM_TEMPLATE_ELECTRONIC: EbomTemplate = {
     {
       materialCode: 'U-SOIC8-MCU',
       name: 'MCU 微控制器',
+      model: 'STM32F103C8T6',
+      spec: 'ARM Cortex-M3 72MHz 64KB Flash',
       refDes: 'U3',
       package: 'SOIC-8',
       alternate: ['U-SOIC8-MCU-B'],
@@ -127,6 +141,8 @@ export const EBOM_TEMPLATE_ELECTRONIC: EbomTemplate = {
     {
       materialCode: 'U-QFP144-FPGA',
       name: 'FPGA 可编程逻辑',
+      model: 'EP4CE22F17C8N',
+      spec: 'Cyclone IV 22K LE QFP-144',
       refDes: 'U2',
       package: 'QFP-144',
       level: 3,
@@ -177,7 +193,7 @@ export function ebomTemplateMetas(templates: EbomTemplate[] = EBOM_TEMPLATES): E
  *   - projectId 透传
  *   - qty 透传；version 默认 'A1'
  *   - frozen 默认 false；supplierCode 留空（undefined）；stock/incoming 归零
- *   - parentMaterialCode 透传
+ *   - parentMaterialCode / model / spec 透传
  *   - 未找到模板返回空数组
  */
 export function instantiateEbomTemplate(
@@ -193,6 +209,8 @@ export function instantiateEbomTemplate(
     projectId,
     materialCode: n.materialCode,
     name: n.name,
+    model: n.model,
+    spec: n.spec,
     parentMaterialCode: n.parentMaterialCode,
     qty: n.qty,
     version: 'A1',

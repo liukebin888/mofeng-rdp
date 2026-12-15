@@ -258,6 +258,10 @@ export interface BomNode {
   projectId: string
   materialCode: string
   name: string
+  /** 型号（如 STM32F103C8T6） */
+  model?: string
+  /** 规格（如 10KΩ±1% 0603） */
+  spec?: string
   parentMaterialCode?: string
   qty: number
   version: string

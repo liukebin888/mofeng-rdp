@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="E-BOM 模板" desc="按 IPC-2581 电子装配数据交换标准组织的 E-BOM 标准模板：PartNumber（料号）/ Reference Designator（位号）/ Package（封装）/ Alternate Part（替代料）/ Make-Buy（制造分类）；模板骨架可一键实例化到当前项目" />
+    <PageHeader title="E-BOM 模板" desc="按 IPC-2581 电子装配数据交换标准组织的 E-BOM 标准模板：PartNumber（料号）/ 型号 / 规格 / Reference Designator（位号）/ Package（封装）/ Alternate Part（替代料）/ Make-Buy（制造分类）；模板骨架可一键实例化到当前项目" />
 
     <div class="grid grid-2" style="align-items: start; gap: 12px">
       <div v-for="meta in metas" :key="meta.id" class="tpl-card" :class="{ on: selectedId === meta.id }" @click="selectedId = meta.id">
@@ -22,10 +22,12 @@
       <div class="panel-title">节点骨架（{{ selected.name }}）</div>
       <el-table :data="selected.nodes" size="small">
         <el-table-column prop="materialCode" label="料号" width="130" />
-        <el-table-column prop="name" label="名称" min-width="140" />
+        <el-table-column prop="name" label="名称" min-width="130" />
+        <el-table-column label="型号" width="150"><template #default="{ row }"><span class="mono">{{ row.model || '—' }}</span></template></el-table-column>
+        <el-table-column label="规格" min-width="150"><template #default="{ row }">{{ row.spec || '—' }}</template></el-table-column>
         <el-table-column label="位号" width="80"><template #default="{ row }"><span class="mono">{{ row.refDes || '—' }}</span></template></el-table-column>
         <el-table-column label="封装" width="110"><template #default="{ row }">{{ row.package || '—' }}</template></el-table-column>
-        <el-table-column label="替代料" min-width="120"><template #default="{ row }">{{ (row.alternate || []).join(', ') || '—' }}</template></el-table-column>
+        <el-table-column label="替代料" min-width="110"><template #default="{ row }">{{ (row.alternate || []).join(', ') || '—' }}</template></el-table-column>
         <el-table-column prop="level" label="层级" width="60" />
         <el-table-column prop="qty" label="用量" width="60" />
         <el-table-column prop="makeBuy" label="制造分类" width="90" />
