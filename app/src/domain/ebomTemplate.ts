@@ -53,10 +53,16 @@ export interface EbomTemplateNode {
   supplier?: string
   /** 含税单价（采购 BOM 口径） */
   price?: number
+  /** 最小起订量 MOQ（采购 BOM 口径） */
+  moq?: number
+  /** 交期（采购 BOM 口径，如 "4 周"） */
+  leadTime?: string
   /** 工位（制造 BOM 口径） */
   station?: string
   /** 损耗率（制造 BOM 口径，小数，如 0.005 = 0.5%） */
   lossRate?: number
+  /** 工序（制造 BOM 口径） */
+  process?: string
 }
 
 /** E-BOM 模板 */
@@ -217,7 +223,8 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       brand: 'Yageo',
       supplier: 'Yageo（国巨）',
       price: 0.02,
-      remark: 'MOQ 5000，交期 4 周',
+      moq: 5000,
+      leadTime: '4 周',
       alternate: ['P-R-0603-10K-B', 'P-R-0603-10K-C'],
       level: 2,
       qty: 2,
@@ -232,7 +239,8 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       brand: 'Murata',
       supplier: 'Murata（村田）',
       price: 0.015,
-      remark: 'MOQ 4000，交期 6 周',
+      moq: 4000,
+      leadTime: '6 周',
       level: 2,
       qty: 3,
       parentMaterialCode: 'P-ASSY-TOP',
@@ -246,7 +254,8 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       brand: 'STMicroelectronics',
       supplier: 'STMicroelectronics（意法半导体）',
       price: 8.5,
-      remark: 'MOQ 1000，交期 12 周',
+      moq: 1000,
+      leadTime: '12 周',
       alternate: ['P-MCU-STM32-B'],
       level: 2,
       qty: 1,
@@ -260,7 +269,9 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       brand: '苏州精工',
       supplier: '苏州精工塑胶',
       price: 12.0,
-      remark: '开模件，MOQ 500，交期 8 周',
+      moq: 500,
+      leadTime: '8 周',
+      remark: '开模件',
       level: 2,
       qty: 1,
       parentMaterialCode: 'P-ASSY-TOP',
@@ -274,7 +285,8 @@ export const EBOM_TEMPLATE_PURCHASE: EbomTemplate = {
       brand: 'JST',
       supplier: 'JST（日本压着端子）',
       price: 0.6,
-      remark: 'MOQ 2000，交期 6 周',
+      moq: 2000,
+      leadTime: '6 周',
       level: 2,
       qty: 2,
       parentMaterialCode: 'P-ASSY-TOP',
@@ -316,7 +328,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       brand: '魔程化解',
       station: 'SMT 贴片',
       lossRate: 0.005,
-      remark: '贴片 → 回流焊 → AOI 检测',
+      process: '贴片 → 回流焊 → AOI 检测',
       level: 2,
       qty: 1,
       parentMaterialCode: 'M-ASSY-TOP',
@@ -330,7 +342,8 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       brand: 'Yageo',
       station: 'SMT 上料',
       lossRate: 0.002,
-      remark: 'SMT 供料器上料，首件确认',
+      process: 'SMT 供料器上料',
+      remark: '首件确认',
       level: 3,
       qty: 2,
       parentMaterialCode: 'M-PCB-SMT',
@@ -344,7 +357,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       brand: 'STMicroelectronics',
       station: 'SMT 贴片',
       lossRate: 0.001,
-      remark: '贴片后烧录固件',
+      process: '贴片后烧录固件',
       alternate: ['M-MCU-STM32-B'],
       level: 3,
       qty: 1,
@@ -358,7 +371,7 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       brand: '苏州精工',
       station: '总装',
       lossRate: 0.003,
-      remark: '外协注塑 + 总装工位装配',
+      process: '外协注塑 + 总装工位装配',
       level: 2,
       qty: 1,
       parentMaterialCode: 'M-ASSY-TOP',
@@ -371,7 +384,8 @@ export const EBOM_TEMPLATE_MFG: EbomTemplate = {
       brand: 'JST',
       station: '线束预装',
       lossRate: 0.01,
-      remark: '线束预装工位，端子压接',
+      process: '端子压接',
+      remark: '线束预装工位',
       level: 2,
       qty: 1,
       parentMaterialCode: 'M-ASSY-TOP',
@@ -459,8 +473,11 @@ export function instantiateEbomTemplate(
     incoming: 0,
     supplier: n.supplier,
     price: n.price,
+    moq: n.moq,
+    leadTime: n.leadTime,
     station: n.station,
-    lossRate: n.lossRate
+    lossRate: n.lossRate,
+    process: n.process
   }))
 }
 

@@ -260,6 +260,11 @@ const routes: RouteRecordRaw[] = [
         name: '/project/master-plan-editor',
         component: v('project/ProjectMasterPlanEditorView'),
         meta: { title: '新建项目主计划', desc: '从空白板开始创建新的项目主计划', group: 'project', groupTitle: '项目管理', batch: 'P0' }
+      },
+      // 父级 /dev/bom-template 直接访问的兜底重定向（父菜单无 comp，未被注册为叶子路由）
+      {
+        path: 'dev/bom-template',
+        redirect: '/dev/bom-template/ebom'
       }
     ]
   },

@@ -30,8 +30,11 @@
         <el-table-column v-if="category === 'EBOM'" label="封装" width="110"><template #default="{ row }">{{ row.package || '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'PBOM'" label="供应商" min-width="150"><template #default="{ row }">{{ row.supplier || '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'PBOM'" label="含税单价" width="90"><template #default="{ row }">{{ row.price != null ? '¥' + row.price : '—' }}</template></el-table-column>
+        <el-table-column v-if="category === 'PBOM'" label="交期" width="90"><template #default="{ row }">{{ row.leadTime || '—' }}</template></el-table-column>
+        <el-table-column v-if="category === 'PBOM'" label="MOQ" width="90"><template #default="{ row }">{{ row.moq != null ? row.moq : '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'MBOM'" label="工位" width="110"><template #default="{ row }">{{ row.station || '—' }}</template></el-table-column>
         <el-table-column v-if="category === 'MBOM'" label="损耗率" width="90"><template #default="{ row }">{{ row.lossRate != null ? (row.lossRate * 100).toFixed(2) + '%' : '—' }}</template></el-table-column>
+        <el-table-column v-if="category === 'MBOM'" label="工序" min-width="150"><template #default="{ row }">{{ row.process || '—' }}</template></el-table-column>
         <el-table-column label="替代料" min-width="110"><template #default="{ row }">{{ (row.alternate || []).join(', ') || '—' }}</template></el-table-column>
         <el-table-column prop="level" label="层级" width="60" />
         <el-table-column prop="qty" label="用量" width="60" />

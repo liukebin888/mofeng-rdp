@@ -277,10 +277,16 @@ export interface BomNode {
   supplier?: string
   /** 含税单价（采购 BOM 口径） */
   price?: number
+  /** 最小起订量 MOQ（采购 BOM 口径） */
+  moq?: number
+  /** 交期（采购 BOM 口径，如 "4 周"） */
+  leadTime?: string
   /** 工位（制造 BOM 口径） */
   station?: string
   /** 损耗率（制造 BOM 口径，小数，如 0.005 = 0.5%） */
   lossRate?: number
+  /** 工序（制造 BOM 口径） */
+  process?: string
 }
 
 export interface DocSignoff {

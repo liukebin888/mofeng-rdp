@@ -151,9 +151,13 @@ describe('BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
     nodes.forEach((n, i) => {
       expect(n.supplier).toBe(tpl.nodes[i].supplier)
       expect(n.price).toBe(tpl.nodes[i].price)
+      expect(n.moq).toBe(tpl.nodes[i].moq)
+      expect(n.leadTime).toBe(tpl.nodes[i].leadTime)
     })
     expect(nodes.some((n) => n.supplier)).toBe(true)
     expect(nodes.some((n) => n.price != null)).toBe(true)
+    expect(nodes.some((n) => n.moq != null)).toBe(true)
+    expect(nodes.some((n) => n.leadTime)).toBe(true)
   })
 
   it('制造 BOM 投影透传工位/损耗率', () => {
@@ -163,9 +167,11 @@ describe('BOM 模板引擎 · instantiateEbomTemplate 投影', () => {
     nodes.forEach((n, i) => {
       expect(n.station).toBe(tpl.nodes[i].station)
       expect(n.lossRate).toBe(tpl.nodes[i].lossRate)
+      expect(n.process).toBe(tpl.nodes[i].process)
     })
     expect(nodes.some((n) => n.station)).toBe(true)
     expect(nodes.some((n) => n.lossRate != null)).toBe(true)
+    expect(nodes.some((n) => n.process)).toBe(true)
   })
 
   it('parentMaterialCode 按层级正确透传', () => {
