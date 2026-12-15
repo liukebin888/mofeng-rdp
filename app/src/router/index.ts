@@ -104,7 +104,10 @@ export const MENUS: MenuGroup[] = [
         { path: '/dev/bom-template/purchase', title: '采购 BOM', desc: 'IATF 16949 采购口径标准模板 + 实例化', icon: 'Money', comp: v('dev/PurchaseBomTemplateView') },
         { path: '/dev/bom-template/mfg', title: '制造 BOM', desc: '工艺路线口径标准模板 + 实例化', icon: 'Cpu', comp: v('dev/MfgBomTemplateView') }
       ] },
-      { path: '/dev/ecr', title: 'ECR / ECN', desc: '影响闭包逐项确认', icon: 'RefreshRight', comp: v('dev/EcrView') },
+      { path: '/dev/ecr', title: 'ECR / ECN', desc: '变更申请台账 + 变更单模板', icon: 'RefreshRight', children: [
+        { path: '/dev/ecr/ledger', title: 'ECR/ECN 台账', desc: '影响闭包逐项确认', icon: 'RefreshRight', comp: v('dev/EcrView') },
+        { path: '/dev/ecr/template', title: '变更单模板', desc: '标准变更单字段骨架 + 实例化', icon: 'Files', comp: v('dev/ChangeTemplateView') }
+      ] },
       { path: '/dev/gate', title: '评审与门禁', desc: '5 闸门 + 48 控制点', icon: 'Lock', comp: v('dev/GateView') },
       { path: '/dev/baseline', title: '基线管理', desc: '冻结不可变 + 哈希校验', icon: 'Cpu', comp: v('dev/BaselineView') },
       { path: '/dev/version', title: '软件版本', desc: 'SCI 与刷写台账', icon: 'Monitor', comp: v('dev/VersionView') },
@@ -265,6 +268,11 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'dev/bom-template',
         redirect: '/dev/bom-template/ebom'
+      },
+      // 父级 /dev/ecr 直接访问的兜底重定向（父菜单无 comp，未被注册为叶子路由）
+      {
+        path: 'dev/ecr',
+        redirect: '/dev/ecr/ledger'
       }
     ]
   },

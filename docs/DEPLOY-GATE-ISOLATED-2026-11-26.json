@@ -1,21 +1,21 @@
 {
   "artifact": "isolated gates 4/5/6 recheck",
-  "generatedAt": "2026-12-11T14:55:12.087Z",
+  "generatedAt": "2026-12-15T14:01:56.217Z",
   "verdict": "PASS_ISOLATED_GATES_4_5_6",
   "fatal": null,
   "isolation": {
-    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797000862455（系统临时目录，非 git 工作区）",
-    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797000862455\\data",
-    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797000862455\\gate-dist",
+    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797343265361（系统临时目录，非 git 工作区）",
+    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797343265361\\data",
+    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797343265361\\gate-dist",
     "backendPort": 8788,
-    "previewPort": 5181,
+    "previewPort": 4181,
     "injectedBase": "http://127.0.0.1:8788",
     "note": "smoke/e2e 全程只连隔离后端 8788；正式 8787 仅被门禁 6 只读 GET /api/audit"
   },
   "frontendInjection": {
     "injectedBase": "http://127.0.0.1:8788",
-    "assetPath": "assets/index-BFOdEKKB.js",
-    "bytes": 1866981,
+    "assetPath": "assets/index-CfVWi9wU.js",
+    "bytes": 1885842,
     "backend8788Count": 1,
     "node8787Count": 0,
     "java8088Count": 1,
@@ -34,9 +34,9 @@
     "gate4_smoke": {
       "name": "smoke（104 路由真实浏览器冒烟）",
       "exit": 0,
-      "base": "http://127.0.0.1:5181",
-      "total": 105,
-      "ok": 105,
+      "base": "http://127.0.0.1:4181",
+      "total": 112,
+      "ok": 112,
       "badCount": 0,
       "errorCount": 0,
       "errors": [],
@@ -46,7 +46,7 @@
     "gate5_e2e": {
       "name": "e2e（交互点击级回归）",
       "exit": 0,
-      "base": "http://127.0.0.1:5181",
+      "base": "http://127.0.0.1:4181",
       "pass": 33,
       "fail": 0,
       "pageerrorPresent": false,
@@ -96,7 +96,7 @@
   "isolatedDataFiles": [
     {
       "file": "state-T-1001.json",
-      "bytes": 242343
+      "bytes": 248911
     },
     {
       "file": "users-T-1001.json",

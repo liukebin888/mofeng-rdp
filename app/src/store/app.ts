@@ -156,6 +156,8 @@ import {
   type DrawingOpResult
 } from '@/domain/drawing'
 import { instantiateEbomTemplate as instantiateEbom } from '@/domain/ebomTemplate'
+import { instantiateChangeTemplate } from '@/domain/changeTemplate'
+import type { EcrItem } from '@/domain/types'
 import { summarizeAnnotations, type DocAnnotation } from '@/domain/docAnnotation'
 import { appendRemoteAudit, checkBackend, loadRemoteState, saveRemoteState, seedRemoteAudit, repoBase } from '@/infra/repo'
 import { createPersistScheduler } from '@/infra/persistScheduler'
@@ -2856,6 +2858,22 @@ export const useAppStore = defineStore('app', () => {
     ecr.ecnVerification = { verified, note }
     log('UPDATE', 'ECR', ecrId, { ecnVerification: { verified, note } })
     notify(verified ? 'success' : 'warning', verified ? `ECN 验证通过：${note || '执行结果已确认'}` : `ECN 验证不通过：${note || '待整改后重验'}`)
+  }
+
+  /** 变更单模板实例化：按模板投影为 EcrItem 草稿并追加到 data.value.ecrs（找不到模板返回 null） */
+  function instantiateChangeFromTemplate(templateId: string, pid?: string): EcrItem | null {
+    if (!guard('update')) return null
+    const targetProjectId = pid || projectId.value
+    const draft = instantiateChangeTemplate(templateId, targetProjectId, { seq: data.value.ecrs.length + 1 })
+    if (!draft) {
+      notify('error', '变更单模板不存在或实例化失败')
+      return null
+    }
+    data.value.ecrs = [...data.value.ecrs, draft]
+    log('CREATE', 'ECR', draft.id, { templateId, code: draft.code, projectId: targetProjectId })
+    persist()
+    notify('success', `已按模板生成 ECR 草稿 ${draft.code}`)
+    return draft
   }
 
   type EcrItemStage = '影响评估' | '审批中' | 'ECN执行' | 'ECN验证' | '已关闭'
@@ -7780,6 +7798,7 @@ export const useAppStore = defineStore('app', () => {
     confirmClosure,
     advanceEcr,
     verifyEcn,
+    instantiateChangeFromTemplate,
     addDeviation,
     closeDeviation,
     addResolution,
