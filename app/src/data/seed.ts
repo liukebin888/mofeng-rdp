@@ -1590,6 +1590,8 @@ export function buildSeed() {
       buildApprovalChain('DEF-INCIDENT', 'FLOW-INCIDENT', '重大质量事故审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['电子研发中心', '结构研发中心', '工艺技术中心', '质量中心'] }, [{ key: 'incidentId', label: '重大质量事故' }, { key: 'title', label: '事故标题' }, { key: 'code', label: '事故编号' }]),
       // ⑩d·计划变更申请单审批链（PCR：草稿 → 提交 → 审核 → 并行会签 → 批准 → 计划升版生效存档）
       buildApprovalChain('DEF-PLAN-CHANGE', 'FLOW-PLAN-CHANGE', '计划变更审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['电子研发中心', '结构研发中心', '工艺技术中心', '质量中心'] }, [{ key: 'planChangeId', label: '变更申请单' }, { key: 'subPlanName', label: '开发计划' }, { key: 'changeType', label: '变更类型' }, { key: 'toVersion', label: '目标版本' }]),
+      // ⑩e·ECR 变更审批链（ECR：影响评估 → 提交 → 审核 → 并行会签 → 批准 → ECN 执行闭环）
+      buildApprovalChain('DEF-ECR-CHANGE', 'FLOW-ECR-CHANGE', 'ECR变更审批', { ...DEFAULT_APPROVAL_ROLES, signRoles: ['电子研发中心', '结构研发中心', '工艺技术中心', '质量中心'] }, [{ key: 'ecrId', label: '变更单' }, { key: 'title', label: '变更标题' }, { key: 'sourceObjType', label: '来源对象' }]),
       // ⑪ 零件号申请命名（CJQW0106 B1 附表5：发起 → 产品总监审核 → 项目号管理专员编号确认 → 标准化批准）
       {
         id: 'DEF-PN',

@@ -129,3 +129,18 @@ export function exportChangeLedger(ecrs: EcrItem[]): string {
   })
   return [header, ...lines].join('\n')
 }
+
+/**
+ * ECR 提交审批前置校验（fail-closed）。
+ *   - 四维影响评估必须全部完成（impactComplete 无缺项），否则 ECR_IMPACT_INCOMPLETE；
+ *   - 阶段须为「影响评估」或「已驳回」（驳回后可重提），否则 ECR_STAGE；
+ *   - 标题非空，否则 ECR_TITLE。
+ * 返回 fail-closed（ok=false 时给出 code + message）。
+ */
+export function submitEcrGuard(ecr: EcrItem): { ok: boolean; code?: string; message: string } {
+  const ic = impactComplete(ecr)
+  if (!ic.ok) return { ok: false, code: 'ECR_IMPACT_INCOMPLETE', message: `四维影响评估未完成（缺 ${ic.missing.join('、')}）` }
+  if (ecr.stage !== '影响评估' && ecr.stage !== '已驳回') return { ok: false, code: 'ECR_STAGE', message: `当前阶段「${ecr.stage}」不可提交审批（仅影响评估/已驳回可提交）` }
+  if (!ecr.title || !ecr.title.trim()) return { ok: false, code: 'ECR_TITLE', message: '变更标题不能为空' }
+  return { ok: true, message: '影响评估已完成，可提交审批' }
+}

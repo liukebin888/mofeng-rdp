@@ -213,12 +213,14 @@ export interface EcrItem {
   title: string
   sourceObjType: string
   sourceObjId: string
-  stage: '影响评估' | '审批中' | 'ECN执行' | 'ECN验证' | '已关闭'
+  stage: '影响评估' | '审批中' | 'ECN执行' | 'ECN验证' | '已关闭' | '已驳回'
   impacts: { dim: string; assessed: boolean; note: string }[]
   closure: { objType: string; objId: string; objCode: string; decision: '' | '修改' | '确认无影响' | '废弃'; note: string }[]
   highRisk: boolean
   /** C-18：ECN 已执行后是否通过验证（验证结论：验证通过/验证不通过），未验证不得关闭 */
   ecnVerification?: { verified: boolean; note: string }
+  /** 提交审批后关联的流程实例 id（审批流闭环用） */
+  flowInstanceId?: string
 }
 
 export interface Supplier {

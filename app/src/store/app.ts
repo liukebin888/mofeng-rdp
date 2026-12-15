@@ -157,6 +157,7 @@ import {
 } from '@/domain/drawing'
 import { instantiateEbomTemplate as instantiateEbom } from '@/domain/ebomTemplate'
 import { instantiateChangeTemplate } from '@/domain/changeTemplate'
+import { submitEcrGuard, approversWithSupplyChain } from '@/domain/change'
 import type { EcrItem } from '@/domain/types'
 import { summarizeAnnotations, type DocAnnotation } from '@/domain/docAnnotation'
 import { appendRemoteAudit, checkBackend, loadRemoteState, saveRemoteState, seedRemoteAudit, repoBase } from '@/infra/repo'
@@ -2826,9 +2827,27 @@ export const useAppStore = defineStore('app', () => {
     notify('success', `闭包项 ${item.objCode} 已确认为「${decision || '未确认'}」`)
   }
 
+  /** 标记某影响维度的评估状态（四维影响评估的交互入口，供 EcrView 评估后提交审批） */
+  function assessImpact(ecrId: string, dim: string, assessed: boolean, note = '') {
+    const ecr = data.value.ecrs.find((e) => e.id === ecrId)
+    if (!ecr) return
+    const item = ecr.impacts.find((i) => i.dim === dim)
+    if (!item) return
+    item.assessed = assessed
+    item.note = note
+    log('UPDATE', 'ECR', ecrId, { impact: dim, assessed, note })
+    notify('success', `影响维度「${dim}」已${assessed ? '标记为已评估' : '取消评估'}`)
+  }
+
   function advanceEcr(ecrId: string) {
     const ecr = data.value.ecrs.find((e) => e.id === ecrId)
     if (!ecr) return
+    // 已驳回的 ECR 不可经「推进流转」绕过审批（须重新提交审批）；此为防御性守卫，不改既有线性流转
+    if (ecr.stage === '已驳回') {
+      notify('error', '该 ECR 已被驳回，请重新提交审批，不可直接推进流转')
+      log('UPDATE', 'ECR', ecrId, { note: '已驳回状态不可推进流转' }, undefined, 'DENY')
+      return
+    }
     const unconfirmed = ecr.closure.filter((c) => !c.decision)
     if (ecr.stage === 'ECN执行' && unconfirmed.length) {
       notify('error', `CHG_UNCONFIRMED：仍有 ${unconfirmed.length} 项未确认，ECR 不得关闭（C-17）`)
@@ -2861,10 +2880,10 @@ export const useAppStore = defineStore('app', () => {
   }
 
   /** 变更单模板实例化：按模板投影为 EcrItem 草稿并追加到 data.value.ecrs（找不到模板返回 null） */
-  function instantiateChangeFromTemplate(templateId: string, pid?: string): EcrItem | null {
+  function instantiateChangeFromTemplate(templateId: string, pid?: string, title?: string): EcrItem | null {
     if (!guard('update')) return null
     const targetProjectId = pid || projectId.value
-    const draft = instantiateChangeTemplate(templateId, targetProjectId, { seq: data.value.ecrs.length + 1 })
+    const draft = instantiateChangeTemplate(templateId, targetProjectId, { seq: data.value.ecrs.length + 1, title })
     if (!draft) {
       notify('error', '变更单模板不存在或实例化失败')
       return null
@@ -2876,7 +2895,39 @@ export const useAppStore = defineStore('app', () => {
     return draft
   }
 
-  type EcrItemStage = '影响评估' | '审批中' | 'ECN执行' | 'ECN验证' | '已关闭'
+  /** 构建 ECR 审批的增补会签节点（CHG-003 高风险增补 + CHG-004 供应链增补，落地不虚假宣称） */
+  function buildEcrCustomNodes(ecr: EcrItem): import('@/domain/flowEngine').CustomApproverAddition[] {
+    // 固定链会签角色（buildApprovalChain 的 4 中心）之外的增补角色集
+    const fixedSignRoles = ['电子研发中心', '结构研发中心', '工艺技术中心', '质量中心']
+    const extra = approversWithSupplyChain(ecr).filter((r) => !fixedSignRoles.includes(r))
+    if (extra.length === 0) return []
+    return [{ name: '增补会签（高风险/供应链）', kind: 'sign', signRoles: extra, slaHours: 72 }]
+  }
+
+  /** ECR 提交审批：跑 submitEcrGuard 校验 → launchFlow 发起 DEF-ECR-CHANGE → 回写 stage='审批中'+flowInstanceId（闭环起点） */
+  function submitEcrForApproval(ecr: EcrItem): boolean {
+    if (!guard('update')) return false
+    const g = submitEcrGuard(ecr)
+    if (!g.ok) {
+      notify('error', `${g.code ?? 'ECR_SUBMIT'}：${g.message}`)
+      log('SUBMIT', 'ECR', ecr.id, { note: g.message }, undefined, 'DENY')
+      return false
+    }
+    const instId = launchFlow('DEF-ECR-CHANGE', `ECR变更审批：${ecr.title}`, { ecrId: ecr.id, title: ecr.title, sourceObjType: ecr.sourceObjType }, buildEcrCustomNodes(ecr), ecr.projectId)
+    if (!instId) {
+      notify('error', 'ECR 审批链启动失败')
+      log('SUBMIT', 'ECR', ecr.id, { note: 'launchFlow 未返回实例' }, undefined, 'DENY')
+      return false
+    }
+    ecr.stage = '审批中'
+    ecr.flowInstanceId = instId
+    log('SUBMIT', 'ECR', ecr.id, { to: '审批中', flowInstanceId: instId })
+    persist()
+    notify('success', `ECR「${ecr.code}」已提交审批，流程已发起`)
+    return true
+  }
+
+  type EcrItemStage = '影响评估' | '审批中' | 'ECN执行' | 'ECN验证' | '已关闭' | '已驳回'
 
   /** C-46：纠偏项回写计划 + 重算偏差（两者完成方可关闭） */
   function addDeviation(measure: string) {
@@ -5730,6 +5781,10 @@ export const useAppStore = defineStore('app', () => {
     if (next.status === '已完成' && inst.defCode === 'FLOW-PLAN-CHANGE') {
       finalizePlanChangeApproval(inst)
     }
+    // ECR 变更审批流程完成 → 回写变更单进入「ECN执行」阶段（闭环：提交 → 审批 → 批准后 ECN 执行）
+    if (next.status === '已完成' && inst.defCode === 'FLOW-ECR-CHANGE') {
+      finalizeEcrApproval(inst)
+    }
     persist()
     notify('success', next.status === '已完成' ? `${inst.title} 流程已走完` : `${inst.title} 已推进至下一节点`)
   }
@@ -6122,6 +6177,16 @@ export const useAppStore = defineStore('app', () => {
       if (pc) {
         updatePlanChange(planChangeId, { status: '已驳回' })
         log('REJECT', '计划变更审批', planChangeId, { to: '已驳回', flowInstanceId: inst.id })
+      }
+    }
+    // ECR 变更审批驳回 → 回写变更单状态「已驳回」（与 approveFlow 侧 finalizeEcrApproval 对称）
+    if (inst.defCode === 'FLOW-ECR-CHANGE') {
+      const ecrId = String(inst.form?.ecrId ?? '')
+      const ecr = (data.value.ecrs ?? []).find((e) => e.id === ecrId)
+      if (ecr) {
+        ecr.stage = '已驳回'
+        ecr.flowInstanceId = inst.id
+        log('REJECT', 'ECR审批', ecrId, { to: '已驳回', flowInstanceId: inst.id })
       }
     }
   }
@@ -7093,6 +7158,21 @@ export const useAppStore = defineStore('app', () => {
     notify('success', `计划变更申请单「${before.code}」已批准生效，开发计划「${before.subPlanName}」升版至 ${before.toVersion} 并存档`)
   }
 
+  /** ECR 变更审批通过后回写：stage → 'ECN执行'（衔接既有 ECN 验证/关闭状态机）。不 persist，靠 approveFlow 末尾 persist 兜底 */
+  function finalizeEcrApproval(inst: import('@/domain/flowEngine').FlowInstance) {
+    const ecrId = String(inst.form?.ecrId ?? '')
+    const ecr = (data.value.ecrs ?? []).find((e) => e.id === ecrId)
+    if (!ecr) {
+      log('UPDATE', 'ECR', ecrId, { note: '审批完成但未找到变更单' }, undefined, 'DENY')
+      notify('warning', 'ECR 审批已走完，但未找到对应变更单，未回写状态')
+      return
+    }
+    ecr.stage = 'ECN执行'
+    ecr.flowInstanceId = inst.id
+    log('UPDATE', 'ECR', ecrId, { to: 'ECN执行', flowInstanceId: inst.id })
+    notify('success', `ECR「${ecr.code}」已批准，进入 ECN 执行阶段`)
+  }
+
   // ===========================================================================
   // 评审管理（REV-001~005：五大类评审台账 + 标准四步审批链 + 批准生效存档）
   // 分层铁律：校验单一权威在 reviewManagement.ts（validateReview / reviewKpis）；
@@ -7796,9 +7876,11 @@ export const useAppStore = defineStore('app', () => {
     freeze,
     verify,
     confirmClosure,
+    assessImpact,
     advanceEcr,
     verifyEcn,
     instantiateChangeFromTemplate,
+    submitEcrForApproval,
     addDeviation,
     closeDeviation,
     addResolution,

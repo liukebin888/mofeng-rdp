@@ -2,6 +2,7 @@
   <div>
     <PageHeader title="ECR / ECN" desc="四维影响评估（软件/硬件/安全/供应链）→ 闭包逐项确认 → ECN 执行验证；任一未确认 ECR 不得关闭（C-16~C-18）">
       <template #actions>
+        <el-button size="small" type="primary" @click="openCreateDialog">新建变更</el-button>
         <el-button size="small" type="primary" :disabled="!ecr" @click="advance">推进流转</el-button>
       </template>
     </PageHeader>
@@ -22,10 +23,18 @@
       <div class="grid" style="gap: 12px">
         <div class="panel">
           <div class="panel-title">四维影响评估（未评估不得进入审批）</div>
+          <div v-if="ecr && (ecr.stage === '影响评估' || ecr.stage === '已驳回')" class="row" style="margin-bottom: 8px">
+            <el-button size="small" type="primary" @click="ecr && store.submitEcrForApproval(ecr)">提交审批</el-button>
+            <span class="dim">提交前须完成四维影响评估，提交后进入 ECR 审批链</span>
+          </div>
           <div class="grid grid-4">
             <div v-for="i in ecr?.impacts || []" :key="i.dim" class="imp">
               <div class="between"><b>{{ i.dim }}</b><span class="tag" :class="i.assessed ? 'ok' : 'fail'">{{ i.assessed ? '已评估' : '未评估' }}</span></div>
-              <div class="dim">{{ i.note }}</div>
+              <div class="dim">{{ i.note || '—' }}</div>
+              <div v-if="ecr && (ecr.stage === '影响评估' || ecr.stage === '已驳回')" class="row" style="margin-top: 6px; gap: 4px">
+                <el-button size="small" :type="i.assessed ? 'info' : 'primary'" @click="assess(i.dim, !i.assessed)">{{ i.assessed ? '取消评估' : '标记评估' }}</el-button>
+                <el-input :model-value="i.note" size="small" placeholder="评估说明" @change="(v: string) => assess(i.dim, true, v)" />
+              </div>
             </div>
           </div>
           <div v-if="ecr?.highRisk" class="src-note" style="margin-top: 8px">
@@ -69,6 +78,32 @@
         </div>
       </div>
     </div>
+
+    <el-dialog v-model="showCreateDialog" title="新建变更" width="640px">
+      <template v-if="createStep === 'template'">
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 8px">
+          <div v-for="t in templates" :key="t.id" class="ecard" @click="pickTemplate(t)">
+            <div class="between">
+              <b>{{ t.name }}</b>
+              <span class="tag" :class="t.highRisk ? 'fail' : 'ok'">{{ t.tag }}</span>
+            </div>
+            <div class="dim">{{ t.standard }}</div>
+            <div class="dim">来源对象：{{ t.sourceObjType }}</div>
+            <div class="dim">影响维度：{{ t.impactDims.join(' / ') }}</div>
+          </div>
+        </div>
+      </template>
+      <template v-else>
+        <div class="row" style="margin-bottom: 8px"><b>变更标题</b></div>
+        <el-input v-model="createTitle" placeholder="变更标题" />
+        <div class="dim" style="margin: 8px 0">来源对象：{{ selectedTemplate?.sourceObjType }}</div>
+        <div class="dim">影响维度：{{ selectedTemplate?.impactDims.join(' / ') }}</div>
+        <div class="row" style="margin-top: 16px; justify-content: flex-end; gap: 8px">
+          <el-button size="small" @click="createStep = 'template'">上一步</el-button>
+          <el-button size="small" type="primary" @click="createDraft">创建草稿</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -78,6 +113,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { closureStatus, impactComplete, requiredApprovers, closeEcr } from '@/domain/change'
+import { changeTemplateMetas, type ChangeTemplateMeta } from '@/domain/changeTemplate'
 import type { EcrItem } from '@/domain/types'
 
 const store = useAppStore()
@@ -88,9 +124,46 @@ const verifyNote = ref('')
 const closure = computed(() => (ecr.value ? closureStatus(ecr.value) : { total: 0, unconfirmed: [], modified: 0, noImpact: 0, dropped: 0, canClose: false }))
 const impacts = computed(() => (ecr.value ? impactComplete(ecr.value) : { ok: true, missing: [] }))
 
+// —— 新建变更（模板 → 填写 → 创建草稿）——
+const showCreateDialog = ref(false)
+const createStep = ref<'template' | 'form'>('template')
+const selectedTemplate = ref<ChangeTemplateMeta | null>(null)
+const createTitle = ref('')
+const templates = changeTemplateMetas()
+
+function openCreateDialog() {
+  showCreateDialog.value = true
+  createStep.value = 'template'
+  selectedTemplate.value = null
+  createTitle.value = ''
+}
+function pickTemplate(t: ChangeTemplateMeta) {
+  selectedTemplate.value = t
+  createTitle.value = t.titlePrefix
+  createStep.value = 'form'
+}
+function createDraft() {
+  if (!selectedTemplate.value) return
+  const draft = store.instantiateChangeFromTemplate(
+    selectedTemplate.value.id,
+    undefined,
+    createTitle.value.trim() || selectedTemplate.value.titlePrefix
+  )
+  if (draft) {
+    ecr.value = draft
+    showCreateDialog.value = false
+    createStep.value = 'template'
+    selectedTemplate.value = null
+  }
+}
+
 function choose(objId: string, decision: string, note?: string) {
   if (!ecr.value) return
   store.confirmClosure(ecr.value.id, objId, (decision || '') as '' | '修改' | '确认无影响' | '废弃', note || '')
+}
+function assess(dim: string, assessed: boolean, note?: string) {
+  if (!ecr.value) return
+  store.assessImpact(ecr.value.id, dim, assessed, note || '')
 }
 function advance() {
   if (!ecr.value) return
