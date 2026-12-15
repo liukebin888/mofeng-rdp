@@ -319,6 +319,38 @@ export interface DocItem {
   retentionDue?: string
 }
 
+/**
+ * 图纸受控台账实体（与 domain/drawing.ts 的 Drawing 结构完全一致）。
+ * 注：为避免 types.ts ↔ drawing.ts 循环依赖，此处完整复制字段定义，
+ * 复用本文件已有的 DocSignoff / DocComment / DocVersionNode 类型。
+ * 图纸 = 受控文档的「图纸」专业形态（discipline 固定 '图纸'）。
+ */
+export interface Drawing {
+  id: string
+  projectId: string
+  /** 图号（如 'DWG-001'） */
+  drawingNo: string
+  /** 图名 */
+  name: string
+  /** 图档格式（如 'PDF' | 'DWG' | 'DXF' | 'STEP' | 'IGES'） */
+  format: string
+  /** 图纸版本（如 'A'） */
+  version: string
+  /** 复用 docEngine 的四态 */
+  status: '草稿' | '会签中' | '已发布' | '已作废'
+  /** 固定 '图纸' */
+  discipline: string
+  /** 关联物料号（E-BOM 物料） */
+  materialCode?: string
+  signoffs: DocSignoff[]
+  comments: DocComment[]
+  versionChain: DocVersionNode[]
+  checkoutBy?: string
+  checkoutAt?: string
+  effectiveFlag?: boolean
+  hash?: string
+}
+
 export interface Deliverable {
   id: string
   projectId: string

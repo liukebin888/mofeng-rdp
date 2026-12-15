@@ -5,7 +5,7 @@
  *   「远程 version 不符」分支必须以**远程 data 为基底**做增量合并，而不是用
  *   本地 `buildSeed()` 全量覆盖（后者会重置演示业务实体、破坏演示数据零改动）。
  *
- * 只做 11 件事（其余字段逐字段原样保留）：
+ * 只做 13 件事（其余字段逐字段原样保留）：
  *   ① 写 `version = toVersion`；
  *   ② 缺 `sampleReviewTemplates` 则补 `[]`；
  *   ②b 缺 `qualityThresholds` 则补 `[]`（旧版本 state 未落盘该字段时兜底）；
@@ -17,6 +17,8 @@
  *      （12-10 新增会议通知/会议纪要页，旧版本 state 未落盘时兜底）；
  *   ②g 缺 `incidents` 则补 `[]`（12-10 新增重大质量事故台账，旧版本 state 未落盘时兜底）；
  *   ②h 缺 `planChanges` 则补 `[]`（12-11 新增计划变更申请单，旧版本 state 未落盘时兜底）；
+ *   ②i 缺 `drawings` 则补 `[]`（图纸受控台账，旧版本 state 未落盘时兜底）；
+ *   ②j 缺 `ebomTemplates` 则补 `[]`（E-BOM 内置模板，旧版本 state 未落盘时兜底）；
  *   ③ 按 `id` **就地替换** `flowDefinitions` 中的 `DEF-TRIAL-REVIEW`（缺失则追加）；
  *   ④ 其余所有字段（业务实体 / drafts / data.audit / 其余 35 条 def）原样保留。
  *
@@ -108,7 +110,7 @@ export function assertTwoStageReviewDef(def: FlowDefinition): void {
 }
 
 /**
- * 幂等合并式迁移：以远程 data 为基底，仅补/换 14 处增量字段（含 ②e 三字段 + ②f 四字段 + ②g 一字段），其余原样保留。
+ * 幂等合并式迁移：以远程 data 为基底，仅补/换 16 处增量字段（含 ②e 三字段 + ②f 四字段 + ②g/②h/②i/②j 各一字段），其余原样保留。
  *
  * @param prevData 远程 `data` 对象（作为基底，不修改）
  * @param newDef   改造后的 `DEF-TRIAL-REVIEW`（两段式，version 2）
@@ -224,6 +226,18 @@ export function migrateSampleReviewState(
   if (!Array.isArray(data.planChanges)) {
     data.planChanges = []
     changed.push('planChanges')
+  }
+
+  // ②i drawings（图纸受控台账；旧版本 state 未落盘时兜底）
+  if (!Array.isArray(data.drawings)) {
+    data.drawings = []
+    changed.push('drawings')
+  }
+
+  // ②j ebomTemplates（E-BOM 内置模板；旧版本 state 未落盘时兜底）
+  if (!Array.isArray(data.ebomTemplates)) {
+    data.ebomTemplates = []
+    changed.push('ebomTemplates')
   }
 
   // ③ 按 id 就地替换 DEF-TRIAL-REVIEW（缺失则追加）；其余 35 条 def 引用不变

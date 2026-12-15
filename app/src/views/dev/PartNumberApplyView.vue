@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="零件号申请命名" desc="依据《CJQW0106 产品型号编制办法 B1》附表5「零件号申请命名表」。选择发起类型后填写对应表一/二/三/四，最终内部型号由系统根据前面填写自动生成（不可手填）；审批链：发起 → 产品总监审核 → 项目号管理专员编号确认 → 标准化批准。红色 * 为必填项。">
+    <PageHeader title="产品零件号" desc="依据《CJQW0106 产品型号编制办法 B1》附表5「零件号申请命名表」。选择发起类型后填写对应表一/二/三/四，最终内部型号由系统根据前面填写自动生成（不可手填）；审批链：发起 → 产品总监审核 → 项目号管理专员编号确认 → 标准化批准。红色 * 为必填项。">
       <template #actions>
         <WorkflowFormShell
           :form="wfForm"
@@ -16,7 +16,7 @@
     </PageHeader>
 
     <div v-if="!wfForm" class="panel empty-panel">
-      <el-empty description="点击「新增」打开零件号申请命名表，开始填写" :image-size="80" />
+      <el-empty description="点击「新增」打开产品零件号表，开始填写" :image-size="80" />
       <div class="row center">
         <el-button type="primary" size="small" @click="wfNew">新增零件号申请</el-button>
       </div>

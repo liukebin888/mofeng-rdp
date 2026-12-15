@@ -21,6 +21,7 @@ import type {
   Deliverable,
   DeviationItem,
   DocItem,
+  Drawing,
   EcrItem,
   HandoffPoint,
   HourRecord,
@@ -102,6 +103,7 @@ import type { Review } from '@/domain/reviewManagement'
 import type { QualityIncident } from '@/domain/incident'
 import type { PlanChangeRequest } from '@/domain/planChange'
 import type { MeetingNotice, MeetingMinutes, MeetingNoticeTemplate, MeetingMinutesTemplate } from '@/domain/meetingDoc'
+import { EBOM_TEMPLATES, type EbomTemplate } from '@/domain/ebomTemplate'
 
 export const SEED_VERSION = 'mofeng.rdp.v1.0.42'
 const TENANT = 'T-1001'
@@ -643,6 +645,15 @@ export function buildSeed() {
 
   const docs: DocItem[] = []
 
+  /** 图纸受控台账（图纸与 EBOM 拆分后的「图纸」独立台账；通用平台不预置演示数据） */
+  const drawings: Drawing[] = []
+
+  /** E-BOM 内置模板（深拷贝骨架，避免共享 EBOM_TEMPLATES 引用，防止运行时污染常量） */
+  const ebomTemplates: EbomTemplate[] = EBOM_TEMPLATES.map((t) => ({
+    ...t,
+    nodes: t.nodes.map((n) => ({ ...n, alternate: n.alternate ? [...n.alternate] : undefined }))
+  }))
+
   /**
    * OTS 认可三大条件附件（单一数据源）。
    * 三大条件结果只由这些附件数据自动导出（domain/otsApproval），视图不可手填。
@@ -1129,6 +1140,8 @@ export function buildSeed() {
     costDocs,
     quoteCosts,
     docs,
+    drawings,
+    ebomTemplates,
     docAnnotations,
     samples,
     /** 主计划阶段样件需求汇总节点配置（空白模板：收集时间待用户设定） */

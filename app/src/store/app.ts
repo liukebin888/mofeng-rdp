@@ -144,6 +144,18 @@ import {
   veto,
   type ControlledDoc
 } from '@/domain/docEngine'
+import {
+  submitDrawingForSignoff as drawingSubmitSignoff,
+  signDrawing as drawingSign,
+  vetoDrawing as drawingVeto,
+  publishDrawing as drawingPublish,
+  revisionUpDrawing as drawingRevisionUp,
+  nextDrawingNo,
+  validateDrawing,
+  type Drawing,
+  type DrawingOpResult
+} from '@/domain/drawing'
+import { instantiateEbomTemplate as instantiateEbom } from '@/domain/ebomTemplate'
 import { summarizeAnnotations, type DocAnnotation } from '@/domain/docAnnotation'
 import { appendRemoteAudit, checkBackend, loadRemoteState, saveRemoteState, seedRemoteAudit, repoBase } from '@/infra/repo'
 import { createPersistScheduler } from '@/infra/persistScheduler'
@@ -988,6 +1000,8 @@ export const useAppStore = defineStore('app', () => {
   const projectBaselines = computed(() => data.value.baselines.filter((b) => b.projectId === projectId.value))
   const projectDeliverables = computed(() => data.value.deliverables.filter((d) => d.projectId === projectId.value))
   const projectDocs = computed(() => data.value.docs.filter((d) => d.projectId === projectId.value))
+  /** 图纸受控台账（当前项目） */
+  const projectDrawings = computed(() => (data.value.drawings ?? []).filter((d) => d.projectId === projectId.value))
   /** 图文档在线批注（空间锚定，对标 Oracle P2） */
   const projectAnnotations = computed<DocAnnotation[]>(() => (data.value.docAnnotations ?? []).filter((a) => a.projectId === projectId.value))
   /** 批注统计摘要（总数/开放/已解决/解决率） */
@@ -5424,6 +5438,168 @@ export const useAppStore = defineStore('app', () => {
     return searchDocs(data.value.docs as unknown as ControlledDoc[], query)
   }
 
+  // —— 图纸受控台账（图文档审签 · 薄封装 @/domain/drawing，不复制判定）——
+  function createDrawing(input: Partial<Drawing>): Drawing | null {
+    if (!guard('update')) return null
+    const list = data.value.drawings ?? []
+    const candidate: Drawing = {
+      id: `DWG-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      projectId: projectId.value,
+      drawingNo: nextDrawingNo(list),
+      name: (input.name ?? '').trim(),
+      format: (input.format ?? '').trim(),
+      version: (input.version ?? '').trim(),
+      status: '草稿',
+      discipline: '图纸',
+      materialCode: (input.materialCode ?? '').trim() || undefined,
+      signoffs: [],
+      comments: [],
+      versionChain: []
+    }
+    const v = validateDrawing(candidate)
+    if (!v.ok) {
+      notify('error', v.error || '图纸校验失败')
+      log('CREATE', '图纸', candidate.id, { ok: false, error: v.error }, undefined, 'DENY')
+      return null
+    }
+    data.value.drawings = [...list, candidate]
+    log('CREATE', '图纸', candidate.id, { drawingNo: candidate.drawingNo, name: candidate.name })
+    persist()
+    notify('success', `已新建图纸 ${candidate.drawingNo}`)
+    return candidate
+  }
+
+  function updateDrawing(id: string, patch: Partial<Drawing>): boolean {
+    if (!guard('update')) return false
+    const list = data.value.drawings ?? []
+    const idx = list.findIndex((x) => x.id === id)
+    if (idx < 0) {
+      notify('error', '图纸不存在')
+      return false
+    }
+    const before = list[idx]
+    const next = [...list]
+    next[idx] = { ...before, ...patch, id: before.id }
+    data.value.drawings = next
+    log('UPDATE', '图纸', id, next[idx], before)
+    persist()
+    return true
+  }
+
+  function deleteDrawing(id: string): boolean {
+    if (!guard('update')) return false
+    const list = data.value.drawings ?? []
+    const idx = list.findIndex((x) => x.id === id)
+    if (idx < 0) {
+      notify('error', '图纸不存在')
+      return false
+    }
+    const target = list[idx]
+    data.value.drawings = list.filter((x) => x.id !== id)
+    log('DELETE', '图纸', id, target)
+    persist()
+    return true
+  }
+
+  /** 图纸引擎结果统一落地：写回 data、审计留痕、持久化 */
+  function applyDrawingOp(id: string, action: string, op: DrawingOpResult): boolean {
+    const list = data.value.drawings ?? []
+    const idx = list.findIndex((d) => d.id === id)
+    if (idx < 0) return false
+    if (!op.ok) {
+      log(action, '图纸', id, { error: op.error }, undefined, 'DENY')
+      return false
+    }
+    const next = [...list]
+    next[idx] = op.doc!
+    data.value.drawings = next
+    log(action, '图纸', id, { status: op.doc!.status, version: op.doc!.version })
+    persist()
+    return true
+  }
+
+  function submitDrawingForSignoff(id: string) {
+    if (!guard('approve')) return
+    const d = (data.value.drawings ?? []).find((x) => x.id === id)
+    if (!d) return
+    const op = drawingSubmitSignoff(d, currentUser.value.id)
+    if (!applyDrawingOp(id, 'SIGNOFF', op)) {
+      notify('error', op.error || '发起会签失败')
+      return
+    }
+    notify('success', `${d.drawingNo} 已进入会签中`)
+  }
+
+  function signDrawing(id: string, role: string) {
+    if (!guard('approve')) return
+    const d = (data.value.drawings ?? []).find((x) => x.id === id)
+    if (!d) return
+    const op = drawingSign(d, role, currentUser.value.name, new Date().toISOString())
+    if (!applyDrawingOp(id, 'APPROVE', op)) {
+      notify('error', op.error || '会签失败')
+      return
+    }
+    const done = op.doc!.signoffs.filter((s) => s.signed).length
+    const total = op.doc!.signoffs.length
+    notify(op.code === 'COMPLETE' ? 'success' : 'info', `${d.drawingNo} 会签推进 ${done}/${total}${op.code === 'COMPLETE' ? '，会签齐备（可受控发布）' : ''}`)
+  }
+
+  function vetoDrawing(id: string, role: string, comment: string) {
+    if (!guard('approve')) return
+    const d = (data.value.drawings ?? []).find((x) => x.id === id)
+    if (!d) return
+    const op = drawingVeto(d, role, currentUser.value.name, comment, new Date().toISOString())
+    if (!applyDrawingOp(id, 'REJECT', op)) {
+      notify('error', op.error || '否决失败')
+      return
+    }
+    notify('warning', `${d.drawingNo} 被 ${role} 否决，整体退回草稿`)
+  }
+
+  function publishDrawing(id: string) {
+    if (!guard('approve')) return
+    const d = (data.value.drawings ?? []).find((x) => x.id === id)
+    if (!d) return
+    const op = drawingPublish(d, currentUser.value.name, new Date().toISOString())
+    if (!applyDrawingOp(id, 'PUBLISH', op)) {
+      notify('error', op.error || '发布失败')
+      return
+    }
+    notify('success', `${d.drawingNo} ${d.version} 已受控发布`)
+  }
+
+  function revisionUpDrawing(id: string, newVersion: string) {
+    if (!guard('update')) return
+    const d = (data.value.drawings ?? []).find((x) => x.id === id)
+    if (!d) return
+    const op = drawingRevisionUp(d, newVersion, currentUser.value.name)
+    if (!applyDrawingOp(id, 'REVISION', op)) {
+      notify('error', op.error || '升版失败')
+      return
+    }
+    notify('success', `${d.drawingNo} 升版至 ${newVersion}`)
+  }
+
+  /** E-BOM 模板实例化：投影为 BomNode[] 追加到当前项目 BOM（同 id 跳过，不覆盖） */
+  function instantiateEbomTemplate(templateId: string): number {
+    if (!guard('update')) return 0
+    const nodes = instantiateEbom(templateId, projectId.value)
+    if (nodes.length === 0) {
+      notify('error', '模板不存在或实例化失败')
+      return 0
+    }
+    const list = data.value.boms ?? []
+    const existing = new Set(list.map((n) => n.id))
+    const added = nodes.filter((n) => !existing.has(n.id))
+    if (added.length > 0) {
+      data.value.boms = [...list, ...added]
+      log('CREATE', 'EBOM', templateId, { nodeCount: added.length, projectId: projectId.value })
+      persist()
+      notify('success', `已实例化 ${added.length} 个 BOM 节点`)
+    }
+    return added.length
+  }
+
   // —— 流程引擎（SRS 4.4 审批能力 / FUN-017）——
   const flowDefinitions = computed<FlowDefinition[]>(() => (data.value.flowDefinitions ?? []) as FlowDefinition[])
   const flowInstances = computed(() => (data.value.flowInstances ?? []) as import('@/domain/flowEngine').FlowInstance[])
@@ -7436,6 +7612,7 @@ export const useAppStore = defineStore('app', () => {
     projectBaselines,
     projectDeliverables,
     projectDocs,
+    projectDrawings,
     projectAnnotations,
     annotationSummary,
     projectHours,
@@ -7701,6 +7878,15 @@ export const useAppStore = defineStore('app', () => {
     docResolveComment,
     docDownload,
     docSearch,
+    createDrawing,
+    updateDrawing,
+    deleteDrawing,
+    submitDrawingForSignoff,
+    signDrawing,
+    vetoDrawing,
+    publishDrawing,
+    revisionUpDrawing,
+    instantiateEbomTemplate,
     lightTasks,
     customFieldDefs,
     lightKanban,

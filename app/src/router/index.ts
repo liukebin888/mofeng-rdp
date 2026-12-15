@@ -91,12 +91,14 @@ export const MENUS: MenuGroup[] = [
   {
     key: 'dev', title: '研发过程', icon: 'Cpu', stage: 'P4', role: '系统工程师 / 设计', cp: 'K4 K5 K6 K7',
     items: [
-      { path: '/dev/part-number-apply', title: '零件号申请命名', desc: '附表5 零件号申请命名表：表一~四 + 型号自动生成 + 查重 + 审批流转', icon: 'EditPen', comp: v('dev/PartNumberApplyView') },
+      { path: '/dev/part-number-apply', title: '产品零件号', desc: '附表5 零件号申请命名表：表一~四 + 型号自动生成 + 查重 + 审批流转', icon: 'EditPen', comp: v('dev/PartNumberApplyView') },
       { path: '/dev/development-plan', title: '开发计划', desc: '六大开发计划（结构/电子/过程/模具/测试验证/外购外协件）+ 节点骨架模板', icon: 'Calendar', comp: v('dev/DevelopmentPlanView') },
       { path: '/dev/requirements', title: '需求条目库', desc: '六类多态 + 版本化', icon: 'Collection', comp: v('dev/RequirementsView') },
       { path: '/dev/grading', title: '分级判定', desc: '13 行真值表查表留痕', icon: 'Histogram', comp: v('dev/GradingView') },
       { path: '/dev/trace', title: '追溯与覆盖率', desc: '闭包 ≤6 跳 + 四类断链', icon: 'Link', comp: v('dev/TraceView') },
-      { path: '/dev/ebom', title: '图纸与 EBOM', desc: '三层用量汇总 + 冻结', icon: 'Files', comp: v('dev/EbomView') },
+      { path: '/dev/drawing', title: '图纸', desc: '图纸台账 + 图文档审签（草稿→会签中→已发布→已作废）', icon: 'Picture', comp: v('dev/DrawingView') },
+      { path: '/dev/ebom', title: 'E-BOM', desc: '三层用量汇总 + 冻结 + 齐套', icon: 'Files', comp: v('dev/EbomView') },
+      { path: '/dev/ebom-template', title: 'E-BOM 模板', desc: 'IPC-2581 口径标准模板 + 实例化', icon: 'Collection', comp: v('dev/EbomTemplateView') },
       { path: '/dev/ecr', title: 'ECR / ECN', desc: '影响闭包逐项确认', icon: 'RefreshRight', comp: v('dev/EcrView') },
       { path: '/dev/gate', title: '评审与门禁', desc: '5 闸门 + 48 控制点', icon: 'Lock', comp: v('dev/GateView') },
       { path: '/dev/baseline', title: '基线管理', desc: '冻结不可变 + 哈希校验', icon: 'Cpu', comp: v('dev/BaselineView') },

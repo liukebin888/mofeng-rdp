@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="图纸与 EBOM" desc="三层 BOM 用量自下而上汇总（HW-004）；冻结后结构不可直接编辑，任何增删改须经 ECR 产生新版本（HW-006）" />
+    <PageHeader title="E-BOM" desc="三层 BOM 用量自下而上汇总（HW-004）；冻结后结构不可直接编辑，任何增删改须经 ECR 产生新版本（HW-006）" />
 
     <div class="grid grid-4" style="margin-bottom: 12px">
       <KpiCard label="物料条目" :value="store.data.boms.length" unit="项" />
