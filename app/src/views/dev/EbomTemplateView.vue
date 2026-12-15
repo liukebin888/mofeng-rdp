@@ -26,13 +26,13 @@
         <el-table-column label="型号" width="150"><template #default="{ row }"><span class="mono">{{ row.model || '—' }}</span></template></el-table-column>
         <el-table-column label="规格" min-width="150"><template #default="{ row }">{{ row.spec || '—' }}</template></el-table-column>
         <el-table-column label="品牌" width="140"><template #default="{ row }">{{ row.brand || '—' }}</template></el-table-column>
-        <el-table-column label="备注" min-width="140"><template #default="{ row }">{{ row.remark || '—' }}</template></el-table-column>
         <el-table-column label="位号" width="80"><template #default="{ row }"><span class="mono">{{ row.refDes || '—' }}</span></template></el-table-column>
         <el-table-column label="封装" width="110"><template #default="{ row }">{{ row.package || '—' }}</template></el-table-column>
         <el-table-column label="替代料" min-width="110"><template #default="{ row }">{{ (row.alternate || []).join(', ') || '—' }}</template></el-table-column>
         <el-table-column prop="level" label="层级" width="60" />
         <el-table-column prop="qty" label="用量" width="60" />
         <el-table-column prop="makeBuy" label="制造分类" width="90" />
+        <el-table-column label="备注" min-width="140"><template #default="{ row }">{{ row.remark || '—' }}</template></el-table-column>
       </el-table>
     </div>
   </div>
