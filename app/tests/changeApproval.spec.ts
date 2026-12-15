@@ -19,6 +19,7 @@ const ecr = (p: Partial<EcrItem> = {}): EcrItem => ({
   ],
   closure: [],
   highRisk: false,
+  content: '将 R1 电阻由 10KΩ 改为 22KΩ',
   ...p
 })
 
@@ -56,7 +57,21 @@ describe('submitEcrGuard 提交审批前置校验（fail-closed）', () => {
     expect(r.code).toBe('ECR_TITLE')
   })
 
-  it('阶段「影响评估」+ 四维已评估 + 有标题 → ok', () => {
+  it('变更内容为空 → ECR_CONTENT_REQUIRED', () => {
+    const e = ecr({ content: '' })
+    const r = submitEcrGuard(e)
+    expect(r.ok).toBe(false)
+    expect(r.code).toBe('ECR_CONTENT_REQUIRED')
+  })
+
+  it('变更内容纯空格 → ECR_CONTENT_REQUIRED', () => {
+    const e = ecr({ content: '   ' })
+    const r = submitEcrGuard(e)
+    expect(r.ok).toBe(false)
+    expect(r.code).toBe('ECR_CONTENT_REQUIRED')
+  })
+
+  it('阶段「影响评估」+ 四维已评估 + 有标题 + 有内容 → ok', () => {
     const r = submitEcrGuard(ecr())
     expect(r).toEqual({ ok: true, message: expect.stringContaining('可提交审批') })
   })

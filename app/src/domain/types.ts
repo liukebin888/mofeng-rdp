@@ -221,6 +221,16 @@ export interface EcrItem {
   ecnVerification?: { verified: boolean; note: string }
   /** 提交审批后关联的流程实例 id（审批流闭环用） */
   flowInstanceId?: string
+  /** 变更内容（多行文本，必填，未填写不得提交审批/进入评估） */
+  content?: string
+  /** 变更处数（整数，本次变更涉及的修改点数量） */
+  count?: number
+  /** 变更原因 */
+  reason?: string
+  /** 变更类别 */
+  category?: string
+  /** 期望完成日期（YYYY-MM-DD） */
+  expectedDate?: string
 }
 
 export interface Supplier {

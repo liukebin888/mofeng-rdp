@@ -174,6 +174,16 @@ export interface InstantiateChangeOptions {
   title?: string
   /** 来源对象 id（sourceObjId，默认空串） */
   sourceObjId?: string
+  /** 变更内容（多行文本，必填） */
+  content?: string
+  /** 变更处数（整数） */
+  count?: number
+  /** 变更原因 */
+  reason?: string
+  /** 变更类别 */
+  category?: string
+  /** 期望完成日期（YYYY-MM-DD） */
+  expectedDate?: string
 }
 
 /**
@@ -206,7 +216,12 @@ export function instantiateChangeTemplate(
     stage: '影响评估',
     impacts: tpl.impactDims.map((dim) => ({ dim, assessed: false, note: '' })),
     closure: [],
-    highRisk: tpl.highRisk
+    highRisk: tpl.highRisk,
+    content: opts?.content,
+    count: opts?.count,
+    reason: opts?.reason,
+    category: opts?.category,
+    expectedDate: opts?.expectedDate
   }
 }
 

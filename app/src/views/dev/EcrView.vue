@@ -22,6 +22,17 @@
 
       <div class="grid" style="gap: 12px">
         <div class="panel">
+          <div class="panel-title">变更单信息</div>
+          <div v-if="!ecr" class="dim">请先在左侧选择或新建变更单</div>
+          <template v-else>
+            <div class="crow"><span class="mono" style="min-width: 72px">变更类别</span><span>{{ ecr.category || '—' }}</span><span v-if="ecr.count" class="tag" style="margin-left: auto">处数 {{ ecr.count }}</span></div>
+            <div class="crow"><span class="mono" style="min-width: 72px">变更内容</span><span style="white-space: pre-wrap">{{ ecr.content || '—' }}</span></div>
+            <div class="crow"><span class="mono" style="min-width: 72px">变更原因</span><span>{{ ecr.reason || '—' }}</span></div>
+            <div class="crow"><span class="mono" style="min-width: 72px">期望完成</span><span>{{ ecr.expectedDate || '—' }}</span></div>
+          </template>
+        </div>
+
+        <div class="panel">
           <div class="panel-title">四维影响评估（未评估不得进入审批）</div>
           <div v-if="ecr && (ecr.stage === '影响评估' || ecr.stage === '已驳回')" class="row" style="margin-bottom: 8px">
             <el-button size="small" type="primary" @click="ecr && store.submitEcrForApproval(ecr)">提交审批</el-button>
@@ -79,7 +90,7 @@
       </div>
     </div>
 
-    <el-dialog v-model="showCreateDialog" title="新建变更" width="640px">
+    <el-dialog v-model="showCreateDialog" title="新建变更" width="680px">
       <template v-if="createStep === 'template'">
         <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 8px">
           <div v-for="t in templates" :key="t.id" class="ecard" @click="pickTemplate(t)">
@@ -94,11 +105,34 @@
         </div>
       </template>
       <template v-else>
-        <div class="row" style="margin-bottom: 8px"><b>变更标题</b></div>
-        <el-input v-model="createTitle" placeholder="变更标题" />
-        <div class="dim" style="margin: 8px 0">来源对象：{{ selectedTemplate?.sourceObjType }}</div>
-        <div class="dim">影响维度：{{ selectedTemplate?.impactDims.join(' / ') }}</div>
-        <div class="row" style="margin-top: 16px; justify-content: flex-end; gap: 8px">
+        <div class="dim" style="margin-bottom: 6px">来源对象：{{ selectedTemplate?.sourceObjType }} · 影响维度：{{ selectedTemplate?.impactDims.join(' / ') }}</div>
+        <el-form label-width="88px" size="small">
+          <el-form-item label="变更标题" required>
+            <el-input v-model="createTitle" placeholder="变更标题" />
+          </el-form-item>
+          <el-form-item label="变更类别">
+            <el-input v-model="createCategory" placeholder="如：硬件 / 软件 / 安全 / 供应链" />
+          </el-form-item>
+          <el-form-item label="变更内容" required>
+            <el-input v-model="createContent" type="textarea" :rows="4" placeholder="请描述具体变更内容（如：将 R1 电阻由 10KΩ 改为 22KΩ）" />
+          </el-form-item>
+          <el-row :gutter="12">
+            <el-col :span="12">
+              <el-form-item label="变更处数">
+                <el-input-number v-model="createCount" :min="1" :max="999" style="width: 100%" placeholder="处数" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="期望完成">
+                <el-date-picker v-model="createExpectedDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-form-item label="变更原因">
+            <el-input v-model="createReason" type="textarea" :rows="2" placeholder="变更原因（可选）" />
+          </el-form-item>
+        </el-form>
+        <div class="row" style="margin-top: 8px; justify-content: flex-end; gap: 8px">
           <el-button size="small" @click="createStep = 'template'">上一步</el-button>
           <el-button size="small" type="primary" @click="createDraft">创建草稿</el-button>
         </div>
@@ -124,11 +158,16 @@ const verifyNote = ref('')
 const closure = computed(() => (ecr.value ? closureStatus(ecr.value) : { total: 0, unconfirmed: [], modified: 0, noImpact: 0, dropped: 0, canClose: false }))
 const impacts = computed(() => (ecr.value ? impactComplete(ecr.value) : { ok: true, missing: [] }))
 
-// —— 新建变更（模板 → 填写 → 创建草稿）——
+// —— 新建变更（模板 → 填写完整表单 → 创建草稿）——
 const showCreateDialog = ref(false)
 const createStep = ref<'template' | 'form'>('template')
 const selectedTemplate = ref<ChangeTemplateMeta | null>(null)
 const createTitle = ref('')
+const createContent = ref('')
+const createCount = ref<number | undefined>(undefined)
+const createReason = ref('')
+const createCategory = ref('')
+const createExpectedDate = ref('')
 const templates = changeTemplateMetas()
 
 function openCreateDialog() {
@@ -136,19 +175,32 @@ function openCreateDialog() {
   createStep.value = 'template'
   selectedTemplate.value = null
   createTitle.value = ''
+  createContent.value = ''
+  createCount.value = undefined
+  createReason.value = ''
+  createCategory.value = ''
+  createExpectedDate.value = ''
 }
 function pickTemplate(t: ChangeTemplateMeta) {
   selectedTemplate.value = t
   createTitle.value = t.titlePrefix
+  createCategory.value = t.tag
   createStep.value = 'form'
 }
 function createDraft() {
   if (!selectedTemplate.value) return
-  const draft = store.instantiateChangeFromTemplate(
-    selectedTemplate.value.id,
-    undefined,
-    createTitle.value.trim() || selectedTemplate.value.titlePrefix
-  )
+  if (!createContent.value.trim()) {
+    store.notify('error', '请先填写变更内容与处数')
+    return
+  }
+  const draft = store.instantiateChangeFromTemplate(selectedTemplate.value.id, undefined, {
+    title: createTitle.value.trim() || selectedTemplate.value.titlePrefix,
+    content: createContent.value.trim(),
+    count: createCount.value,
+    reason: createReason.value.trim(),
+    category: createCategory.value.trim(),
+    expectedDate: createExpectedDate.value
+  })
   if (draft) {
     ecr.value = draft
     showCreateDialog.value = false

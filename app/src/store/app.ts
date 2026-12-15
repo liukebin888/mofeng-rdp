@@ -2880,10 +2880,10 @@ export const useAppStore = defineStore('app', () => {
   }
 
   /** 变更单模板实例化：按模板投影为 EcrItem 草稿并追加到 data.value.ecrs（找不到模板返回 null） */
-  function instantiateChangeFromTemplate(templateId: string, pid?: string, title?: string): EcrItem | null {
+  function instantiateChangeFromTemplate(templateId: string, pid?: string, opts?: { title?: string; content?: string; count?: number; reason?: string; category?: string; expectedDate?: string }): EcrItem | null {
     if (!guard('update')) return null
     const targetProjectId = pid || projectId.value
-    const draft = instantiateChangeTemplate(templateId, targetProjectId, { seq: data.value.ecrs.length + 1, title })
+    const draft = instantiateChangeTemplate(templateId, targetProjectId, { seq: data.value.ecrs.length + 1, title: opts?.title, content: opts?.content, count: opts?.count, reason: opts?.reason, category: opts?.category, expectedDate: opts?.expectedDate })
     if (!draft) {
       notify('error', '变更单模板不存在或实例化失败')
       return null
