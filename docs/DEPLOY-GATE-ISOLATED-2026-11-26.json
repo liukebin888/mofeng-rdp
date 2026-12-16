@@ -1,12 +1,12 @@
 {
   "artifact": "isolated gates 4/5/6 recheck",
-  "generatedAt": "2026-12-15T23:18:24.726Z",
+  "generatedAt": "2026-12-16T10:51:42.557Z",
   "verdict": "PASS_ISOLATED_GATES_4_5_6",
   "fatal": null,
   "isolation": {
-    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797376654013（系统临时目录，非 git 工作区）",
-    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797376654013\\data",
-    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797376654013\\gate-dist",
+    "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797418251913（系统临时目录，非 git 工作区）",
+    "dataDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797418251913\\data",
+    "distDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\mofeng-gate-1797418251913\\gate-dist",
     "backendPort": 8788,
     "previewPort": 4181,
     "injectedBase": "http://127.0.0.1:8788",
@@ -14,8 +14,8 @@
   },
   "frontendInjection": {
     "injectedBase": "http://127.0.0.1:8788",
-    "assetPath": "assets/index-CLQTjtDr.js",
-    "bytes": 1889441,
+    "assetPath": "assets/index-CSAE-gYc.js",
+    "bytes": 1893284,
     "backend8788Count": 1,
     "node8787Count": 0,
     "java8088Count": 1,

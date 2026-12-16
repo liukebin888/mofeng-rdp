@@ -92,7 +92,14 @@ export interface Requirement {
   owner: string
   verifyMethod: string
   createdAt: string
+  /** 产品类别（一级分类，关联 ProductCategory.id，如 CAT-1 智能交互） */
+  categoryId?: string
+  /** 需求维度（二级分类：功能需求 / 性能需求 / 其他） */
+  dimension?: ReqDimension
 }
+
+/** 需求维度（功能 / 性能二级分类） */
+export type ReqDimension = '功能需求' | '性能需求' | '其他'
 
 export interface TraceLink {
   id: string

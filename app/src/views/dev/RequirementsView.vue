@@ -1,11 +1,28 @@
 <template>
   <div>
-    <PageHeader title="需求条目库" desc="六类多态（SG/FSR/TSR/HSR/SSSR/SEC）+ 测试用例 + 版本验证；条目化率 100%，版本化留痕（REQ-003/005/009）">
+    <PageHeader title="需求条目库" desc="六类多态（SG/FSR/TSR/HSR/SSSR/SEC）+ 测试用例 + 版本验证；按产品类别（一级）与需求维度（功能/性能）分类；条目化率 100%，版本化留痕（REQ-003/005/009）">
       <template #actions>
+        <el-button size="small" type="primary" @click="openCreateDialog">新建需求</el-button>
         <el-button size="small" @click="$router.push('/dev/trace')">查看追溯与覆盖率</el-button>
         <el-button size="small" @click="store.notify('info', '导入模板已下载：Excel/ReqIF 双通道，错误按行号回执（REQ-013）')">导入需求</el-button>
       </template>
     </PageHeader>
+
+    <div class="panel" style="margin-bottom: 12px">
+      <div class="row" style="gap: 12px; flex-wrap: wrap">
+        <div class="dim" style="line-height: 32px">产品类别：</div>
+        <el-select v-model="filterCategory" size="small" style="width: 160px" clearable placeholder="全部产品类别" @change="() => {}">
+          <el-option v-for="c in store.productCategories" :key="c.id" :value="c.id" :label="c.name" />
+        </el-select>
+        <div class="dim" style="line-height: 32px">需求维度：</div>
+        <el-select v-model="filterDimension" size="small" style="width: 140px" clearable placeholder="全部维度" @change="() => {}">
+          <el-option value="功能需求" label="功能需求" />
+          <el-option value="性能需求" label="性能需求" />
+          <el-option value="其他" label="其他" />
+        </el-select>
+        <span class="tag" style="margin-left: auto">{{ filteredRows.length }} 条（共 {{ store.projectReqs.length }} 条）</span>
+      </div>
+    </div>
 
     <div class="grid grid-5" style="margin-bottom: 12px">
       <KpiCard label="需求总数" :value="store.projectReqs.length" unit="条" sub="含 TC / VER 条目" />
@@ -17,7 +34,7 @@
 
     <div class="panel">
       <DataTable
-        :rows="rows"
+        :rows="filteredRows"
         :cols="cols"
         file-name="需求条目库"
         :page-size="14"
@@ -25,6 +42,8 @@
         @row-click="open"
       >
         <template #type="{ row }"><span class="tag">{{ te(row.type) }}</span></template>
+        <template #dimension="{ row }"><span class="tag" :class="row.dimension === '性能需求' ? 'cond' : row.dimension === '功能需求' ? 'ok' : ''">{{ row.dimension || '其他' }}</span></template>
+        <template #categoryId="{ row }"><span class="dim">{{ categoryName(row.categoryId) }}</span></template>
         <template #asil="{ row }"><span class="tag" :class="row.asil === 'QM' ? '' : 'fail'">{{ row.asil }}</span></template>
         <template #status="{ row }"><span class="tag" :class="row.status === '已基线化' ? 'ok' : row.status === '已废弃' ? 'fail' : 'cond'">{{ te(row.status) }}</span></template>
         <template #baselineId="{ row }"><span class="mono dim">{{ row.baselineId || '—' }}</span></template>
@@ -37,6 +56,8 @@
         <div class="grid" style="gap: 10px">
           <div class="panel">
             <div class="kv"><span>类型 / ASIL</span><em>{{ te(active.type) }} / {{ active.asil }}（CAL {{ active.cal }}）</em></div>
+            <div class="kv"><span>产品类别</span><em>{{ categoryName(active.categoryId) }}</em></div>
+            <div class="kv"><span>需求维度</span><em>{{ active.dimension || '其他' }}</em></div>
             <div class="kv"><span>状态 / 版本</span><em>{{ te(active.status) }} / v{{ active.version }}</em></div>
             <div class="kv"><span>所属基线</span><em>{{ active.baselineId || '未基线化' }}</em></div>
             <div class="kv"><span>验证方法</span><em>{{ active.verifyMethod }}</em></div>
@@ -69,6 +90,49 @@
         </div>
       </template>
     </el-drawer>
+
+    <el-dialog v-model="showCreateDialog" title="新建需求条目" width="680px">
+      <template v-if="createStep === 'template'">
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 8px">
+          <div v-for="t in templates" :key="t.id" class="tpl-card" @click="pickTemplate(t)">
+            <div class="between">
+              <b>{{ t.name }}</b>
+              <span class="tag" :class="t.dimension === '性能需求' ? 'cond' : 'ok'">{{ t.tag }}</span>
+            </div>
+            <div class="dim">{{ t.standard }}</div>
+            <div class="dim">需求类型：{{ t.reqType }} · 维度：{{ t.dimension }}</div>
+            <div class="dim">默认 ASIL：{{ t.asil }} · CAL {{ t.cal }}</div>
+          </div>
+        </div>
+      </template>
+      <template v-else>
+        <div class="dim" style="margin-bottom: 6px">模板：{{ selectedTemplate?.name }} · 需求类型 {{ selectedTemplate?.reqType }} · 默认维度 {{ selectedTemplate?.dimension }}</div>
+        <el-form label-width="88px" size="small">
+          <el-form-item label="需求标题" required>
+            <el-input v-model="createTitle" placeholder="需求标题" />
+          </el-form-item>
+          <el-form-item label="产品类别">
+            <el-select v-model="createCategoryId" style="width: 100%" clearable placeholder="选择产品类别（一级分类）">
+              <el-option v-for="c in store.productCategories" :key="c.id" :value="c.id" :label="c.name" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="需求维度">
+            <el-select v-model="createDimension" style="width: 100%" placeholder="选择需求维度">
+              <el-option value="功能需求" label="功能需求" />
+              <el-option value="性能需求" label="性能需求" />
+              <el-option value="其他" label="其他" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="责任人">
+            <el-input v-model="createOwner" placeholder="责任人（可选）" />
+          </el-form-item>
+        </el-form>
+        <div class="row" style="margin-top: 8px; justify-content: flex-end; gap: 8px">
+          <el-button size="small" @click="createStep = 'template'">上一步</el-button>
+          <el-button size="small" type="primary" @click="createDraft">创建需求草稿</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -81,17 +145,36 @@ import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { hashOf } from '@/domain/hash'
 import { stateDefs } from '@/domain/stateMachine'
-import type { Requirement } from '@/domain/types'
+import { requirementTemplateMetas, type RequirementTemplateMeta } from '@/domain/requirementTemplate'
+import type { ReqDimension, Requirement } from '@/domain/types'
 
 const store = useAppStore()
 const { te } = useI18n()
 const drawer = ref(false)
 const active = ref<Requirement | null>(null)
+
+// —— 分类筛选（产品类别一级 + 需求维度二级）——
+const filterCategory = ref<string | undefined>(undefined)
+const filterDimension = ref<ReqDimension | undefined>(undefined)
 const rows = computed(() => store.projectReqs.map((r) => ({ ...r })))
+const filteredRows = computed(() =>
+  rows.value.filter(
+    (r) =>
+      (!filterCategory.value || r.categoryId === filterCategory.value) &&
+      (!filterDimension.value || (r.dimension ?? '其他') === filterDimension.value)
+  )
+)
+function categoryName(id?: string): string {
+  if (!id) return '未分类'
+  return store.productCategories.find((c) => c.id === id)?.name ?? '未分类'
+}
+
 const cols: Col[] = [
   { key: 'code', label: '编号', width: 104, mono: true, sortable: true },
   { key: 'type', label: '类型', width: 66 },
-  { key: 'title', label: '标题', minWidth: 260 },
+  { key: 'title', label: '标题', minWidth: 220 },
+  { key: 'categoryId', label: '产品类别', width: 96 },
+  { key: 'dimension', label: '维度', width: 84 },
   { key: 'asil', label: 'ASIL', width: 64 },
   { key: 'status', label: '状态', width: 90 },
   { key: 'version', label: '版本', width: 60 },
@@ -114,6 +197,52 @@ const history = computed(() =>
       ]
     : []
 )
+
+// —— 新建需求（模板 → 填表 → 创建草稿）——
+const showCreateDialog = ref(false)
+const createStep = ref<'template' | 'form'>('template')
+const selectedTemplate = ref<RequirementTemplateMeta | null>(null)
+const createTitle = ref('')
+const createCategoryId = ref<string | undefined>(undefined)
+const createDimension = ref<ReqDimension | undefined>(undefined)
+const createOwner = ref('')
+const templates = requirementTemplateMetas()
+
+function openCreateDialog() {
+  showCreateDialog.value = true
+  createStep.value = 'template'
+  selectedTemplate.value = null
+  createTitle.value = ''
+  createCategoryId.value = undefined
+  createDimension.value = undefined
+  createOwner.value = ''
+}
+function pickTemplate(t: RequirementTemplateMeta) {
+  selectedTemplate.value = t
+  createTitle.value = t.titlePrefix
+  createDimension.value = t.dimension
+  createStep.value = 'form'
+}
+function createDraft() {
+  if (!selectedTemplate.value) return
+  if (!createTitle.value.trim()) {
+    store.notify('error', '请先填写需求标题')
+    return
+  }
+  const draft = store.instantiateRequirementFromTemplate(selectedTemplate.value.id, undefined, {
+    title: createTitle.value.trim() || selectedTemplate.value.titlePrefix,
+    categoryId: createCategoryId.value,
+    dimension: createDimension.value,
+    owner: createOwner.value.trim()
+  })
+  if (draft) {
+    active.value = draft
+    showCreateDialog.value = false
+    createStep.value = 'template'
+    selectedTemplate.value = null
+    drawer.value = true
+  }
+}
 
 const actions = computed(() => {
   if (!active.value) return []
@@ -150,4 +279,6 @@ function fire(a: { event: string; to: string; guard?: (r: Requirement) => boolea
 .kv em { font-style: normal; }
 .ver { display: grid; grid-template-columns: 50px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px dashed #16233a; font-size: 11.5px; }
 .ver em { font-style: normal; color: var(--text-3); }
+.tpl-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; cursor: pointer; }
+.tpl-card:hover { border-color: var(--brand); background: #10203a; }
 </style>

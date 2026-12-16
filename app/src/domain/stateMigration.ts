@@ -5,7 +5,7 @@
  *   「远程 version 不符」分支必须以**远程 data 为基底**做增量合并，而不是用
  *   本地 `buildSeed()` 全量覆盖（后者会重置演示业务实体、破坏演示数据零改动）。
  *
- * 只做 13 件事（其余字段逐字段原样保留）：
+ * 只做 14 件事（其余字段逐字段原样保留）：
  *   ① 写 `version = toVersion`；
  *   ② 缺 `sampleReviewTemplates` 则补 `[]`；
  *   ②b 缺 `qualityThresholds` 则补 `[]`（旧版本 state 未落盘该字段时兜底）；
@@ -19,6 +19,7 @@
  *   ②h 缺 `planChanges` 则补 `[]`（12-11 新增计划变更申请单，旧版本 state 未落盘时兜底）；
  *   ②i 缺 `drawings` 则补 `[]`（图纸受控台账，旧版本 state 未落盘时兜底）；
  *   ②j 缺 `ebomTemplates` 则补 `[]`（E-BOM 内置模板，旧版本 state 未落盘时兜底）；
+ *   ②k 缺 `reqs`/`links` 则补 `[]`（需求条目库 + 追溯链路，旧版本 state 未落盘时兜底）；
  *   ③ 按 `id` **就地替换** `flowDefinitions` 中的 `DEF-TRIAL-REVIEW`（缺失则追加）；
  *   ④ 其余所有字段（业务实体 / drafts / data.audit / 其余 35 条 def）原样保留。
  *
@@ -238,6 +239,16 @@ export function migrateSampleReviewState(
   if (!Array.isArray(data.ebomTemplates)) {
     data.ebomTemplates = []
     changed.push('ebomTemplates')
+  }
+
+  // ②k reqs / links（需求条目库 + 追溯链路；旧版本 state 未落盘时兜底）
+  if (!Array.isArray(data.reqs)) {
+    data.reqs = []
+    changed.push('reqs')
+  }
+  if (!Array.isArray(data.links)) {
+    data.links = []
+    changed.push('links')
   }
 
   // ③ 按 id 就地替换 DEF-TRIAL-REVIEW（缺失则追加）；其余 35 条 def 引用不变

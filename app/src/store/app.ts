@@ -36,7 +36,7 @@ import { computeCpm, DEFAULT_QUALITY_THRESHOLDS, planQualityChecks, plannedValue
 import { computeEvm } from '@/domain/evm'
 import { rankProjects } from '@/domain/portfolio'
 import { coverage, detectBreaks } from '@/domain/trace'
-import type { ActorContext, Baseline, GateDef, GateRun, Level, WbsNode, ThresholdIssue, RiskItem } from '@/domain/types'
+import type { ActorContext, Baseline, GateDef, GateRun, Level, WbsNode, ThresholdIssue, RiskItem, Requirement, ReqDimension } from '@/domain/types'
 import { encryptField } from '@/domain/cipher'
 import {
   bindingOf,
@@ -157,6 +157,7 @@ import {
 } from '@/domain/drawing'
 import { instantiateEbomTemplate as instantiateEbom } from '@/domain/ebomTemplate'
 import { instantiateChangeTemplate } from '@/domain/changeTemplate'
+import { instantiateRequirementTemplate } from '@/domain/requirementTemplate'
 import { submitEcrGuard, approversWithSupplyChain } from '@/domain/change'
 import type { EcrItem } from '@/domain/types'
 import { summarizeAnnotations, type DocAnnotation } from '@/domain/docAnnotation'
@@ -994,6 +995,28 @@ export const useAppStore = defineStore('app', () => {
   const projectHandoffs = computed(() => (data.value.handoffs ?? []).filter((h) => h.projectId === projectId.value))
   const projectReqs = computed(() => data.value.reqs.filter((r) => r.projectId === projectId.value))
   const projectLinks = computed(() => data.value.links.filter((l) => projectReqs.value.some((r) => r.id === l.srcId) || projectReqs.value.some((r) => r.id === l.dstId)))
+  /** 需求按产品类别分组（一级分类，关联 productCategories） */
+  const reqsByCategory = computed(() => {
+    const map = new Map<string, Requirement[]>()
+    for (const r of projectReqs.value) {
+      const key = r.categoryId ?? ''
+      const arr = map.get(key) ?? []
+      arr.push(r)
+      map.set(key, arr)
+    }
+    return map
+  })
+  /** 需求按需求维度分组（二级分类：功能需求/性能需求/其他） */
+  const reqsByDimension = computed(() => {
+    const map = new Map<ReqDimension, Requirement[]>()
+    for (const r of projectReqs.value) {
+      const key = r.dimension ?? '其他'
+      const arr = map.get(key) ?? []
+      arr.push(r)
+      map.set(key, arr)
+    }
+    return map
+  })
   const projectRisks = computed(() => data.value.risks.filter((r) => r.projectId === projectId.value))
   /** 极性风险（机会型/威胁型，概率×影响量化，对标 Oracle P2） */
   const projectPolarityRisks = computed<PolarityRisk[]>(() => (data.value.polarityRisks ?? []).filter((r) => r.projectId === projectId.value))
@@ -2892,6 +2915,22 @@ export const useAppStore = defineStore('app', () => {
     log('CREATE', 'ECR', draft.id, { templateId, code: draft.code, projectId: targetProjectId })
     persist()
     notify('success', `已按模板生成 ECR 草稿 ${draft.code}`)
+    return draft
+  }
+
+  /** 需求条目模板实例化：按模板投影为 Requirement 草稿并追加到 data.value.reqs（找不到模板返回 null） */
+  function instantiateRequirementFromTemplate(templateId: string, pid?: string, opts?: { title?: string; categoryId?: string; dimension?: ReqDimension; owner?: string }): Requirement | null {
+    if (!guard('update')) return null
+    const targetProjectId = pid || projectId.value
+    const draft = instantiateRequirementTemplate(templateId, targetProjectId, { seq: data.value.reqs.length + 1, title: opts?.title, categoryId: opts?.categoryId, dimension: opts?.dimension, owner: opts?.owner })
+    if (!draft) {
+      notify('error', '需求条目模板不存在或实例化失败')
+      return null
+    }
+    data.value.reqs = [...data.value.reqs, draft]
+    log('CREATE', '需求', draft.id, { templateId, code: draft.code, projectId: targetProjectId })
+    persist()
+    notify('success', `已按模板生成需求条目草稿 ${draft.code}`)
     return draft
   }
 
@@ -7595,6 +7634,8 @@ export const useAppStore = defineStore('app', () => {
     handoffReceive,
     projectReqs,
     projectLinks,
+    reqsByCategory,
+    reqsByDimension,
     projectRisks,
     projectPolarityRisks,
     polaritySummary,
@@ -7880,6 +7921,7 @@ export const useAppStore = defineStore('app', () => {
     advanceEcr,
     verifyEcn,
     instantiateChangeFromTemplate,
+    instantiateRequirementFromTemplate,
     submitEcrForApproval,
     addDeviation,
     closeDeviation,
