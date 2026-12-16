@@ -12,11 +12,12 @@ const path = require('node:path')
 
 // 已论证豁免：仅在攻击路径确实不存在时登记（每条公告单独论证，不得笼统豁免）
 const SHARED_REASON = [
-  '本项目全量检索确认 xlsx 仅用于导出：src/utils/exportXlsx.ts 只用',
-  'book_new / aoa_to_sheet / book_append_sheet / writeFile；从不调用 XLSX.read / readFile 等解析接口。',
-  '所有数据导入入口均为 .csv 并由平台自解析（CustomerView / NamingView / ProductView / OrgView），不经 SheetJS。',
+  '本项目 xlsx 使用面已扩大但攻击路径受控：导出仍只用 book_new / aoa_to_sheet / book_append_sheet / writeFile（src/utils/exportXlsx.ts）；',
+  '导入仅用于读取「平台自己导出的标准需求条目模板」（RequirementsView 导入 .xlsx），走 XLSX.read(data,{type:"array"}) + sheet_to_json(header:1)，',
+  '读取前先扫描单元格并拒绝公式（cell.f），不跟随/不加载外部链接，字段经 requirementImportExport.ts 表头白名单 + 字段白名单逐行校验（类型/ASIL/CAL/维度/状态等），',
+  '其余数据导入入口均为 .csv 并由平台自解析（CustomerView / NamingView / ProductView / OrgView），不经 SheetJS。',
   'npm 仓库无修复版（修复版仅发布于 cdn.sheetjs.com），当前无可用 npm 升级路径。',
-  '复核日期 2026-11-24；若将来引入 xlsx 读取/导入，本豁免立即失效，须改用 CDN 修复版或替换库。'
+  '复核日期 2026-12-16；若将来 xlsx 读取扩展到不可信外部来源、或绕过字段白名单校验，本豁免立即失效，须改用 CDN 修复版或替换库。'
 ].join(' ')
 
 const EXCEPTIONS = {
@@ -29,8 +30,8 @@ const EXCEPTIONS = {
     package: 'xlsx@0.18.5',
     title: 'SheetJS ReDoS（CWE-1333）',
     reason: [
-      'ReDoS 触发于解析特制正则密集内容（读路径）。本项目不读取外部工作簿；',
-      '导出在浏览器端执行，数据来自平台内部 state（非攻击者直控的外部输入），不构成服务端可用性风险。'
+      'ReDoS 触发于解析特制正则密集内容（读路径）。本项目读取路径仅限平台自己导出的标准模板（白名单校验、拒绝公式/外部链接），',
+      '非攻击者直控的外部输入；导出在浏览器端执行，数据来自平台内部 state，不构成服务端可用性风险。'
     ].join('') + SHARED_REASON
   }
 }

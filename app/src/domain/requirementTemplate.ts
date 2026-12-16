@@ -2,7 +2,7 @@
  * 需求条目模板引擎（内置模板 + 投影实例化）
  *
  * 定位：把「研发过程 → 需求条目库」下「需求条目模板」的模板定义与投影逻辑收敛于此（单一权威）。
- *   - 内置模板是固定字段骨架（标题前缀 / 需求类型 / 默认维度（功能/性能）/ 默认 ASIL / CAL / 验证方法），
+ *   - 内置模板是固定字段骨架（标题前缀 / 需求类型 / 默认维度（产品功能需求/技术需求/性能需求/其他）/ 默认 ASIL / CAL / 验证方法），
  *     与 requirement.ts 的 REQ_TYPES（SG/FSR/TSR/HSR）+ SEC/TC/VER 多态口径一致。
  *   - 模板骨架 → Requirement 草稿投影：status='草稿'、version=1、asil/cal/owner/verifyMethod 按模板，
  *     categoryId（产品类别）/dimension（需求维度）由调用方透传；落表后直接进入 requirement.ts 的
@@ -38,7 +38,7 @@ export interface RequirementTemplate {
   titlePrefix: string
   /** 需求类型（实例化 Requirement 的 type） */
   reqType: Requirement['type']
-  /** 默认需求维度（功能需求 / 性能需求 / 其他） */
+  /** 默认需求维度（产品功能需求 / 技术需求 / 性能需求 / 其他） */
   dimension: ReqDimension
   /** 默认 ASIL（实例化 Requirement 的 asil） */
   asil: Asil
@@ -63,7 +63,7 @@ export const REQUIREMENT_TEMPLATE_SG: RequirementTemplate = {
     '安全目标需求条目骨架：功能维度，默认 ASIL 按安全完整性级别设置，验证方法为安全论证/故障注入。',
   titlePrefix: '安全目标：',
   reqType: 'SG',
-  dimension: '功能需求',
+  dimension: '产品功能需求',
   asil: 'C',
   cal: 3,
   verifyMethod: '安全论证 + 故障注入'
@@ -80,7 +80,7 @@ export const REQUIREMENT_TEMPLATE_FSR: RequirementTemplate = {
     '功能安全需求条目骨架：功能维度，承接 SG，验证方法为安全需求验证/测试用例追溯。',
   titlePrefix: '功能安全需求：',
   reqType: 'FSR',
-  dimension: '功能需求',
+  dimension: '产品功能需求',
   asil: 'B',
   cal: 2,
   verifyMethod: '需求验证 + 测试用例追溯'
@@ -97,10 +97,27 @@ export const REQUIREMENT_TEMPLATE_TSR: RequirementTemplate = {
     '技术安全需求条目骨架：功能维度，承接 FSR，验证方法为集成测试/故障注入。',
   titlePrefix: '技术安全需求：',
   reqType: 'TSR',
-  dimension: '功能需求',
+  dimension: '产品功能需求',
   asil: 'B',
   cal: 2,
   verifyMethod: '集成测试 + 故障注入'
+}
+
+export const REQUIREMENT_TEMPLATE_TECH: RequirementTemplate = {
+  id: 'TPL-REQ-TECH',
+  category: 'TSR',
+  name: '技术需求（TSR）条目',
+  standard: 'AUTOSAR / 车载网络通信',
+  tag: '网络通信',
+  version: 1,
+  description:
+    '技术需求条目骨架：技术维度，覆盖 CAN/LIN 等车载网络与通信类需求（报文周期、负载率、诊断、刷写、网关路由等），验证方法为总线仿真/一致性测试。',
+  titlePrefix: '技术需求：',
+  reqType: 'TSR',
+  dimension: '技术需求',
+  asil: 'QM',
+  cal: 2,
+  verifyMethod: '总线仿真 + 一致性测试'
 }
 
 export const REQUIREMENT_TEMPLATE_HSR: RequirementTemplate = {
@@ -114,7 +131,7 @@ export const REQUIREMENT_TEMPLATE_HSR: RequirementTemplate = {
     '硬件安全需求条目骨架：功能维度，承接 TSR，验证方法为硬件测试/环境试验。',
   titlePrefix: '硬件安全需求：',
   reqType: 'HSR',
-  dimension: '功能需求',
+  dimension: '产品功能需求',
   asil: 'B',
   cal: 2,
   verifyMethod: '硬件测试 + 环境试验'
@@ -131,7 +148,7 @@ export const REQUIREMENT_TEMPLATE_SEC: RequirementTemplate = {
     '信息安全需求条目骨架：功能维度，关联 TARA，验证方法为渗透测试/安全评审。',
   titlePrefix: '信息安全需求：',
   reqType: 'SEC',
-  dimension: '功能需求',
+  dimension: '产品功能需求',
   asil: 'QM',
   cal: 2,
   verifyMethod: '渗透测试 + 安全评审'
@@ -142,6 +159,7 @@ export const REQUIREMENT_TEMPLATES: RequirementTemplate[] = [
   REQUIREMENT_TEMPLATE_SG,
   REQUIREMENT_TEMPLATE_FSR,
   REQUIREMENT_TEMPLATE_TSR,
+  REQUIREMENT_TEMPLATE_TECH,
   REQUIREMENT_TEMPLATE_HSR,
   REQUIREMENT_TEMPLATE_SEC
 ]
@@ -200,6 +218,8 @@ export interface InstantiateRequirementOptions {
   title?: string
   /** 产品类别（一级分类，关联 ProductCategory.id） */
   categoryId?: string
+  /** 产品线（二级下钻，关联 ProductLine.id） */
+  lineId?: string
   /** 需求维度覆盖（默认用模板 dimension） */
   dimension?: ReqDimension
   /** 责任人覆盖 */
@@ -211,7 +231,7 @@ export interface InstantiateRequirementOptions {
  *   - id：`REQ-${Date.now().toString(36)}-${模板短码}-${序号}`（短码如 sg/fsr/tsr/hsr/sec）
  *   - code：`REQ-${yyyyMM}-${序号}`（序号 3 位补零）
  *   - status 固定 '草稿'、version 固定 1
- *   - type/asil/cal/verifyMethod 按模板；dimension/categoryId 由调用方透传（缺省用模板 dimension）
+ *   - type/asil/cal/verifyMethod 按模板；dimension/categoryId/lineId 由调用方透传（缺省用模板 dimension）
  *   - 未找到模板返回 null
  */
 export function instantiateRequirementTemplate(
@@ -239,6 +259,7 @@ export function instantiateRequirementTemplate(
     verifyMethod: tpl.verifyMethod,
     createdAt: now.toISOString(),
     categoryId: opts?.categoryId,
+    lineId: opts?.lineId,
     dimension: opts?.dimension ?? tpl.dimension
   }
 }
@@ -251,7 +272,7 @@ export function instantiateRequirementTemplate(
  * 模板骨架校验（fail-closed）。
  *   - id / name / titlePrefix / verifyMethod 非空
  *   - reqType 在 Requirement 八类多态内
- *   - dimension 在 功能需求/性能需求/其他 内
+ *   - dimension 在 产品功能需求/技术需求/性能需求/其他 内
  *   - cal 为 1~4 的正整数
  */
 export function validateRequirementTemplate(tpl: RequirementTemplate): { ok: boolean; error?: string } {
@@ -261,7 +282,7 @@ export function validateRequirementTemplate(tpl: RequirementTemplate): { ok: boo
   if (!tpl.verifyMethod || !tpl.verifyMethod.trim()) return { ok: false, error: '模板 verifyMethod 不能为空' }
   const reqTypes: Requirement['type'][] = ['SG', 'FSR', 'TSR', 'HSR', 'SSSR', 'SEC', 'TC', 'VER']
   if (!reqTypes.includes(tpl.reqType)) return { ok: false, error: `reqType 非法：${tpl.reqType}` }
-  const dims: ReqDimension[] = ['功能需求', '性能需求', '其他']
+  const dims: ReqDimension[] = ['产品功能需求', '技术需求', '性能需求', '其他']
   if (!dims.includes(tpl.dimension)) return { ok: false, error: `dimension 非法：${tpl.dimension}` }
   if (typeof tpl.cal !== 'number' || tpl.cal < 1 || tpl.cal > 4) {
     return { ok: false, error: `cal 必须为 1~4（当前 ${tpl.cal}）` }

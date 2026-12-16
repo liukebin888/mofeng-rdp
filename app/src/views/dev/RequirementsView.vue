@@ -1,10 +1,21 @@
 <template>
   <div>
-    <PageHeader title="需求条目库" desc="六类多态（SG/FSR/TSR/HSR/SSSR/SEC）+ 测试用例 + 版本验证；按产品类别（一级）与需求维度（功能/性能）分类；条目化率 100%，版本化留痕（REQ-003/005/009）">
+    <PageHeader title="需求条目库" desc="六类多态（SG/FSR/TSR/HSR/SSSR/SEC）+ 测试用例 + 版本验证；按产品类别（一级）下钻产品线，需求维度四大类（产品功能/技术/性能/其他）；条目化率 100%，版本化留痕（REQ-003/005/009）">
       <template #actions>
         <el-button size="small" type="primary" @click="openCreateDialog">新建需求</el-button>
         <el-button size="small" @click="$router.push('/dev/trace')">查看追溯与覆盖率</el-button>
-        <el-button size="small" @click="store.notify('info', '导入模板已下载：Excel/ReqIF 双通道，错误按行号回执（REQ-013）')">导入需求</el-button>
+        <el-button size="small" @click="importInput?.click()">导入需求</el-button>
+        <input ref="importInput" type="file" accept=".csv,.xlsx" style="display: none" @change="onImportFile" />
+        <el-dropdown trigger="click" @command="onExportCommand">
+          <el-button size="small">导出需求</el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="excel">导出 Excel</el-dropdown-item>
+              <el-dropdown-item command="csv">导出 CSV</el-dropdown-item>
+              <el-dropdown-item command="template" divided>下载导入模板（CSV）</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </template>
     </PageHeader>
 
@@ -15,10 +26,8 @@
           <el-option v-for="c in store.productCategories" :key="c.id" :value="c.id" :label="c.name" />
         </el-select>
         <div class="dim" style="line-height: 32px">需求维度：</div>
-        <el-select v-model="filterDimension" size="small" style="width: 140px" clearable placeholder="全部维度" @change="() => {}">
-          <el-option value="功能需求" label="功能需求" />
-          <el-option value="性能需求" label="性能需求" />
-          <el-option value="其他" label="其他" />
+        <el-select v-model="filterDimension" size="small" style="width: 150px" clearable placeholder="全部维度" @change="() => {}">
+          <el-option v-for="d in DIMENSIONS" :key="d" :value="d" :label="d" />
         </el-select>
         <span class="tag" style="margin-left: auto">{{ filteredRows.length }} 条（共 {{ store.projectReqs.length }} 条）</span>
       </div>
@@ -42,8 +51,9 @@
         @row-click="open"
       >
         <template #type="{ row }"><span class="tag">{{ te(row.type) }}</span></template>
-        <template #dimension="{ row }"><span class="tag" :class="row.dimension === '性能需求' ? 'cond' : row.dimension === '功能需求' ? 'ok' : ''">{{ row.dimension || '其他' }}</span></template>
+        <template #dimension="{ row }"><span class="tag" :class="row.dimension === '性能需求' ? 'cond' : row.dimension === '产品功能需求' ? 'ok' : ''">{{ row.dimension || '其他' }}</span></template>
         <template #categoryId="{ row }"><span class="dim">{{ categoryName(row.categoryId) }}</span></template>
+        <template #lineId="{ row }"><span class="dim">{{ lineName(row.lineId) }}</span></template>
         <template #asil="{ row }"><span class="tag" :class="row.asil === 'QM' ? '' : 'fail'">{{ row.asil }}</span></template>
         <template #status="{ row }"><span class="tag" :class="row.status === '已基线化' ? 'ok' : row.status === '已废弃' ? 'fail' : 'cond'">{{ te(row.status) }}</span></template>
         <template #baselineId="{ row }"><span class="mono dim">{{ row.baselineId || '—' }}</span></template>
@@ -57,6 +67,7 @@
           <div class="panel">
             <div class="kv"><span>类型 / ASIL</span><em>{{ te(active.type) }} / {{ active.asil }}（CAL {{ active.cal }}）</em></div>
             <div class="kv"><span>产品类别</span><em>{{ categoryName(active.categoryId) }}</em></div>
+            <div class="kv"><span>产品线</span><em>{{ lineName(active.lineId) }}</em></div>
             <div class="kv"><span>需求维度</span><em>{{ active.dimension || '其他' }}</em></div>
             <div class="kv"><span>状态 / 版本</span><em>{{ te(active.status) }} / v{{ active.version }}</em></div>
             <div class="kv"><span>所属基线</span><em>{{ active.baselineId || '未基线化' }}</em></div>
@@ -112,15 +123,18 @@
             <el-input v-model="createTitle" placeholder="需求标题" />
           </el-form-item>
           <el-form-item label="产品类别">
-            <el-select v-model="createCategoryId" style="width: 100%" clearable placeholder="选择产品类别（一级分类）">
+            <el-select v-model="createCategoryId" style="width: 100%" clearable placeholder="选择产品类别（一级分类）" @change="onCategoryChange">
               <el-option v-for="c in store.productCategories" :key="c.id" :value="c.id" :label="c.name" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="产品线">
+            <el-select v-model="createLineId" style="width: 100%" clearable placeholder="选择产品线（下钻，先选产品类别）" :disabled="!createCategoryId">
+              <el-option v-for="l in createLines" :key="l.id" :value="l.id" :label="lineLabel(l)" />
             </el-select>
           </el-form-item>
           <el-form-item label="需求维度">
             <el-select v-model="createDimension" style="width: 100%" placeholder="选择需求维度">
-              <el-option value="功能需求" label="功能需求" />
-              <el-option value="性能需求" label="性能需求" />
-              <el-option value="其他" label="其他" />
+              <el-option v-for="d in DIMENSIONS" :key="d" :value="d" :label="d" />
             </el-select>
           </el-form-item>
           <el-form-item label="责任人">
@@ -146,12 +160,17 @@ import { useI18n } from '@/infra/i18nPlugin'
 import { hashOf } from '@/domain/hash'
 import { stateDefs } from '@/domain/stateMachine'
 import { requirementTemplateMetas, type RequirementTemplateMeta } from '@/domain/requirementTemplate'
+import { serializeRequirements, REQ_IMPORT_COLUMNS } from '@/domain/requirementImportExport'
+import { exportXlsx } from '@/utils/exportXlsx'
 import type { ReqDimension, Requirement } from '@/domain/types'
 
 const store = useAppStore()
 const { te } = useI18n()
 const drawer = ref(false)
 const active = ref<Requirement | null>(null)
+
+/** 需求维度四大类（与 ReqDimension 对齐，单一权威） */
+const DIMENSIONS: ReqDimension[] = ['产品功能需求', '技术需求', '性能需求', '其他']
 
 // —— 分类筛选（产品类别一级 + 需求维度二级）——
 const filterCategory = ref<string | undefined>(undefined)
@@ -168,13 +187,22 @@ function categoryName(id?: string): string {
   if (!id) return '未分类'
   return store.productCategories.find((c) => c.id === id)?.name ?? '未分类'
 }
+function lineName(id?: string): string {
+  if (!id) return '—'
+  return store.productLines.find((l) => l.id === id)?.name ?? '—'
+}
+function lineLabel(l: { id: string; name: string; categoryId: string; code?: string }): string {
+  const cat = store.productCategories.find((c) => c.id === l.categoryId)?.name ?? ''
+  return `${cat} / ${l.name}${l.code ? `（${l.code}）` : ''}`
+}
 
 const cols: Col[] = [
   { key: 'code', label: '编号', width: 104, mono: true, sortable: true },
   { key: 'type', label: '类型', width: 66 },
-  { key: 'title', label: '标题', minWidth: 220 },
-  { key: 'categoryId', label: '产品类别', width: 96 },
-  { key: 'dimension', label: '维度', width: 84 },
+  { key: 'title', label: '标题', minWidth: 200 },
+  { key: 'categoryId', label: '产品类别', width: 92 },
+  { key: 'lineId', label: '产品线', width: 96 },
+  { key: 'dimension', label: '维度', width: 92 },
   { key: 'asil', label: 'ASIL', width: 64 },
   { key: 'status', label: '状态', width: 90 },
   { key: 'version', label: '版本', width: 60 },
@@ -198,22 +226,28 @@ const history = computed(() =>
     : []
 )
 
-// —— 新建需求（模板 → 填表 → 创建草稿）——
+// —— 新建需求（模板 → 填表 → 创建草稿，产品类别 → 产品线 二级联动）——
 const showCreateDialog = ref(false)
 const createStep = ref<'template' | 'form'>('template')
 const selectedTemplate = ref<RequirementTemplateMeta | null>(null)
 const createTitle = ref('')
 const createCategoryId = ref<string | undefined>(undefined)
+const createLineId = ref<string | undefined>(undefined)
 const createDimension = ref<ReqDimension | undefined>(undefined)
 const createOwner = ref('')
 const templates = requirementTemplateMetas()
+const createLines = computed(() => store.productLines.filter((l) => l.categoryId === createCategoryId.value))
 
+function onCategoryChange() {
+  createLineId.value = undefined
+}
 function openCreateDialog() {
   showCreateDialog.value = true
   createStep.value = 'template'
   selectedTemplate.value = null
   createTitle.value = ''
   createCategoryId.value = undefined
+  createLineId.value = undefined
   createDimension.value = undefined
   createOwner.value = ''
 }
@@ -232,6 +266,7 @@ function createDraft() {
   const draft = store.instantiateRequirementFromTemplate(selectedTemplate.value.id, undefined, {
     title: createTitle.value.trim() || selectedTemplate.value.titlePrefix,
     categoryId: createCategoryId.value,
+    lineId: createLineId.value,
     dimension: createDimension.value,
     owner: createOwner.value.trim()
   })
@@ -240,6 +275,7 @@ function createDraft() {
     showCreateDialog.value = false
     createStep.value = 'template'
     selectedTemplate.value = null
+    createLineId.value = undefined
     drawer.value = true
   }
 }
@@ -251,6 +287,89 @@ const actions = computed(() => {
     ok: t.from.includes(active.value!.status) && (!t.guard || t.guard(active.value!))
   }))
 })
+
+// —— 导入 / 导出（xlsx + CSV 双格式，错误按行号回执）——
+const importInput = ref<HTMLInputElement>()
+
+function downloadText(fileName: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = `${fileName}-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
+function onExportCommand(cmd: string | number | object) {
+  const c = String(cmd)
+  if (c === 'excel') {
+    void exportXlsx('需求条目库', [
+      {
+        name: '需求条目',
+        meta: '需求条目库快照（只读，不回写事务数据）',
+        cols: REQ_IMPORT_COLUMNS,
+        rows: serializeRequirements(store.projectReqs)
+      }
+    ])
+  } else if (c === 'csv') {
+    downloadText('需求条目库', store.exportRequirementsCsv(), 'text/csv;charset=utf-8')
+  } else if (c === 'template') {
+    const meta = `# 导出时间,${new Date().toISOString()}\r\n# 数据口径,需求条目导入模板（空，仅表头）\r\n# 记录数,0\r\n`
+    const header = REQ_IMPORT_COLUMNS.map((c) => c.label).join(',')
+    downloadText('需求条目导入模板', '\uFEFF' + meta + header + '\r\n', 'text/csv;charset=utf-8')
+  }
+}
+
+/** 拒绝公式单元格：安全策略只接受平台自己导出的标准模板（不含公式/外部链接） */
+function hasFormulas(ws: unknown): boolean {
+  const sheet = ws as Record<string, unknown>
+  for (const addr of Object.keys(sheet)) {
+    if (addr[0] === '!') continue
+    const cell = sheet[addr]
+    if (cell && typeof cell === 'object' && (cell as { f?: unknown }).f) return true
+  }
+  return false
+}
+
+function notifyImport(r: { total: number; ok: number; errors: { line: number; note: string }[] }) {
+  if (r.errors.length) {
+    const head = r.errors.slice(0, 5).map((e) => `第 ${e.line} 行：${e.note}`).join('；')
+    const more = r.errors.length > 5 ? `（仅展示前 5 条，共 ${r.errors.length} 处）` : ''
+    store.notify('warning', `导入完成：成功 ${r.ok} 条，异常 ${r.errors.length} 处。${head}${more}`)
+  } else {
+    store.notify('success', `导入完成：成功 ${r.ok} 条，0 处异常`)
+  }
+}
+
+async function onImportFile(e: Event) {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  ;(e.target as HTMLInputElement).value = ''
+  if (!file) return
+  const name = file.name.toLowerCase()
+  try {
+    if (name.endsWith('.xlsx')) {
+      const XLSX = await import('xlsx')
+      const buf = await file.arrayBuffer()
+      const wb = XLSX.read(buf, { type: 'array' })
+      const ws = wb.Sheets[wb.SheetNames[0]]
+      if (!ws) {
+        store.notify('error', 'Excel 无工作表')
+        return
+      }
+      if (hasFormulas(ws)) {
+        store.notify('error', '检测到公式单元格，已拒绝导入（安全策略：仅接受平台导出的标准需求条目模板）')
+        return
+      }
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 }) as unknown[][]
+      notifyImport(store.importRequirementsRows(rows))
+    } else {
+      const text = await file.text()
+      notifyImport(store.importRequirements(text))
+    }
+  } catch (err) {
+    store.notify('error', '导入失败：' + (err instanceof Error ? err.message : String(err)))
+  }
+}
 
 function open(row: Record<string, unknown>) {
   active.value = store.projectReqs.find((r) => r.id === row.id) || null

@@ -9,10 +9,10 @@ import {
 import type { Requirement } from '@/domain/types'
 
 describe('requirementTemplateMetas 模板元信息', () => {
-  it('默认返回全部 5 套模板', () => {
+  it('默认返回全部 6 套模板', () => {
     const metas = requirementTemplateMetas()
-    expect(metas).toHaveLength(5)
-    expect(metas.map((m) => m.id)).toEqual(['TPL-REQ-SG', 'TPL-REQ-FSR', 'TPL-REQ-TSR', 'TPL-REQ-HSR', 'TPL-REQ-SEC'])
+    expect(metas).toHaveLength(6)
+    expect(metas.map((m) => m.id)).toEqual(['TPL-REQ-SG', 'TPL-REQ-FSR', 'TPL-REQ-TSR', 'TPL-REQ-TECH', 'TPL-REQ-HSR', 'TPL-REQ-SEC'])
   })
 
   it('传 category 仅返回该分类', () => {
@@ -41,7 +41,7 @@ describe('instantiateRequirementTemplate 实例化投影', () => {
     expect(d.status).toBe('草稿')
     expect(d.version).toBe(1)
     expect(d.categoryId).toBe('CAT-1')
-    expect(d.dimension).toBe('功能需求')
+    expect(d.dimension).toBe('产品功能需求')
     expect(d.asil).toBe('C')
     expect(d.code).toMatch(/^REQ-\d{6}-\d{3}$/)
     expect(d.id).toMatch(/^REQ-[0-9a-z]+-sg-\d+$/)
@@ -70,6 +70,19 @@ describe('instantiateRequirementTemplate 实例化投影', () => {
     const r = instantiateRequirementTemplate('TPL-REQ-SEC', 'P-1')
     expect(r?.type).toBe('SEC')
     expect(r?.asil).toBe('QM')
+  })
+
+  it('技术需求模板（TPL-REQ-TECH）维度=技术需求、reqType=TSR', () => {
+    const r = instantiateRequirementTemplate('TPL-REQ-TECH', 'P-1', { seq: 1 })
+    expect(r?.type).toBe('TSR')
+    expect(r?.dimension).toBe('技术需求')
+    expect(r?.title).toBe('技术需求：')
+  })
+
+  it('lineId 可被 opts 透传（产品线下钻）', () => {
+    const r = instantiateRequirementTemplate('TPL-REQ-FSR', 'P-1', { lineId: 'PL-1' })
+    expect(r?.lineId).toBe('PL-1')
+    expect(instantiateRequirementTemplate('TPL-REQ-FSR', 'P-1')?.lineId).toBeUndefined()
   })
 })
 

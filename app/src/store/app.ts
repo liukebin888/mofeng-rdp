@@ -158,6 +158,7 @@ import {
 import { instantiateEbomTemplate as instantiateEbom } from '@/domain/ebomTemplate'
 import { instantiateChangeTemplate } from '@/domain/changeTemplate'
 import { instantiateRequirementTemplate } from '@/domain/requirementTemplate'
+import { parseRequirementsCsv, parseRequirementsRows, requirementsToCsv } from '@/domain/requirementImportExport'
 import { submitEcrGuard, approversWithSupplyChain } from '@/domain/change'
 import type { EcrItem } from '@/domain/types'
 import { summarizeAnnotations, type DocAnnotation } from '@/domain/docAnnotation'
@@ -1006,11 +1007,22 @@ export const useAppStore = defineStore('app', () => {
     }
     return map
   })
-  /** 需求按需求维度分组（二级分类：功能需求/性能需求/其他） */
+  /** 需求按需求维度分组（四大类：产品功能需求/技术需求/性能需求/其他） */
   const reqsByDimension = computed(() => {
     const map = new Map<ReqDimension, Requirement[]>()
     for (const r of projectReqs.value) {
       const key = r.dimension ?? '其他'
+      const arr = map.get(key) ?? []
+      arr.push(r)
+      map.set(key, arr)
+    }
+    return map
+  })
+  /** 需求按产品线分组（二级下钻，关联 ProductLine.id） */
+  const reqsByLine = computed(() => {
+    const map = new Map<string, Requirement[]>()
+    for (const r of projectReqs.value) {
+      const key = r.lineId ?? ''
       const arr = map.get(key) ?? []
       arr.push(r)
       map.set(key, arr)
@@ -2919,10 +2931,10 @@ export const useAppStore = defineStore('app', () => {
   }
 
   /** 需求条目模板实例化：按模板投影为 Requirement 草稿并追加到 data.value.reqs（找不到模板返回 null） */
-  function instantiateRequirementFromTemplate(templateId: string, pid?: string, opts?: { title?: string; categoryId?: string; dimension?: ReqDimension; owner?: string }): Requirement | null {
+  function instantiateRequirementFromTemplate(templateId: string, pid?: string, opts?: { title?: string; categoryId?: string; lineId?: string; dimension?: ReqDimension; owner?: string }): Requirement | null {
     if (!guard('update')) return null
     const targetProjectId = pid || projectId.value
-    const draft = instantiateRequirementTemplate(templateId, targetProjectId, { seq: data.value.reqs.length + 1, title: opts?.title, categoryId: opts?.categoryId, dimension: opts?.dimension, owner: opts?.owner })
+    const draft = instantiateRequirementTemplate(templateId, targetProjectId, { seq: data.value.reqs.length + 1, title: opts?.title, categoryId: opts?.categoryId, lineId: opts?.lineId, dimension: opts?.dimension, owner: opts?.owner })
     if (!draft) {
       notify('error', '需求条目模板不存在或实例化失败')
       return null
@@ -4228,6 +4240,27 @@ export const useAppStore = defineStore('app', () => {
     data.value.products = r.products as import('@/domain/types').Product[]
     log('IMPORT', '产品', 'CSV', { categories: r.categories.length, lines: r.lines.length, products: r.products.length, errors: r.errors.length })
     return { total: r.products.length, errors: r.errors }
+  }
+
+  // —— 需求条目：导入导出（CSV / xlsx，套用 importCustomersCsv 模式，错误按行号回执）——
+  function exportRequirementsCsv(): string {
+    return requirementsToCsv(projectReqs.value)
+  }
+  function importRequirements(text: string): { total: number; ok: number; errors: { line: number; note: string }[] } {
+    const before = data.value.reqs.length
+    const r = parseRequirementsCsv(text, data.value.reqs, projectId.value)
+    data.value.reqs = r.list as import('@/domain/types').Requirement[]
+    const added = data.value.reqs.length - before
+    log('IMPORT', '需求', 'CSV', { ok: added, errors: r.errors.length })
+    return { total: added, ok: added, errors: r.errors }
+  }
+  function importRequirementsRows(rows: unknown[][]): { total: number; ok: number; errors: { line: number; note: string }[] } {
+    const before = data.value.reqs.length
+    const r = parseRequirementsRows(rows, data.value.reqs, projectId.value)
+    data.value.reqs = r.list as import('@/domain/types').Requirement[]
+    const added = data.value.reqs.length - before
+    log('IMPORT', '需求', 'XLSX', { ok: added, errors: r.errors.length })
+    return { total: added, ok: added, errors: r.errors }
   }
 
   // —— 命名与编码规则 CRUD + 导入导出（版本化 + 变更审计链）——
@@ -7600,6 +7633,9 @@ export const useAppStore = defineStore('app', () => {
     importCustomersCsv,
     exportProductsCsv,
     importProductsCsv,
+    exportRequirementsCsv,
+    importRequirements,
+    importRequirementsRows,
     tenants,
     tenantContext,
     visibleProjects,
@@ -7636,6 +7672,7 @@ export const useAppStore = defineStore('app', () => {
     projectLinks,
     reqsByCategory,
     reqsByDimension,
+    reqsByLine,
     projectRisks,
     projectPolarityRisks,
     polaritySummary,
