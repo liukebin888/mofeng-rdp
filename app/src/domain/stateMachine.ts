@@ -96,6 +96,8 @@ export interface SoftwareVersion {
   code: string
   version: string
   status: '草稿' | '评审中' | '已发布' | '已作废'
+  /** 版本发布日期（评审通过→已发布时自动记录，ISO 字符串） */
+  releaseDate?: string
   signoffComplete: boolean
 }
 

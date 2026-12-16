@@ -210,6 +210,8 @@ describe('VER-003 流转（store 层）', () => {
     expect(store.submitSoftwareVersionReview('SV-TEST-F')).toBe(true)
     let obj = store.data.softwareVersions.versionObjs.find((o) => o.id === 'SV-TEST-F')!
     expect(obj.status).toBe('评审中')
+    // 评审阶段尚未记录发布日期（仅发布动作那一刻写入）
+    expect(obj.releaseDate).toBeUndefined()
 
     // 未双签不能发布
     expect(store.approveSoftwareVersion('SV-TEST-F')).toBe(false)
@@ -221,5 +223,9 @@ describe('VER-003 流转（store 层）', () => {
     expect(store.approveSoftwareVersion('SV-TEST-F')).toBe(true)
     obj = store.data.softwareVersions.versionObjs.find((o) => o.id === 'SV-TEST-F')!
     expect(obj.status).toBe('已发布')
+    // 发布后自动记录发布日期（非空 ISO 字符串）
+    expect(typeof obj.releaseDate).toBe('string')
+    expect(obj.releaseDate).toBeTruthy()
+    expect(Number.isNaN(Date.parse(obj.releaseDate as string))).toBe(false)
   })
 })

@@ -5941,6 +5941,7 @@ export const useAppStore = defineStore('app', () => {
       const target = { ...obj, signoffComplete: true }
       const res = fire(SOFTWARE_VERSION_TRANSITIONS, obj.status, '评审通过', target)
       obj.status = res.to as typeof obj.status
+      if (res.to === '已发布') obj.releaseDate = new Date().toISOString()
       obj.signoffComplete = true
       log('UPDATE', '软件版本', code, { to: res.to, action: res.action })
       notify('success', `软件发布审批通过，软件版本 ${obj.version}（${code}）已回写为「已发布」`)
@@ -5975,6 +5976,7 @@ export const useAppStore = defineStore('app', () => {
       code,
       version,
       status: input.status ?? '草稿',
+      releaseDate: input.status === '已发布' ? new Date().toISOString() : undefined,
       signoffComplete: false
     }
     data.value.softwareVersions.versionObjs = [...data.value.softwareVersions.versionObjs, obj]
@@ -6044,6 +6046,7 @@ export const useAppStore = defineStore('app', () => {
     try {
       const res = fire(SOFTWARE_VERSION_TRANSITIONS, obj.status, '评审通过', obj)
       obj.status = res.to as SoftwareVersion['status']
+      if (res.to === '已发布') obj.releaseDate = new Date().toISOString()
       log('UPDATE', '软件版本', id, { to: res.to, action: res.action })
       notify('success', `软件版本 ${obj.version} 已发布`)
       return true

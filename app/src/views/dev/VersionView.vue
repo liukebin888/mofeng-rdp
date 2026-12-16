@@ -46,6 +46,7 @@
           <el-table-column label="发布双签" width="84">
             <template #default="{ row }"><span class="tag" :class="row.signoffComplete ? 'ok' : 'fail'">{{ row.signoffComplete ? '已齐' : '缺签' }}</span></template>
           </el-table-column>
+          <el-table-column label="发布日期" width="150"><template #default="{ row }">{{ formatDate(row.releaseDate) }}</template></el-table-column>
           <el-table-column label="操作" width="250">
             <template #default="{ row }">
               <div class="row-actions">
@@ -74,6 +75,7 @@
           <el-table-column prop="version" label="版本" width="84" />
           <el-table-column label="产品" min-width="130"><template #default="{ row }">{{ productNameOf(row.productId) }}</template></el-table-column>
           <el-table-column label="状态" width="84"><template #default="{ row }"><span class="tag" :class="row.status === '已发布' ? 'ok' : row.status === '已作废' ? 'fail' : ''">{{ row.status }}</span></template></el-table-column>
+          <el-table-column label="发布日期" width="150"><template #default="{ row }">{{ formatDate(row.releaseDate) }}</template></el-table-column>
         </el-table>
       </div>
 
@@ -190,13 +192,22 @@ function productPathLabel(p: Product): string {
   const kind = store.productKinds.find((k) => k.id === p.kindId)
   const line = store.productLines.find((l) => l.id === kind?.lineId)
   const cat = store.productCategories.find((c) => c.id === line?.categoryId)
-  return [cat?.name, line?.name, kind?.name, p.name, p.code].filter(Boolean).join(' / ')
+  const productName = p.model ? `${p.name}（${p.model}）` : p.name
+  return [cat?.name, line?.name, kind?.name, productName, p.code].filter(Boolean).join(' / ')
 }
 const productOptions = computed(() => store.products.map((p) => ({ id: p.id, label: productPathLabel(p) })))
 function productNameOf(productId: string): string {
   const p = store.products.find((x) => x.id === productId)
   if (!p) return productId || '—'
-  return p.code ? `${p.name}（${p.code}）` : p.name
+  const base = p.code ? `${p.name}（${p.code}）` : p.name
+  return p.model ? `${base} 型号 ${p.model}` : base
+}
+function formatDate(iso?: string): string {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return '—'
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 // —— 动作可见性（按 VER-003 from 状态，忽略 guard 以便先双签再评审通过）——
