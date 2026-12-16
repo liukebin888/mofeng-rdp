@@ -461,14 +461,14 @@ function buildProductKinds(): ProductKind[] {
 }
 
 function buildProducts(): Product[] {
-  const mk = (id: string, kindId: string, name: string, order: number, code?: string): Product => ({ id, kindId, name, code, order })
+  const mk = (id: string, kindId: string, name: string, order: number, code?: string, model?: string): Product => ({ id, kindId, name, code, model, order })
   return [
-    mk('PRD-1', 'KND-1', '左前门控制模块', 1), mk('PRD-2', 'KND-1', '右前门控制模块', 2),
-    mk('PRD-3', 'KND-2', 'ECC 空调控制器', 1, 'ECC-01'), mk('PRD-4', 'KND-2', '双区自动空调', 2),
-    mk('PRD-5', 'KND-3', '12.3 寸中控屏', 1), mk('PRD-6', 'KND-4', '全液晶仪表', 1),
-    mk('PRD-7', 'KND-5', '智驾域控制器', 1), mk('PRD-8', 'KND-6', '前向毫米波雷达', 1),
-    mk('PRD-9', 'KND-7', 'AR-HUD 抬头显示', 1), mk('PRD-10', 'KND-8', '固态激光雷达', 1),
-    mk('PRD-11', 'KND-9', '车载充电机 OBC', 1, 'OBC-01'), mk('PRD-12', 'KND-10', '车身控制器', 1, 'BCM-01')
+    mk('PRD-1', 'KND-1', '左前门控制模块', 1, undefined, 'MFS-001'), mk('PRD-2', 'KND-1', '右前门控制模块', 2, undefined, 'MFS-002'),
+    mk('PRD-3', 'KND-2', 'ECC 空调控制器', 1, 'ECC-01', 'ECC-30'), mk('PRD-4', 'KND-2', '双区自动空调', 2),
+    mk('PRD-5', 'KND-3', '12.3 寸中控屏', 1, undefined, 'CSP-123'), mk('PRD-6', 'KND-4', '全液晶仪表', 1, undefined, 'IC-120'),
+    mk('PRD-7', 'KND-5', '智驾域控制器', 1, undefined, 'DCU-X7'), mk('PRD-8', 'KND-6', '前向毫米波雷达', 1, undefined, 'MMR-F1'),
+    mk('PRD-9', 'KND-7', 'AR-HUD 抬头显示', 1, undefined, 'HUD-AR1'), mk('PRD-10', 'KND-8', '固态激光雷达', 1, undefined, 'LID-S1'),
+    mk('PRD-11', 'KND-9', '车载充电机 OBC', 1, 'OBC-01', 'OBC-6.6'), mk('PRD-12', 'KND-10', '车身控制器', 1, 'BCM-01', 'BCM-V2')
   ]
 }
 

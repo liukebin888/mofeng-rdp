@@ -4162,10 +4162,11 @@ export const useAppStore = defineStore('app', () => {
     notify('success', `种类「${name}」已新增（编号 ${finalCode}）`)
     return true
   }
-  function createProduct(kindId: string, name: string, code?: string): boolean {
+  function createProduct(kindId: string, name: string, code?: string, model?: string): boolean {
     const nameChk = checkNameValid('product', name)
     if (!nameChk.ok) { notify('warning', nameChk.error ?? '名称不合规'); return false }
     let finalCode = (code ?? '').trim()
+    const finalModel = (model ?? '').trim()
     let genRule: { ruleId?: string; ruleVersion?: number } = {}
     if (!finalCode) {
       const kind = productKinds.value.find((k) => k.id === kindId)
@@ -4178,11 +4179,11 @@ export const useAppStore = defineStore('app', () => {
       const chk = checkCodeValid('product', finalCode)
       if (!chk.ok) { notify('warning', chk.error ?? '编号不合规'); return false }
     }
-    const r = addProductEngine(products.value, productKinds.value, { kindId, name, code: finalCode })
+    const r = addProductEngine(products.value, productKinds.value, { kindId, name, code: finalCode, ...(finalModel ? { model: finalModel } : {}) })
     if (r.error) { notify('warning', r.error); return false }
     data.value.products = r.list as import('@/domain/types').Product[]
     if (genRule.ruleId) recordCodeIssue({ ruleId: genRule.ruleId, ruleVersion: genRule.ruleVersion!, object: 'product', code: finalCode, objectId: r.item!.id })
-    log('CREATE', '产品', r.item!.id, { kindId, name, code: finalCode })
+    log('CREATE', '产品', r.item!.id, { kindId, name, code: finalCode, model: finalModel || undefined })
     notify('success', `产品「${name}」已新增（编号 ${finalCode}）`)
     return true
   }

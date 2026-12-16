@@ -55,7 +55,7 @@
       <div class="panel">
         <div class="panel-title">产品（四级）<span v-if="selKindName" class="dim"> · {{ selKindName }}</span></div>
         <div v-for="p in selProducts" :key="p.id" class="cat-row">
-          <span class="c-name">{{ p.name }}<em v-if="p.code" class="code">（{{ p.code }}）</em></span>
+          <span class="c-name">{{ p.name }}<em v-if="p.code" class="code">（{{ p.code }}）</em><em v-if="p.model" class="code">（{{ p.model }}）</em></span>
           <el-button link type="danger" size="small" @click.stop="doDeleteProduct(p)">删</el-button>
         </div>
         <el-empty v-if="!selProducts.length" description="请选择种类" :image-size="40" />
@@ -67,7 +67,7 @@
       <div class="row">
         <el-button size="small" @click="importInput?.click()">导入 CSV</el-button>
         <input ref="importInput" type="file" accept=".csv" style="display: none" @change="doImport" />
-        <span class="dim">CSV 格式：产品类别,产品线,种类,产品（四级列，自动补建缺失层级，首行表头可省略）</span>
+        <span class="dim">CSV 格式：产品类别,产品线,种类,产品,型号（四级列，型号可选，自动补建缺失层级，首行表头可省略）</span>
       </div>
     </div>
 
@@ -95,6 +95,7 @@
         </el-form-item>
         <el-form-item v-if="dlgType === 'product'" label="产品名称" required><el-input v-model="form.name" /></el-form-item>
         <el-form-item v-if="dlgType === 'product'" label="代码"><el-input v-model="form.code" /></el-form-item>
+        <el-form-item v-if="dlgType === 'product'" label="型号"><el-input v-model="form.model" placeholder="如 STM32F103C8T6" /></el-form-item>
       </el-form>
       <template #footer>
         <el-button size="small" @click="dlgVisible = false">取消</el-button>
@@ -120,7 +121,7 @@ const selKind = ref('')
 const dlgVisible = ref(false)
 const dlgType = ref<'category' | 'line' | 'kind' | 'product'>('category')
 const importInput = ref<HTMLInputElement>()
-const form = reactive({ name: '', code: '', categoryId: '', lineId: '', kindId: '' })
+const form = reactive({ name: '', code: '', categoryId: '', lineId: '', kindId: '', model: '' })
 
 const selCatName = computed(() => store.productCategories.find((c) => c.id === selCat.value)?.name ?? '')
 const selLines = computed(() => store.productLines.filter((l) => l.categoryId === selCat.value))
@@ -160,7 +161,7 @@ const dlgTitle = computed(() => {
 
 function openAdd(type: 'category' | 'line' | 'kind' | 'product') {
   dlgType.value = type
-  form.name = ''; form.code = ''
+  form.name = ''; form.code = ''; form.model = ''
   if (type === 'line') { form.categoryId = selCat.value || store.productCategories[0]?.id || '' }
   if (type === 'kind') { form.lineId = selLine.value || store.productLines[0]?.id || '' }
   if (type === 'product') { form.kindId = selKind.value || store.productKinds[0]?.id || '' }
@@ -178,7 +179,7 @@ function submit() {
   if (dlgType.value === 'kind') {
     if (store.createProductKind(form.lineId, form.name, form.code || undefined)) dlgVisible.value = false
   } else {
-    if (store.createProduct(form.kindId, form.name, form.code || undefined)) dlgVisible.value = false
+    if (store.createProduct(form.kindId, form.name, form.code || undefined, form.model || undefined)) dlgVisible.value = false
   }
 }
 function doDeleteCategory(c: any) {

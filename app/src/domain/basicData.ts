@@ -180,18 +180,18 @@ export function exportProducts(categories: ProductCategory[], lines: ProductLine
   const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? ''
   const lineName = (id: string) => lines.find((l) => l.id === id)?.name ?? ''
   const kindName = (id: string) => kinds.find((k) => k.id === id)?.name ?? ''
-  const head = ['产品类别', '产品线', '种类', '产品']
+  const head = ['产品类别', '产品线', '种类', '产品', '型号']
   const rows: string[] = []
   categories.forEach((c) => {
     const cls = lines.filter((l) => l.categoryId === c.id)
-    if (cls.length === 0) rows.push([c.name, '', '', ''].map(csvCell).join(','))
+    if (cls.length === 0) rows.push([c.name, '', '', '', ''].map(csvCell).join(','))
     cls.forEach((l) => {
       const ks = kinds.filter((k) => k.lineId === l.id)
-      if (ks.length === 0) rows.push([c.name, l.name, '', ''].map(csvCell).join(','))
+      if (ks.length === 0) rows.push([c.name, l.name, '', '', ''].map(csvCell).join(','))
       ks.forEach((k) => {
         const ps = products.filter((p) => p.kindId === k.id)
-        if (ps.length === 0) rows.push([c.name, l.name, k.name, ''].map(csvCell).join(','))
-        ps.forEach((p) => rows.push([c.name, l.name, k.name, p.name].map(csvCell).join(',')))
+        if (ps.length === 0) rows.push([c.name, l.name, k.name, '', ''].map(csvCell).join(','))
+        ps.forEach((p) => rows.push([c.name, l.name, k.name, p.name, p.model ?? ''].map(csvCell).join(',')))
       })
     })
   })
@@ -221,6 +221,7 @@ export function parseProducts(
     const lineName = (cells[1] || '').trim()
     const kindName = (cells[2] || '').trim()
     const prodName = (cells[3] || '').trim()
+    const prodModel = (cells[4] || '').trim()
     if (!catName) {
       errors.push({ line: lineNo, note: '产品类别为空' })
       continue
@@ -248,7 +249,7 @@ export function parseProducts(
     if (!prodName) continue // 只有种类，无产品
     // 产品去重
     if (!prds.some((p) => p.kindId === knd!.id && p.name === prodName)) {
-      prds.push({ id: uid('PRD'), kindId: knd!.id, name: prodName, order: prds.length + 1 })
+      prds.push({ id: uid('PRD'), kindId: knd!.id, name: prodName, order: prds.length + 1, ...(prodModel ? { model: prodModel } : {}) })
     }
   }
   return { categories: cats, lines: lns, kinds: knds, products: prds, errors }

@@ -1384,6 +1384,8 @@ export interface Product {
   kindId: string
   name: string
   code?: string
+  /** 型号（如 STM32F103C8T6） */
+  model?: string
   order?: number
 }
 

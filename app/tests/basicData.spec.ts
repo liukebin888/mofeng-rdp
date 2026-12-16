@@ -39,7 +39,7 @@ const kinds: ProductKind[] = [
 ]
 
 const products: Product[] = [
-  { id: 'P1', kindId: 'K1', name: '左前门控制模块', order: 1 }
+  { id: 'P1', kindId: 'K1', name: '左前门控制模块', model: 'MFS-001', order: 1 }
 ]
 
 describe('客户（车厂）', () => {
@@ -87,8 +87,9 @@ describe('产品四级分类', () => {
   })
 
   it('新增产品：种类必须存在，且同种类下唯一', () => {
-    const ok = addProduct(products, kinds, { kindId: 'K1', name: '右前门控制模块' })
+    const ok = addProduct(products, kinds, { kindId: 'K1', name: '右前门控制模块', model: 'MFS-002' })
     expect(ok.item?.id).toBeTruthy()
+    expect(ok.item?.model).toBe('MFS-002')
 
     const dup = addProduct(products, kinds, { kindId: 'K1', name: '左前门控制模块' })
     expect(dup.error).toContain('已存在')
@@ -157,10 +158,12 @@ describe('导入导出（CSV）', () => {
     expect(csv).toContain('门控模块')
     expect(csv).toContain('左前门控制模块')
     expect(csv).toContain('种类')
+    expect(csv).toContain('型号')
+    expect(csv).toContain('MFS-001')
   })
 
   it('产品导入自动补建类别/产品线/种类', () => {
-    const csv = '产品类别,产品线,种类,产品\n智能座舱,中控屏,中控屏,12.3寸中控屏\n智能座舱,仪表屏,仪表屏,全液晶仪表'
+    const csv = '产品类别,产品线,种类,产品,型号\n智能座舱,中控屏,中控屏,12.3寸中控屏,CSP-123\n智能座舱,仪表屏,仪表屏,全液晶仪表'
     const r = parseProducts(csv, categories, lines, kinds, products)
     expect(r.errors).toHaveLength(0)
     expect(r.categories.map((c) => c.name)).toContain('智能座舱')
@@ -168,5 +171,14 @@ describe('导入导出（CSV）', () => {
     expect(r.kinds.some((k) => k.name === '中控屏')).toBe(true)
     expect(r.products.some((p) => p.name === '12.3寸中控屏')).toBe(true)
     expect(r.products.every((p) => r.kinds.some((k) => k.id === p.kindId))).toBe(true)
+    expect(r.products.find((p) => p.name === '12.3寸中控屏')?.model).toBe('CSP-123')
+    expect(r.products.find((p) => p.name === '全液晶仪表')?.model).toBeUndefined()
+  })
+
+  it('产品导入：旧 CSV 无型号列仍可解析（向后兼容）', () => {
+    const csv = '产品类别,产品线,种类,产品\n智能座舱,中控屏,中控屏,12.3寸中控屏'
+    const r = parseProducts(csv, categories, lines, kinds, products)
+    expect(r.errors).toHaveLength(0)
+    expect(r.products.some((p) => p.name === '12.3寸中控屏')).toBe(true)
   })
 })
