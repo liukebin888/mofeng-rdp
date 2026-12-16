@@ -275,6 +275,7 @@ import { validateMasterPlan, anchorNodesOf, ANCHOR_PREFIX, masterPlanKpis, type 
 import { validateReview, type Review } from '@/domain/reviewManagement'
 import type { QualityIncident } from '@/domain/incident'
 import { validatePlanChange, nextPlanChangeCode, targetVersionOf, planChangeKpis, type PlanChangeRequest, type PlanChangeType } from '@/domain/planChange'
+import { gradeProduct, type ProductGradingRecord } from '@/domain/productGrading'
 import { useIncidentActions } from './incidentActions'
 
 const KEY = 'mofeng.rdp.state.v1'
@@ -456,6 +457,10 @@ export const useAppStore = defineStore('app', () => {
   const planChanges = computed<PlanChangeRequest[]>(() => (data.value.planChanges ?? []) as PlanChangeRequest[])
   /** 当前项目的计划变更申请单（挂项目，兜底空数组） */
   const projectPlanChanges = computed(() => planChanges.value.filter((r) => r.projectId === projectId.value))
+  /** 产品等级判定单台账（研发过程 → 分级判定：产品信息 + 功能模块 + 查表定级 + 留档） */
+  const productGradings = computed<ProductGradingRecord[]>(() => (data.value.productGradings ?? []) as ProductGradingRecord[])
+  /** 当前项目的产品等级判定单（挂项目，兜底空数组） */
+  const projectGradings = computed(() => productGradings.value.filter((g) => g.projectId === projectId.value))
   /** 项目主计划台账（上下级包含闭环上级实体：L1/L2/L3 关键节点 + L4 分计划专项节点） */
   const masterPlans = computed<MasterPlan[]>(() => (data.value.masterPlans ?? []) as MasterPlan[])
 
@@ -7545,6 +7550,34 @@ export const useAppStore = defineStore('app', () => {
     archiveVolumes
   })
 
+  // ===========================================================================
+  // 产品等级判定（研发过程 → 分级判定）：编排 domain/productGrading 唯一权威引擎，
+  // 本层只做校验编排 + 落库 + 审计留痕；等级结果一律来自 grade() 查真值表（CLS-002）。
+  // ===========================================================================
+
+  /** 新建产品等级判定单（产品信息 + 勾选功能模块 → 查表定级 → 留档） */
+  function createProductGrading(draft: { productName: string; moduleIds: string[]; productLineId?: string; model?: string }): ProductGradingRecord | null {
+    const r = gradeProduct(draft, actor.value, projectId.value, productGradings.value)
+    if (!r.record || r.error) {
+      notify('error', r.error ?? '产品等级判定失败')
+      log('CREATE', '产品等级判定', '', { ok: false, error: r.error }, draft, 'DENY')
+      return null
+    }
+    data.value.productGradings = [...productGradings.value, r.record]
+    log('CREATE', '产品等级判定', r.record.id, {
+      productName: r.record.productName,
+      productLineId: r.record.productLineId,
+      model: r.record.model,
+      moduleIds: r.record.moduleIds,
+      level: r.record.result.level,
+      hitRowNo: r.record.result.hitRowNo,
+      decidedBy: r.record.decidedBy
+    })
+    persist()
+    notify('success', `产品「${r.record.productName}」判定完成：${r.record.result.level ?? '未定级'}（命中第 ${r.record.result.hitRowNo} 行）`)
+    return r.record
+  }
+
 
   return {
     data,
@@ -7916,6 +7949,9 @@ export const useAppStore = defineStore('app', () => {
     deleteMasterPlan,
     masterPlanOfProject,
     masterPlanKpisOf,
+    productGradings,
+    projectGradings,
+    createProductGrading,
     statusDay,
     pvInfo,
     traceBreaks,

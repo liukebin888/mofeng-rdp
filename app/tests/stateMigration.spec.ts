@@ -91,10 +91,10 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe(SEED_VERSION)
   })
 
-  it('首次迁移只变更 19 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / meetings / resolutions / supervises / 会议通知纪要四字段 / incidents / planChanges / drawings / ebomTemplates / reqs / links / DEF 就地替换', () => {
+  it('首次迁移只变更 20 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / meetings / resolutions / supervises / 会议通知纪要四字段 / incidents / planChanges / productGradings / drawings / ebomTemplates / reqs / links / DEF 就地替换', () => {
     const prev = makeRemoteData()
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
-    expect(r.changed).toHaveLength(19)
+    expect(r.changed).toHaveLength(20)
     expect(r.changed).toContain('version')
     expect(r.changed).toContain('sampleReviewTemplates')
     expect(r.changed).toContain('qualityThresholds')
@@ -109,6 +109,7 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.changed).toContain('meetingMinutesTemplates')
     expect(r.changed).toContain('incidents')
     expect(r.changed).toContain('planChanges')
+    expect(r.changed).toContain('productGradings')
     expect(r.changed).toContain('drawings')
     expect(r.changed).toContain('ebomTemplates')
     expect(r.changed).toContain('reqs')
@@ -129,6 +130,7 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.data.meetingMinutesTemplates).toEqual([])
     expect(r.data.incidents).toEqual([])
     expect(r.data.planChanges).toEqual([])
+    expect(r.data.productGradings).toEqual([])
     expect(r.data.drawings).toEqual([])
     expect(r.data.ebomTemplates).toEqual([])
     expect(r.data.reqs).toEqual([])

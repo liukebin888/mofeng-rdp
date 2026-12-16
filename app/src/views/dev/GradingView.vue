@@ -3,6 +3,7 @@
     <PageHeader title="分级判定" desc="13 行真值表逐行匹配（附录 C），命中即返回；12 组已知组合回归验证一致率必须 100%（CLS-002）">
       <template #actions>
         <el-button size="small" @click="runRegression">运行 12 组回归验证</el-button>
+        <el-button size="small" type="primary" @click="openDialog">新建产品等级判定</el-button>
       </template>
     </PageHeader>
 
@@ -10,7 +11,7 @@
       <KpiCard label="当前项目等级" :value="store.currentProject.level || '未定级'" :zone="'brand'" :sub="`命中第 ${store.currentProject.grading?.result.hitRowNo || '—'} 行`" />
       <KpiCard label="判定表版本" :value="'APX-C-2026.10'" :sub="'与 SRS 附录 C 同源'" />
       <KpiCard label="回归一致率" :value="regression.rate" unit="%" :zone="regression.rate === 100 ? 'ok' : 'danger'" :sub="`${regression.pass}/${regression.total} 组一致`" />
-      <KpiCard label="留痕快照" :value="'SHA-256'" sub="五项输入 + 命中行号 + 判定人" />
+      <KpiCard label="判定单数" :value="String(store.projectGradings.length)" :zone="'brand'" :sub="'本产品等级判定留档'" />
     </div>
 
     <div class="grid" style="grid-template-columns: 1.15fr 1fr; align-items: start">
@@ -53,16 +54,117 @@
         </div>
       </div>
     </div>
+
+    <div class="panel" style="margin-top: 12px">
+      <div class="panel-title">判定单列表（产品信息 + 勾选模块 + 五项输入 + 命中行 + 等级 + 判定人/时间）</div>
+      <el-table :data="store.projectGradings" size="small" height="320" @row-click="showDetail" style="cursor: pointer">
+        <el-table-column prop="id" label="编号" width="180" />
+        <el-table-column prop="productName" label="产品名称" min-width="150" show-overflow-tooltip />
+        <el-table-column label="产品线" min-width="120" show-overflow-tooltip>
+          <template #default="{ row }">{{ productLineName(row.productLineId) }}</template>
+        </el-table-column>
+        <el-table-column label="模块数" width="72" align="center">
+          <template #default="{ row }">{{ row.moduleIds.length }}</template>
+        </el-table-column>
+        <el-table-column label="等级" width="72" align="center">
+          <template #default="{ row }"><span class="tag" :class="levelTag(row.result.level)">{{ row.result.level || '未定级' }}</span></template>
+        </el-table-column>
+        <el-table-column label="命中行" width="72" align="center">
+          <template #default="{ row }">第 {{ row.result.hitRowNo }} 行</template>
+        </el-table-column>
+        <el-table-column prop="decidedBy" label="判定人" width="110" show-overflow-tooltip />
+        <el-table-column label="时间" width="160">
+          <template #default="{ row }">{{ fmtTime(row.decidedAt) }}</template>
+        </el-table-column>
+      </el-table>
+      <div v-if="!store.projectGradings.length" class="src-note" style="margin-top: 8px">暂无判定单，点击右上角「新建产品等级判定」创建。</div>
+    </div>
+
+    <el-dialog v-model="dialogVisible" title="新建产品等级判定" width="760px" :close-on-click-modal="false" append-to-body>
+      <el-form label-width="88px">
+        <el-divider content-position="left">产品信息</el-divider>
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <el-form-item label="产品名称" required>
+              <el-input v-model="form.productName" placeholder="产品名称（必填）" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品线">
+              <el-select v-model="form.productLineId" placeholder="产品线（可选）" clearable style="width: 100%">
+                <el-option v-for="l in store.productLines" :key="l.id" :label="l.name" :value="l.id" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <el-form-item label="型号">
+              <el-input v-model="form.model" placeholder="型号（可选）" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-divider content-position="left">功能模块（勾选该产品具备的模块）</el-divider>
+        <el-form-item label="功能模块" required>
+          <el-checkbox-group v-model="form.moduleIds" style="width: 100%">
+            <div v-for="g in modulesByCategory" :key="g.category" class="mod-group">
+              <div class="mod-cat">{{ g.category }}</div>
+              <el-checkbox v-for="m in g.modules" :key="m.id" :label="m.id" class="mod-check">{{ m.name }}</el-checkbox>
+            </div>
+          </el-checkbox-group>
+        </el-form-item>
+        <div class="src-note">
+          提交后系统自动聚合模块属性推导五项输入，调用 13 行真值表查表定级（CLS-002）；判定等级仅由查表结果决定。
+        </div>
+      </el-form>
+
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submit">提交判定</el-button>
+      </template>
+    </el-dialog>
+
+    <el-drawer v-model="detailVisible" :title="selected ? `判定单 ${selected.id}` : '判定单详情'" size="560px">
+      <template v-if="selected">
+        <div class="panel">
+          <div class="panel-title">产品信息</div>
+          <div class="kv"><span>产品名称</span><em>{{ selected.productName }}</em></div>
+          <div class="kv"><span>产品线</span><em>{{ productLineName(selected.productLineId) }}</em></div>
+          <div class="kv"><span>型号</span><em>{{ selected.model || '—' }}</em></div>
+          <div class="kv"><span>勾选模块</span><em>{{ moduleNames(selected.moduleIds).join('、') }}</em></div>
+        </div>
+        <div class="panel" style="margin-top: 12px">
+          <div class="panel-title">五项输入（推导）</div>
+          <div class="kv"><span>ASIL</span><em>{{ selected.input.asil }}</em></div>
+          <div class="kv"><span>CAL</span><em>{{ selected.input.cal }}</em></div>
+          <div class="kv"><span>自研软件</span><em>{{ selected.input.selfDev }}</em></div>
+          <div class="kv"><span>新架构</span><em>{{ selected.input.newArch ? '是' : '否' }}</em></div>
+          <div class="kv"><span>客户强制</span><em>{{ selected.input.customerSafety ? '是' : '否' }}</em></div>
+        </div>
+        <div class="panel" style="margin-top: 12px">
+          <div class="panel-title">判定结果</div>
+          <div class="kv"><span>等级</span><em><span class="tag" :class="levelTag(selected.result.level)">{{ selected.result.level || '未定级' }}</span></em></div>
+          <div class="kv"><span>命中行</span><em>第 {{ selected.result.hitRowNo }} 行</em></div>
+          <div class="kv"><span>命中行文本</span><em>{{ selected.result.trace.hitRowText }}</em></div>
+          <div class="kv"><span>判定依据</span><em>{{ selected.result.basis }}</em></div>
+          <div class="kv"><span>管控要点</span><em>{{ selected.result.controlPoints }}</em></div>
+          <div class="kv"><span>判定人/时间</span><em>{{ selected.decidedBy }} · {{ fmtTime(selected.decidedAt) }}</em></div>
+          <div class="kv"><span>快照哈希</span><em class="mono">{{ selected.result.trace.snapshotHash }}</em></div>
+        </div>
+      </template>
+    </el-drawer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { GRADING_ROWS, grade } from '@/domain/grading'
+import { PRODUCT_MODULES, MODULE_CATEGORIES, type ProductGradingRecord } from '@/domain/productGrading'
 import type { GradingInput, Level } from '@/domain/types'
 
 const store = useAppStore()
@@ -100,6 +202,65 @@ function runRegression() {
 function rowClass({ row }: { row: { no: number } }) {
   return row.no === store.currentProject.grading?.result.hitRowNo ? 'hit-row' : ''
 }
+
+// —— 新建产品等级判定 ——
+const dialogVisible = ref(false)
+const detailVisible = ref(false)
+const selected = ref<ProductGradingRecord | null>(null)
+
+const form = reactive({
+  productName: '',
+  productLineId: '',
+  model: '',
+  moduleIds: [] as string[]
+})
+
+const modulesByCategory = computed(() =>
+  MODULE_CATEGORIES.map((category) => ({
+    category,
+    modules: PRODUCT_MODULES.filter((m) => m.category === category)
+  }))
+)
+
+function openDialog() {
+  form.productName = ''
+  form.productLineId = ''
+  form.model = ''
+  form.moduleIds = []
+  dialogVisible.value = true
+}
+
+function submit() {
+  const rec = store.createProductGrading({
+    productName: form.productName,
+    productLineId: form.productLineId || undefined,
+    model: form.model || undefined,
+    moduleIds: [...form.moduleIds]
+  })
+  if (rec) dialogVisible.value = false
+}
+
+function productLineName(id?: string) {
+  if (!id) return '—'
+  return store.productLines.find((l) => l.id === id)?.name ?? id
+}
+
+function moduleNames(ids: string[]) {
+  return ids.map((id) => PRODUCT_MODULES.find((m) => m.id === id)?.name ?? id)
+}
+
+function levelTag(level: string | null | undefined) {
+  return level ? 'l' + level.slice(1) : 'l0'
+}
+
+function fmtTime(iso: string) {
+  return (iso || '').slice(0, 19).replace('T', ' ')
+}
+
+function showDetail(row: ProductGradingRecord) {
+  selected.value = row
+  detailVisible.value = true
+}
 </script>
 
 <style scoped>
@@ -111,5 +272,8 @@ function rowClass({ row }: { row: { no: number } }) {
 .kv { display: grid; grid-template-columns: 88px 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #16233a; font-size: 11.5px; }
 .kv span { color: var(--text-3); }
 .kv em { font-style: normal; word-break: break-all; }
+.mod-group { padding: 8px 0 4px; border-bottom: 1px dashed #16233a; }
+.mod-cat { font-size: 12px; color: var(--text-2); font-weight: 600; margin-bottom: 6px; }
+.mod-check { margin-right: 14px; }
 :deep(.hit-row) { background: #10233c !important; }
 </style>

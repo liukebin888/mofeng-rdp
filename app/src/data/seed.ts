@@ -104,6 +104,7 @@ import type { QualityIncident } from '@/domain/incident'
 import type { PlanChangeRequest } from '@/domain/planChange'
 import type { MeetingNotice, MeetingMinutes, MeetingNoticeTemplate, MeetingMinutesTemplate } from '@/domain/meetingDoc'
 import { EBOM_TEMPLATES, type EbomTemplate } from '@/domain/ebomTemplate'
+import type { ProductGradingRecord } from '@/domain/productGrading'
 
 export const SEED_VERSION = 'mofeng.rdp.v1.0.42'
 const TENANT = 'T-1001'
@@ -1164,6 +1165,8 @@ export function buildSeed() {
     planChanges: [] as PlanChangeRequest[],
     /** 项目主计划（上下级包含闭环上级实体；空白模板：由用户新建后落库，含 L1/L2/L3 关键节点 + L4 分计划专项节点） */
     masterPlans: [] as MasterPlan[],
+    /** 产品等级判定单（研发过程 → 分级判定：产品信息 + 功能模块勾选 + 真值表查表定级 + 留档；空白模板：由用户新建） */
+    productGradings: [] as ProductGradingRecord[],
     otsAttachments,
     /** OTS 认可台账（OTS 认可闭环单一数据源，空白模板：不预置演示数据） */
     otsApprovals: [] as OtsApprovalRecord[],

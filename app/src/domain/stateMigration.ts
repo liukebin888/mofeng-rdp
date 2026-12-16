@@ -20,6 +20,7 @@
  *   ②i 缺 `drawings` 则补 `[]`（图纸受控台账，旧版本 state 未落盘时兜底）；
  *   ②j 缺 `ebomTemplates` 则补 `[]`（E-BOM 内置模板，旧版本 state 未落盘时兜底）；
  *   ②k 缺 `reqs`/`links` 则补 `[]`（需求条目库 + 追溯链路，旧版本 state 未落盘时兜底）；
+ *   ②l 缺 `productGradings` 则补 `[]`（12-16 新增产品等级判定单，旧版本 state 未落盘时兜底）；
  *   ③ 按 `id` **就地替换** `flowDefinitions` 中的 `DEF-TRIAL-REVIEW`（缺失则追加）；
  *   ④ 其余所有字段（业务实体 / drafts / data.audit / 其余 35 条 def）原样保留。
  *
@@ -227,6 +228,12 @@ export function migrateSampleReviewState(
   if (!Array.isArray(data.planChanges)) {
     data.planChanges = []
     changed.push('planChanges')
+  }
+
+  // ②l productGradings（12-16 新增产品等级判定单；旧版本 state 未落盘时兜底）
+  if (!Array.isArray(data.productGradings)) {
+    data.productGradings = []
+    changed.push('productGradings')
   }
 
   // ②i drawings（图纸受控台账；旧版本 state 未落盘时兜底）
