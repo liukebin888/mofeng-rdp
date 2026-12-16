@@ -5,7 +5,7 @@
  *   「远程 version 不符」分支必须以**远程 data 为基底**做增量合并，而不是用
  *   本地 `buildSeed()` 全量覆盖（后者会重置演示业务实体、破坏演示数据零改动）。
  *
- * 只做 15 件事（其余字段逐字段原样保留）：
+ * 只做 16 件事（其余字段逐字段原样保留）：
  *   ① 写 `version = toVersion`；
  *   ② 缺 `sampleReviewTemplates` 则补 `[]`；
  *   ②b 缺 `qualityThresholds` 则补 `[]`（旧版本 state 未落盘该字段时兜底）；
@@ -22,6 +22,7 @@
  *   ②k 缺 `reqs`/`links` 则补 `[]`（需求条目库 + 追溯链路，旧版本 state 未落盘时兜底）；
  *   ②l 缺 `productGradings` 则补 `[]`（12-16 新增产品等级判定单，旧版本 state 未落盘时兜底）；
  *   ②m 缺 `productModules` 则补电路级默认模块库（12-16 新增电路功能块级模块库，旧版本 state 未落盘时兜底）；
+ *   ②n 缺 `productModuleCategories` 则补功能种类库（12-16 新增功能种类数据化，旧版本 state 未落盘时兜底）；
  *   ③ 按 `id` **就地替换** `flowDefinitions` 中的 `DEF-TRIAL-REVIEW`（缺失则追加）；
  *   ④ 其余所有字段（业务实体 / drafts / data.audit / 其余 35 条 def）原样保留。
  *
@@ -33,7 +34,7 @@
  *   - 幂等：已迁移过的 data 二次调用返回 `changed=[]`、`idempotent=true`。
  */
 import type { FlowDefinition, FlowNode } from './flowEngine'
-import { DEFAULT_PRODUCT_MODULES } from './productGrading'
+import { DEFAULT_PRODUCT_MODULES, DEFAULT_MODULE_CATEGORIES } from './productGrading'
 
 /** 两段式样件评审流程定义 id（与 seed.ts 中 DEF-TRIAL-REVIEW 保持一致） */
 export const SAMPLE_REVIEW_TEMPLATE_DEF_ID = 'DEF-TRIAL-REVIEW'
@@ -242,6 +243,12 @@ export function migrateSampleReviewState(
   if (!Array.isArray(data.productModules)) {
     data.productModules = [...DEFAULT_PRODUCT_MODULES]
     changed.push('productModules')
+  }
+
+  // ②n productModuleCategories（12-16 新增功能种类库；旧版本 state 未落盘时兜底为默认清单）
+  if (!Array.isArray(data.productModuleCategories)) {
+    data.productModuleCategories = [...DEFAULT_MODULE_CATEGORIES]
+    changed.push('productModuleCategories')
   }
 
   // ②i drawings（图纸受控台账；旧版本 state 未落盘时兜底）

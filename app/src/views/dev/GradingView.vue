@@ -4,6 +4,7 @@
       <template #actions>
         <el-button size="small" @click="runRegression">运行 12 组回归验证</el-button>
         <el-button size="small" @click="openModuleLib">功能模块库</el-button>
+        <el-button size="small" @click="openCategoryLib">功能种类</el-button>
         <el-button size="small" type="primary" @click="openDialog">新建产品等级判定</el-button>
       </template>
     </PageHeader>
@@ -137,7 +138,7 @@
           <el-col :span="6">
             <el-form-item label="模块大类" required>
               <el-select v-model="moduleForm.category" placeholder="选择大类" style="width: 100%">
-                <el-option v-for="c in MODULE_CATEGORIES" :key="c" :label="c" :value="c" />
+                <el-option v-for="c in store.productModuleCategories" :key="c.id" :label="c.name" :value="c.name" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -185,6 +186,56 @@
       </template>
     </el-dialog>
 
+    <el-dialog v-model="categoryLibVisible" title="功能种类（大类，可增删改）" width="720px" :close-on-click-modal="false" append-to-body>
+      <el-form label-width="88px" style="margin-bottom: 12px">
+        <el-row :gutter="12">
+          <el-col :span="8">
+            <el-form-item label="种类名称" required>
+              <el-input v-model="categoryForm.name" placeholder="如：射频" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="16">
+            <el-form-item label="判定属性">
+              <el-checkbox v-model="categoryForm.hasSoftware">含自研软件</el-checkbox>
+              <el-checkbox v-model="categoryForm.safetyRelated">安全相关</el-checkbox>
+              <el-checkbox v-model="categoryForm.calContribute">对外通信</el-checkbox>
+              <el-checkbox v-model="categoryForm.isNewArch">新架构</el-checkbox>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24" style="text-align: right">
+            <el-button size="small" @click="resetCategoryForm">重置</el-button>
+            <el-button size="small" type="primary" @click="saveCategory">{{ editingCategoryId ? '保存修改' : '新增种类' }}</el-button>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <el-table :data="store.productModuleCategories" size="small" height="360">
+        <el-table-column prop="name" label="种类名称" min-width="120" show-overflow-tooltip />
+        <el-table-column label="判定属性" min-width="260">
+          <template #default="{ row }">
+            <span v-if="row.hasSoftware" class="tag">含软件</span>
+            <span v-if="row.safetyRelated" class="tag">安全相关</span>
+            <span v-if="row.calContribute" class="tag">对外通信</span>
+            <span v-if="row.isNewArch" class="tag">新架构</span>
+            <span v-if="!row.hasSoftware && !row.safetyRelated && !row.calContribute && !row.isNewArch" class="dim">纯硬件</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="130" align="center">
+          <template #default="{ row }">
+            <el-button size="small" text type="primary" @click="startEditCategory(row)">编辑</el-button>
+            <el-button size="small" text type="danger" @click="removeCategory(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="src-note" style="margin-top: 8px">功能种类带判定属性：推导等级时按「种类属性 + 模块属性」聚合（任一为 true 即抬升）；仍被模块引用的种类不可删除。</div>
+
+      <template #footer>
+        <el-button @click="categoryLibVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
     <el-drawer v-model="detailVisible" :title="selected ? `判定单 ${selected.id}` : '判定单详情'" size="560px">
       <template v-if="selected">
         <div class="panel">
@@ -224,7 +275,7 @@ import KpiCard from '@/components/KpiCard.vue'
 import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { GRADING_ROWS, grade } from '@/domain/grading'
-import { MODULE_CATEGORIES, type ProductModule, type ProductGradingRecord } from '@/domain/productGrading'
+import { type ProductModule, type ProductGradingRecord, type ProductModuleCategory } from '@/domain/productGrading'
 import type { GradingInput, Level } from '@/domain/types'
 
 const store = useAppStore()
@@ -276,9 +327,9 @@ const form = reactive({
 })
 
 const modulesByCategory = computed(() =>
-  MODULE_CATEGORIES.map((category) => ({
-    category,
-    modules: store.productModules.filter((m) => m.category === category)
+  store.productModuleCategories.map((c) => ({
+    category: c.name,
+    modules: store.productModules.filter((m) => m.category === c.name)
   }))
 )
 
@@ -379,6 +430,65 @@ function saveModule() {
 
 function removeModule(m: ProductModule) {
   store.removeProductModule(m.id)
+}
+
+// —— 功能种类维护（大类可增删改，带四判定属性参与推导聚合）——
+const categoryLibVisible = ref(false)
+const editingCategoryId = ref<string | null>(null)
+const categoryForm = reactive({
+  name: '',
+  hasSoftware: false,
+  safetyRelated: false,
+  calContribute: false,
+  isNewArch: false
+})
+
+function resetCategoryForm() {
+  categoryForm.name = ''
+  categoryForm.hasSoftware = false
+  categoryForm.safetyRelated = false
+  categoryForm.calContribute = false
+  categoryForm.isNewArch = false
+  editingCategoryId.value = null
+}
+
+function openCategoryLib() {
+  resetCategoryForm()
+  categoryLibVisible.value = true
+}
+
+function startEditCategory(c: ProductModuleCategory) {
+  editingCategoryId.value = c.id
+  categoryForm.name = c.name
+  categoryForm.hasSoftware = c.hasSoftware
+  categoryForm.safetyRelated = c.safetyRelated
+  categoryForm.calContribute = c.calContribute
+  categoryForm.isNewArch = c.isNewArch
+}
+
+function saveCategory() {
+  if (editingCategoryId.value) {
+    store.updateModuleCategory(editingCategoryId.value, {
+      name: categoryForm.name,
+      hasSoftware: categoryForm.hasSoftware,
+      safetyRelated: categoryForm.safetyRelated,
+      calContribute: categoryForm.calContribute,
+      isNewArch: categoryForm.isNewArch
+    })
+  } else {
+    store.addModuleCategory({
+      name: categoryForm.name,
+      hasSoftware: categoryForm.hasSoftware,
+      safetyRelated: categoryForm.safetyRelated,
+      calContribute: categoryForm.calContribute,
+      isNewArch: categoryForm.isNewArch
+    })
+  }
+  resetCategoryForm()
+}
+
+function removeCategory(c: ProductModuleCategory) {
+  store.removeModuleCategory(c.id)
 }
 </script>
 

@@ -104,7 +104,7 @@ import type { QualityIncident } from '@/domain/incident'
 import type { PlanChangeRequest } from '@/domain/planChange'
 import type { MeetingNotice, MeetingMinutes, MeetingNoticeTemplate, MeetingMinutesTemplate } from '@/domain/meetingDoc'
 import { EBOM_TEMPLATES, type EbomTemplate } from '@/domain/ebomTemplate'
-import { DEFAULT_PRODUCT_MODULES, type ProductGradingRecord } from '@/domain/productGrading'
+import { DEFAULT_PRODUCT_MODULES, DEFAULT_MODULE_CATEGORIES, type ProductGradingRecord } from '@/domain/productGrading'
 
 export const SEED_VERSION = 'mofeng.rdp.v1.0.42'
 const TENANT = 'T-1001'
@@ -1169,6 +1169,8 @@ export function buildSeed() {
     productGradings: [] as ProductGradingRecord[],
     /** 功能模块库（电路功能块级：电源/通信/主控/采集/驱动/存储六大类，全局可增删改；预置默认清单） */
     productModules: [...DEFAULT_PRODUCT_MODULES],
+    /** 功能种类库（大类可增删改，带判定属性参与推导聚合；模块 category 引用其 name；预置默认清单） */
+    productModuleCategories: [...DEFAULT_MODULE_CATEGORIES],
     otsAttachments,
     /** OTS 认可台账（OTS 认可闭环单一数据源，空白模板：不预置演示数据） */
     otsApprovals: [] as OtsApprovalRecord[],

@@ -280,8 +280,12 @@ import {
   addProductModule as engineAddProductModule,
   removeProductModule as engineRemoveProductModule,
   updateProductModule as engineUpdateProductModule,
+  addModuleCategory as engineAddModuleCategory,
+  removeModuleCategory as engineRemoveModuleCategory,
+  updateModuleCategory as engineUpdateModuleCategory,
   type ProductGradingRecord,
-  type ProductModule
+  type ProductModule,
+  type ProductModuleCategory
 } from '@/domain/productGrading'
 import { useIncidentActions } from './incidentActions'
 
@@ -470,6 +474,8 @@ export const useAppStore = defineStore('app', () => {
   const projectGradings = computed(() => productGradings.value.filter((g) => g.projectId === projectId.value))
   /** 功能模块库（电路功能块级：电源/通信/主控/采集/驱动/存储，全局增删改维护） */
   const productModules = computed<ProductModule[]>(() => (data.value.productModules ?? []) as ProductModule[])
+  /** 功能种类库（大类，可增删改，带判定属性参与推导聚合；模块 category 引用其 name） */
+  const productModuleCategories = computed<ProductModuleCategory[]>(() => (data.value.productModuleCategories ?? []) as ProductModuleCategory[])
   /** 项目主计划台账（上下级包含闭环上级实体：L1/L2/L3 关键节点 + L4 分计划专项节点） */
   const masterPlans = computed<MasterPlan[]>(() => (data.value.masterPlans ?? []) as MasterPlan[])
 
@@ -7566,7 +7572,7 @@ export const useAppStore = defineStore('app', () => {
 
   /** 新建产品等级判定单（产品信息 + 勾选功能模块 → 查表定级 → 留档） */
   function createProductGrading(draft: { productName: string; moduleIds: string[]; productLineId?: string; model?: string }): ProductGradingRecord | null {
-    const r = gradeProduct(draft, actor.value, projectId.value, productGradings.value, productModules.value)
+    const r = gradeProduct(draft, actor.value, projectId.value, productGradings.value, productModules.value, productModuleCategories.value)
     if (!r.record || r.error) {
       notify('error', r.error ?? '产品等级判定失败')
       log('CREATE', '产品等级判定', '', { ok: false, error: r.error }, draft, 'DENY')
@@ -7595,7 +7601,7 @@ export const useAppStore = defineStore('app', () => {
       hasSoftware: !!m.hasSoftware,
       safetyRelated: !!m.safetyRelated,
       calContribute: !!m.calContribute
-    })
+    }, productModuleCategories.value)
     if ('error' in r) {
       notify('error', r.error)
       log('CREATE', '功能模块', '', { ok: false, error: r.error }, m, 'DENY')
@@ -7610,7 +7616,7 @@ export const useAppStore = defineStore('app', () => {
 
   /** 功能模块库：编辑（名称/大类/三个判定属性，整体校验后落表） */
   function updateProductModule(id: string, patch: Partial<Omit<ProductModule, 'id'>>): boolean {
-    const r = engineUpdateProductModule(productModules.value, id, patch)
+    const r = engineUpdateProductModule(productModules.value, id, patch, productModuleCategories.value)
     if ('error' in r) {
       notify('error', r.error)
       log('UPDATE', '功能模块', id, { ok: false, error: r.error }, patch, 'DENY')
@@ -7636,6 +7642,57 @@ export const useAppStore = defineStore('app', () => {
     log('DELETE', '功能模块', id, undefined)
     persist()
     notify('success', '功能模块已删除')
+    return true
+  }
+
+  /** 功能种类库：新增（大类可增删改；带四判定属性，参与推导聚合） */
+  function addModuleCategory(c: { name: string; hasSoftware?: boolean; safetyRelated?: boolean; calContribute?: boolean; isNewArch?: boolean }): ProductModuleCategory | null {
+    const r = engineAddModuleCategory(productModuleCategories.value, {
+      name: (c.name ?? '').trim(),
+      hasSoftware: !!c.hasSoftware,
+      safetyRelated: !!c.safetyRelated,
+      calContribute: !!c.calContribute,
+      isNewArch: !!c.isNewArch
+    })
+    if ('error' in r) {
+      notify('error', r.error)
+      log('CREATE', '功能种类', '', { ok: false, error: r.error }, c, 'DENY')
+      return null
+    }
+    data.value.productModuleCategories = r.list
+    log('CREATE', '功能种类', r.item.id, r.item)
+    persist()
+    notify('success', `功能种类「${r.item.name}」已新增`)
+    return r.item
+  }
+
+  /** 功能种类库：编辑（名称/四判定属性整体校验后落表，名称不重复） */
+  function updateModuleCategory(id: string, patch: Partial<Omit<ProductModuleCategory, 'id'>>): boolean {
+    const r = engineUpdateModuleCategory(productModuleCategories.value, id, patch)
+    if ('error' in r) {
+      notify('error', r.error)
+      log('UPDATE', '功能种类', id, { ok: false, error: r.error }, patch, 'DENY')
+      return false
+    }
+    data.value.productModuleCategories = r.list
+    log('UPDATE', '功能种类', id, r.item)
+    persist()
+    notify('success', `功能种类「${r.item.name}」已更新`)
+    return true
+  }
+
+  /** 功能种类库：删除（该种类下仍有功能模块时拒绝删除，保证模块 category 不悬空） */
+  function removeModuleCategory(id: string): boolean {
+    const r = engineRemoveModuleCategory(productModuleCategories.value, id, productModules.value)
+    if ('error' in r) {
+      notify('error', r.error)
+      log('DELETE', '功能种类', id, { ok: false, error: r.error }, undefined, 'DENY')
+      return false
+    }
+    data.value.productModuleCategories = r.list
+    log('DELETE', '功能种类', id, undefined)
+    persist()
+    notify('success', '功能种类已删除')
     return true
   }
 
@@ -8017,6 +8074,10 @@ export const useAppStore = defineStore('app', () => {
     addProductModule,
     updateProductModule,
     removeProductModule,
+    productModuleCategories,
+    addModuleCategory,
+    updateModuleCategory,
+    removeModuleCategory,
     statusDay,
     pvInfo,
     traceBreaks,
