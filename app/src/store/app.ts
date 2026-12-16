@@ -232,7 +232,8 @@ import {
   phaseOf, phaseToStatus, evaluateAdvance, canCloseIssue, alertAckCanTransition,
   type IssuePhase, type IssueClosure, type IssueAlertAckStatus
 } from '@/domain/issueEngine'
-import { fire, SOFTWARE_VERSION_TRANSITIONS } from '@/domain/stateMachine'
+import { fire, SOFTWARE_VERSION_TRANSITIONS, type SoftwareVersion } from '@/domain/stateMachine'
+import { classifyVersionList } from '@/domain/softwareVersionLifecycle'
 import { evaluateHandoffs } from '@/domain/handoffEngine'
 import { evaluateInterfacePlan, exportInterfacePlan, interfacePlanHealth, type InterfaceEvaluation } from '@/domain/interfacePlan'
 import { summarizeGateConsistency, type ProjectGateDecl } from '@/domain/gateConsistency'
@@ -507,6 +508,9 @@ export const useAppStore = defineStore('app', () => {
   const productLines = computed(() => (data.value.productLines ?? []) as import('@/domain/types').ProductLine[])
   const productKinds = computed(() => (data.value.productKinds ?? []) as import('@/domain/types').ProductKind[])
   const products = computed(() => (data.value.products ?? []) as import('@/domain/types').Product[])
+  // —— 软件版本对象（VER-003 状态机 + 最新/有效/历史三态归类）——
+  const softwareVersionObjs = computed(() => (data.value.softwareVersions?.versionObjs ?? []) as SoftwareVersion[])
+  const softwareVersionKinds = computed(() => classifyVersionList(softwareVersionObjs.value))
   const namingRules = computed(() => (data.value.namingRules ?? []) as import('@/domain/types').NamingRule[])
   const namingRuleHistory = computed(() => (data.value.namingRuleHistory ?? []) as import('@/domain/types').NamingRuleHistory[])
   const codeIssues = computed(() => (data.value.codeIssues ?? []) as import('@/domain/types').CodeIssue[])
@@ -5945,6 +5949,138 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
+  // —— 软件版本对象管理（增删改 + VER-003 流转 + 最新/有效/历史三态归类）——
+
+  /** 确保软件版本台账存在（兼容旧持久化数据缺失该字段） */
+  function ensureSoftwareVersions() {
+    if (!data.value.softwareVersions) {
+      data.value.softwareVersions = { scis: [], compat: [], signoff: { rndSignedBy: '', qualitySignedBy: '' }, versionObjs: [] }
+    }
+    if (!data.value.softwareVersions.versionObjs) data.value.softwareVersions.versionObjs = []
+  }
+
+  /** 新建软件版本对象（默认草稿、未双签），校验 code+version 非空、productId 存在 */
+  function createSoftwareVersion(input: { productId: string; code: string; version: string; status?: SoftwareVersion['status'] }): boolean {
+    const code = (input.code ?? '').trim()
+    const version = (input.version ?? '').trim()
+    if (!code || !version) { notify('warning', 'SCI code 与版本号不能为空'); return false }
+    if (!products.value.some((p) => p.id === input.productId)) { notify('warning', '关联产品 PRD 不存在'); return false }
+    ensureSoftwareVersions()
+    const id = `SV-${Date.now().toString().slice(-8)}`
+    const obj: SoftwareVersion = {
+      id,
+      projectId: projectId.value || 'PRJ-001',
+      productId: input.productId,
+      code,
+      version,
+      status: input.status ?? '草稿',
+      signoffComplete: false
+    }
+    data.value.softwareVersions.versionObjs = [...data.value.softwareVersions.versionObjs, obj]
+    log('CREATE', '软件版本', id, { productId: input.productId, code, version, status: obj.status })
+    notify('success', `软件版本 ${version}（${code}）已新建`)
+    return true
+  }
+
+  /** 编辑版本号/关联产品/SCI code；已发布/已作废不可改版本号（受控语义） */
+  function updateSoftwareVersion(id: string, patch: Partial<Pick<SoftwareVersion, 'productId' | 'code' | 'version'>>): boolean {
+    const obj = softwareVersionObjs.value.find((o) => o.id === id)
+    if (!obj) { notify('warning', '软件版本对象不存在'); return false }
+    if (patch.productId !== undefined && !products.value.some((p) => p.id === patch.productId)) {
+      notify('warning', '关联产品 PRD 不存在'); return false
+    }
+    const newVersion = (patch.version ?? '').trim()
+    if (newVersion && newVersion !== obj.version && (obj.status === '已发布' || obj.status === '已作废')) {
+      notify('warning', '已发布/已作废版本不可修改版本号（受控语义）'); return false
+    }
+    const before = { ...obj }
+    if (patch.productId !== undefined) obj.productId = patch.productId
+    if (patch.code !== undefined && patch.code.trim()) obj.code = patch.code.trim()
+    if (newVersion) obj.version = newVersion
+    log('UPDATE', '软件版本', id, { before, after: { ...obj } })
+    notify('success', `软件版本 ${obj.version}（${obj.code}）已更新`)
+    return true
+  }
+
+  /** 删除软件版本（仅草稿可删；评审中/已发布/已作废拒绝删除，保护历史） */
+  function deleteSoftwareVersion(id: string): boolean {
+    const obj = softwareVersionObjs.value.find((o) => o.id === id)
+    if (!obj) { notify('warning', '软件版本对象不存在'); return false }
+    if (obj.status !== '草稿') {
+      log('DELETE', '软件版本', id, undefined, undefined, 'DENY')
+      notify('warning', `仅「草稿」状态可删除，当前「${obj.status}」不可删除（保护历史）`)
+      return false
+    }
+    ensureSoftwareVersions()
+    data.value.softwareVersions.versionObjs = data.value.softwareVersions.versionObjs.filter((o) => o.id !== id)
+    log('DELETE', '软件版本', id, { code: obj.code, version: obj.version })
+    notify('success', `软件版本 ${obj.version}（${obj.code}）已删除`)
+    return true
+  }
+
+  /** 草稿 → 评审中（VER-003） */
+  function submitSoftwareVersionReview(id: string): boolean {
+    const obj = softwareVersionObjs.value.find((o) => o.id === id)
+    if (!obj) { notify('warning', '软件版本对象不存在'); return false }
+    try {
+      const res = fire(SOFTWARE_VERSION_TRANSITIONS, obj.status, '提交评审', obj)
+      obj.status = res.to as SoftwareVersion['status']
+      log('UPDATE', '软件版本', id, { to: res.to, action: res.action })
+      notify('success', `软件版本 ${obj.version} 已提交评审`)
+      return true
+    } catch (e) {
+      log('UPDATE', '软件版本', id, undefined, undefined, 'DENY')
+      notify('warning', e instanceof Error ? e.message : '无法提交评审')
+      return false
+    }
+  }
+
+  /** 评审中 → 已发布（guard signoffComplete，需先双签） */
+  function approveSoftwareVersion(id: string): boolean {
+    const obj = softwareVersionObjs.value.find((o) => o.id === id)
+    if (!obj) { notify('warning', '软件版本对象不存在'); return false }
+    if (!obj.signoffComplete) { notify('warning', '发布前需研发 + 质量双签（VER-009）'); return false }
+    try {
+      const res = fire(SOFTWARE_VERSION_TRANSITIONS, obj.status, '评审通过', obj)
+      obj.status = res.to as SoftwareVersion['status']
+      log('UPDATE', '软件版本', id, { to: res.to, action: res.action })
+      notify('success', `软件版本 ${obj.version} 已发布`)
+      return true
+    } catch (e) {
+      log('UPDATE', '软件版本', id, undefined, undefined, 'DENY')
+      notify('warning', e instanceof Error ? e.message : '无法发布')
+      return false
+    }
+  }
+
+  /** 设置发布双签（研发 + 质量），填齐后 signoffComplete=true */
+  function setSoftwareVersionSignoff(id: string, rnd: string, quality: string): boolean {
+    const obj = softwareVersionObjs.value.find((o) => o.id === id)
+    if (!obj) { notify('warning', '软件版本对象不存在'); return false }
+    const complete = !!(rnd?.trim() && quality?.trim())
+    obj.signoffComplete = complete
+    log('UPDATE', '软件版本', id, { rndSignedBy: rnd?.trim(), qualitySignedBy: quality?.trim(), signoffComplete: complete })
+    notify(complete ? 'success' : 'warning', complete ? '发布双签已齐（研发 + 质量）' : '研发与质量签署人须填齐')
+    return complete
+  }
+
+  /** 草稿/评审中 → 已作废（VER-003） */
+  function voidSoftwareVersion(id: string): boolean {
+    const obj = softwareVersionObjs.value.find((o) => o.id === id)
+    if (!obj) { notify('warning', '软件版本对象不存在'); return false }
+    try {
+      const res = fire(SOFTWARE_VERSION_TRANSITIONS, obj.status, '作废', obj)
+      obj.status = res.to as SoftwareVersion['status']
+      log('UPDATE', '软件版本', id, { to: res.to, action: res.action })
+      notify('success', `软件版本 ${obj.version} 已作废`)
+      return true
+    } catch (e) {
+      log('UPDATE', '软件版本', id, undefined, undefined, 'DENY')
+      notify('warning', e instanceof Error ? e.message : '无法作废')
+      return false
+    }
+  }
+
   // —— OTS 认可闭环（台账回写 / 客户三态结论 / L3 到期 / 偏差整改复评）——
 
   /**
@@ -8151,6 +8287,15 @@ export const useAppStore = defineStore('app', () => {
     guardOperate,
     applyField,
     log,
+    softwareVersionObjs,
+    softwareVersionKinds,
+    createSoftwareVersion,
+    updateSoftwareVersion,
+    deleteSoftwareVersion,
+    submitSoftwareVersionReview,
+    approveSoftwareVersion,
+    setSoftwareVersionSignoff,
+    voidSoftwareVersion,
     saveWbs,
     updateTaskProgress,
     freeze,

@@ -720,10 +720,19 @@ export function buildSeed() {
     scis: [],
     compat: [],
     signoff: { rndSignedBy: '', qualitySignedBy: '' },
-    // 软件版本对象（VER-003 状态机：草稿/评审中/已发布/已作废），软件发布审批通过后回写为「已发布」
+    // 软件版本对象（VER-003 状态机：草稿/评审中/已发布/已作废），软件发布审批通过后回写为「已发布」。
+    // productId 关联产品 PRD（Product.id）；同产品下按 code（SCI）细分版本谱系，演示最新/有效/历史三态：
+    //   - SV-1002（SCI-1000 V2.3.0 已发布）= 最新
+    //   - SV-1005（SCI-1001 V1.2.0 已发布）= 有效（本谱系当前，但非整组最高）
+    //   - SV-1004（SCI-1000 V2.2.0 已发布，被 V2.3.0 取代）/ SV-1003（V2.0.0 已作废）= 历史
+    //   - SV-1000（V2.3.1 评审中）/ SV-1001（V1.0.4 草稿）= 未发布（不入三态）
     versionObjs: [
-      { id: 'SV-1000', projectId: 'PRJ-001', code: 'SCI-1000', version: 'V2.3.1', status: '评审中', signoffComplete: false },
-      { id: 'SV-1001', projectId: 'PRJ-001', code: 'SCI-1001', version: 'V1.0.4', status: '草稿', signoffComplete: false }
+      { id: 'SV-1000', projectId: 'PRJ-001', productId: 'PRD-5', code: 'SCI-1000', version: 'V2.3.1', status: '评审中', signoffComplete: false },
+      { id: 'SV-1001', projectId: 'PRJ-001', productId: 'PRD-5', code: 'SCI-1001', version: 'V1.0.4', status: '草稿', signoffComplete: false },
+      { id: 'SV-1002', projectId: 'PRJ-001', productId: 'PRD-5', code: 'SCI-1000', version: 'V2.3.0', status: '已发布', signoffComplete: true },
+      { id: 'SV-1003', projectId: 'PRJ-001', productId: 'PRD-5', code: 'SCI-1000', version: 'V2.0.0', status: '已作废', signoffComplete: true },
+      { id: 'SV-1004', projectId: 'PRJ-001', productId: 'PRD-5', code: 'SCI-1000', version: 'V2.2.0', status: '已发布', signoffComplete: true },
+      { id: 'SV-1005', projectId: 'PRJ-001', productId: 'PRD-5', code: 'SCI-1001', version: 'V1.2.0', status: '已发布', signoffComplete: true }
     ]
   }
 

@@ -91,6 +91,8 @@ export const ECR_TRANSITIONS: Transition<EcrItem>[] = [
 export interface SoftwareVersion {
   id: string
   projectId: string
+  /** 关联产品 PRD（Product.id），软件版本挂到产品下 */
+  productId: string
   code: string
   version: string
   status: '草稿' | '评审中' | '已发布' | '已作废'
