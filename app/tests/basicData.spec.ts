@@ -5,8 +5,10 @@ import {
   removeCustomer,
   validateCustomer,
   addProductLine,
+  addProductKind,
   addProduct,
   removeProductLine,
+  removeProductKind,
   removeProduct,
   removeCategory,
   exportCustomers,
@@ -14,7 +16,7 @@ import {
   exportProducts,
   parseProducts
 } from '@/domain/basicData'
-import type { Customer, ProductCategory, ProductLine, Product } from '@/domain/types'
+import type { Customer, ProductCategory, ProductLine, ProductKind, Product } from '@/domain/types'
 
 const baseCustomers: Customer[] = [
   { id: 'C1', code: 'CUST-001', name: '示例汽车', vehicleModels: ['E15', 'B30'] },
@@ -31,8 +33,13 @@ const lines: ProductLine[] = [
   { id: 'L2', categoryId: 'CAT-2', name: '空调控制器', code: 'ECC', order: 1 }
 ]
 
+const kinds: ProductKind[] = [
+  { id: 'K1', lineId: 'L1', name: '门控模块', order: 1 },
+  { id: 'K2', lineId: 'L2', name: '空调控制器', code: 'ECC', order: 1 }
+]
+
 const products: Product[] = [
-  { id: 'P1', lineId: 'L1', name: '左前门控制模块', order: 1 }
+  { id: 'P1', kindId: 'K1', name: '左前门控制模块', order: 1 }
 ]
 
 describe('客户（车厂）', () => {
@@ -70,7 +77,7 @@ describe('客户（车厂）', () => {
   })
 })
 
-describe('产品三级分类', () => {
+describe('产品四级分类', () => {
   it('新增产品线：类别必须存在', () => {
     const ok = addProductLine(lines, categories, { categoryId: 'CAT-1', name: '灯光控制' })
     expect(ok.item?.id).toBeTruthy()
@@ -79,23 +86,40 @@ describe('产品三级分类', () => {
     expect(bad.error).toContain('不存在')
   })
 
-  it('新增产品：产品线必须存在，且同线下唯一', () => {
-    const ok = addProduct(products, lines, { lineId: 'L1', name: '右前门控制模块' })
+  it('新增产品：种类必须存在，且同种类下唯一', () => {
+    const ok = addProduct(products, kinds, { kindId: 'K1', name: '右前门控制模块' })
     expect(ok.item?.id).toBeTruthy()
 
-    const dup = addProduct(products, lines, { lineId: 'L1', name: '左前门控制模块' })
+    const dup = addProduct(products, kinds, { kindId: 'K1', name: '左前门控制模块' })
     expect(dup.error).toContain('已存在')
 
-    const badLine = addProduct(products, lines, { lineId: 'NOT', name: 'X' })
-    expect(badLine.error).toContain('不存在')
+    const badKind = addProduct(products, kinds, { kindId: 'NOT', name: 'X' })
+    expect(badKind.error).toContain('不存在')
   })
 
-  it('删除产品线：线下仍有产品则拒绝', () => {
-    const blocked = removeProductLine(lines, products, 'L1')
+  it('新增种类：产品线必须存在', () => {
+    const ok = addProductKind(kinds, lines, { lineId: 'L1', name: '开关组' })
+    expect(ok.item?.id).toBeTruthy()
+
+    const bad = addProductKind(kinds, lines, { lineId: 'NOT', name: 'X' })
+    expect(bad.error).toContain('不存在')
+  })
+
+  it('删除产品线：线下仍有种类则拒绝', () => {
+    const blocked = removeProductLine(lines, kinds, products, 'L1')
+    expect(blocked.error).toContain('仍有种类')
+
+    const okLines = [...lines, { id: 'L3', categoryId: 'CAT-1', name: '灯光控制', order: 3 }]
+    const ok = removeProductLine(okLines, kinds, products, 'L3')
+    expect(ok.lines).toHaveLength(lines.length)
+  })
+
+  it('删除种类：种类下仍有产品则拒绝', () => {
+    const blocked = removeProductKind(kinds, products, 'K1')
     expect(blocked.error).toContain('仍有产品')
 
-    const ok = removeProductLine(lines, products, 'L2')
-    expect(ok.lines).toHaveLength(1)
+    const ok = removeProductKind(kinds, products, 'K2')
+    expect(ok.kinds).toHaveLength(1)
   })
 
   it('删除产品', () => {
@@ -103,7 +127,7 @@ describe('产品三级分类', () => {
   })
 
   it('删除类别：类别下仍有产品线则拒绝', () => {
-    const blocked = removeCategory(categories, lines, 'CAT-1')
+    const blocked = removeCategory(categories, lines, kinds, products, 'CAT-1')
     expect(blocked.error).toContain('仍有产品线')
   })
 })
@@ -126,19 +150,23 @@ describe('导入导出（CSV）', () => {
     expect(r.list).toHaveLength(2)
   })
 
-  it('产品导出三级结构', () => {
-    const csv = exportProducts(categories, lines, products)
+  it('产品导出四级结构', () => {
+    const csv = exportProducts(categories, lines, kinds, products)
     expect(csv).toContain('智能交互')
     expect(csv).toContain('空调控制器')
+    expect(csv).toContain('门控模块')
     expect(csv).toContain('左前门控制模块')
+    expect(csv).toContain('种类')
   })
 
-  it('产品导入自动补建类别/产品线', () => {
-    const csv = '产品类别,产品线,产品\n智能座舱,中控屏,12.3寸中控屏\n智能座舱,仪表屏,全液晶仪表'
-    const r = parseProducts(csv, categories, lines, products)
+  it('产品导入自动补建类别/产品线/种类', () => {
+    const csv = '产品类别,产品线,种类,产品\n智能座舱,中控屏,中控屏,12.3寸中控屏\n智能座舱,仪表屏,仪表屏,全液晶仪表'
+    const r = parseProducts(csv, categories, lines, kinds, products)
     expect(r.errors).toHaveLength(0)
     expect(r.categories.map((c) => c.name)).toContain('智能座舱')
     expect(r.lines.some((l) => l.name === '中控屏')).toBe(true)
+    expect(r.kinds.some((k) => k.name === '中控屏')).toBe(true)
     expect(r.products.some((p) => p.name === '12.3寸中控屏')).toBe(true)
+    expect(r.products.every((p) => r.kinds.some((k) => k.id === p.kindId))).toBe(true)
   })
 })

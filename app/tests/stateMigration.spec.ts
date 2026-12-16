@@ -92,10 +92,10 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe(SEED_VERSION)
   })
 
-  it('首次迁移只变更 22 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / meetings / resolutions / supervises / 会议通知纪要四字段 / incidents / planChanges / productGradings / productModules / productModuleCategories / drawings / ebomTemplates / reqs / links / DEF 就地替换', () => {
+  it('首次迁移只变更 23 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / meetings / resolutions / supervises / 会议通知纪要四字段 / incidents / planChanges / productGradings / productModules / productModuleCategories / productKinds / drawings / ebomTemplates / reqs / links / DEF 就地替换', () => {
     const prev = makeRemoteData()
     const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
-    expect(r.changed).toHaveLength(22)
+    expect(r.changed).toHaveLength(23)
     expect(r.changed).toContain('version')
     expect(r.changed).toContain('sampleReviewTemplates')
     expect(r.changed).toContain('qualityThresholds')
@@ -113,6 +113,7 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.changed).toContain('productGradings')
     expect(r.changed).toContain('productModules')
     expect(r.changed).toContain('productModuleCategories')
+    expect(r.changed).toContain('productKinds')
     expect(r.changed).toContain('drawings')
     expect(r.changed).toContain('ebomTemplates')
     expect(r.changed).toContain('reqs')
@@ -136,6 +137,7 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.data.productGradings).toEqual([])
     expect(r.data.productModules).toEqual(DEFAULT_PRODUCT_MODULES)
     expect(r.data.productModuleCategories).toEqual(DEFAULT_MODULE_CATEGORIES)
+    expect(r.data.productKinds).toEqual([])
     expect(r.data.drawings).toEqual([])
     expect(r.data.ebomTemplates).toEqual([])
     expect(r.data.reqs).toEqual([])
@@ -378,6 +380,35 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.changed).not.toContain('meetingMinutes')
     expect(r.changed).not.toContain('meetingNoticeTemplates')
     expect(r.changed).not.toContain('meetingMinutesTemplates')
+  })
+
+  it('旧 products.lineId 迁移为 kindId：自动生成默认种类且 code 与产品线同名', () => {
+    const prev = makeRemoteData()
+    prev.productLines = [{ id: 'L1', categoryId: 'CAT-1', name: '门窗控制', code: 'DOOR' }]
+    prev.products = [{ id: 'P1', lineId: 'L1', name: '左前门控制模块', order: 1 }]
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.changed).toContain('products:lineId→kindId:migrate')
+    const kinds = r.data.productKinds as Array<Record<string, unknown>>
+    const products = r.data.products as Array<Record<string, unknown>>
+    expect(kinds).toHaveLength(1)
+    expect(kinds[0].lineId).toBe('L1')
+    expect(kinds[0].name).toBe('默认种类')
+    expect(kinds[0].code).toBe('DOOR')
+    expect(products[0].kindId).toBe(kinds[0].id)
+    expect(products[0].lineId).toBeUndefined()
+    // 入参不被修改（纯函数）
+    expect((prev.products as Array<Record<string, unknown>>)[0].lineId).toBe('L1')
+    expect((prev.products as Array<Record<string, unknown>>)[0].kindId).toBeUndefined()
+  })
+
+  it('缺 productKinds 字段的旧 data 会补齐 [] 且 changed 包含该字段', () => {
+    const prev = makeRemoteData()
+    expect(Object.prototype.hasOwnProperty.call(prev, 'productKinds')).toBe(false)
+    const r = migrateSampleReviewState(prev, twoStageDef(), SEED_VERSION)
+    expect(r.changed).toContain('productKinds')
+    expect(Array.isArray(r.data.productKinds)).toBe(true)
+    expect(r.data.productKinds).toEqual([])
+    expect(Object.prototype.hasOwnProperty.call(prev, 'productKinds')).toBe(false)
   })
 })
 

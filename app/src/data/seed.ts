@@ -57,6 +57,7 @@ import type {
   SamplePurchase,
   ProductCategory,
   ProductLine,
+  ProductKind,
   Product,
   NamingRule,
   NamingRuleHistory,
@@ -394,7 +395,7 @@ function buildCustomers(): Customer[] {
   })
 }
 
-/** 产品三级分类：产品类别 → 产品线 → 产品 */
+/** 产品四级分类：产品类别 → 产品线 → 种类 → 产品 */
 function buildProductCategories(): ProductCategory[] {
   return [
     { id: 'CAT-1', name: '智能交互', order: 1 },
@@ -433,15 +434,41 @@ function buildProductLines(): ProductLine[] {
   ]
 }
 
-function buildProducts(): Product[] {
-  const mk = (id: string, lineId: string, name: string, order: number, code?: string): Product => ({ id, lineId, name, code, order })
+function buildProductKinds(): ProductKind[] {
+  const mk = (id: string, lineId: string, name: string, order: number, code?: string): ProductKind => ({ id, lineId, name, code, order })
   return [
-    mk('PRD-1', 'PL-1', '左前门控制模块', 1), mk('PRD-2', 'PL-1', '右前门控制模块', 2),
-    mk('PRD-3', 'PL-10', 'ECC 空调控制器', 1, 'ECC-01'), mk('PRD-4', 'PL-10', '双区自动空调', 2),
-    mk('PRD-5', 'PL-12', '12.3 寸中控屏', 1), mk('PRD-6', 'PL-13', '全液晶仪表', 1),
-    mk('PRD-7', 'PL-16', '智驾域控制器', 1), mk('PRD-8', 'PL-17', '前向毫米波雷达', 1),
-    mk('PRD-9', 'PL-25', 'AR-HUD 抬头显示', 1), mk('PRD-10', 'PL-26', '固态激光雷达', 1),
-    mk('PRD-11', 'PL-28', '车载充电机 OBC', 1, 'OBC-01'), mk('PRD-12', 'PL-23', '车身控制器', 1, 'BCM-01')
+    // 门窗控制
+    mk('KND-1', 'PL-1', '门控模块', 1),
+    // 空调控制器
+    mk('KND-2', 'PL-10', '空调控制器', 1, 'ECC'),
+    // 中控屏
+    mk('KND-3', 'PL-12', '中控屏', 1),
+    // 仪表屏
+    mk('KND-4', 'PL-13', '仪表屏', 1),
+    // 智驾域控
+    mk('KND-5', 'PL-16', '智驾域控', 1),
+    // 雷达
+    mk('KND-6', 'PL-17', '毫米波雷达', 1),
+    // HUD 抬头显示
+    mk('KND-7', 'PL-25', 'HUD 抬头显示', 1),
+    // 激光雷达
+    mk('KND-8', 'PL-26', '激光雷达', 1),
+    // 车载充电机
+    mk('KND-9', 'PL-28', '车载充电机', 1, 'OBC'),
+    // 车身控制器
+    mk('KND-10', 'PL-23', '车身控制器', 1, 'BCM')
+  ]
+}
+
+function buildProducts(): Product[] {
+  const mk = (id: string, kindId: string, name: string, order: number, code?: string): Product => ({ id, kindId, name, code, order })
+  return [
+    mk('PRD-1', 'KND-1', '左前门控制模块', 1), mk('PRD-2', 'KND-1', '右前门控制模块', 2),
+    mk('PRD-3', 'KND-2', 'ECC 空调控制器', 1, 'ECC-01'), mk('PRD-4', 'KND-2', '双区自动空调', 2),
+    mk('PRD-5', 'KND-3', '12.3 寸中控屏', 1), mk('PRD-6', 'KND-4', '全液晶仪表', 1),
+    mk('PRD-7', 'KND-5', '智驾域控制器', 1), mk('PRD-8', 'KND-6', '前向毫米波雷达', 1),
+    mk('PRD-9', 'KND-7', 'AR-HUD 抬头显示', 1), mk('PRD-10', 'KND-8', '固态激光雷达', 1),
+    mk('PRD-11', 'KND-9', '车载充电机 OBC', 1, 'OBC-01'), mk('PRD-12', 'KND-10', '车身控制器', 1, 'BCM-01')
   ]
 }
 
@@ -581,6 +608,7 @@ export function buildSeed() {
   const customers = buildCustomers()
   const productCategories = buildProductCategories()
   const productLines = buildProductLines()
+  const productKinds = buildProductKinds()
   const products = buildProducts()
   const namingRules = buildNamingRules()
   const namingRuleHistory = buildNamingRuleHistory()
@@ -1108,6 +1136,7 @@ export function buildSeed() {
     customers,
     productCategories,
     productLines,
+    productKinds,
     products,
     namingRules,
     namingRuleHistory,

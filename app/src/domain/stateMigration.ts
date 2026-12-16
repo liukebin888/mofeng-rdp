@@ -5,7 +5,7 @@
  *   「远程 version 不符」分支必须以**远程 data 为基底**做增量合并，而不是用
  *   本地 `buildSeed()` 全量覆盖（后者会重置演示业务实体、破坏演示数据零改动）。
  *
- * 只做 16 件事（其余字段逐字段原样保留）：
+ * 只做 17 件事（其余字段逐字段原样保留）：
  *   ① 写 `version = toVersion`；
  *   ② 缺 `sampleReviewTemplates` 则补 `[]`；
  *   ②b 缺 `qualityThresholds` 则补 `[]`（旧版本 state 未落盘该字段时兜底）；
@@ -23,6 +23,8 @@
  *   ②l 缺 `productGradings` 则补 `[]`（12-16 新增产品等级判定单，旧版本 state 未落盘时兜底）；
  *   ②m 缺 `productModules` 则补电路级默认模块库（12-16 新增电路功能块级模块库，旧版本 state 未落盘时兜底）；
  *   ②n 缺 `productModuleCategories` 则补功能种类库（12-16 新增功能种类数据化，旧版本 state 未落盘时兜底）；
+ *   ②o 缺 `productKinds` 则补 `[]`，并将旧 `products` 的 `lineId` 结构迁移为 `kindId`
+ *      （产品四级分类：为每条旧产品线自动生成「默认种类」，产品改挂该种类下）；
  *   ③ 按 `id` **就地替换** `flowDefinitions` 中的 `DEF-TRIAL-REVIEW`（缺失则追加）；
  *   ④ 其余所有字段（业务实体 / drafts / data.audit / 其余 35 条 def）原样保留。
  *
@@ -115,7 +117,7 @@ export function assertTwoStageReviewDef(def: FlowDefinition): void {
 }
 
 /**
- * 幂等合并式迁移：以远程 data 为基底，仅补/换 16 处增量字段（含 ②e 三字段 + ②f 四字段 + ②g/②h/②i/②j 各一字段），其余原样保留。
+ * 幂等合并式迁移：以远程 data 为基底，仅补/换 17 处增量字段（含 ②e 三字段 + ②f 四字段 + ②g/②h/②i/②j 各一字段 + ②o 产品四级），其余原样保留。
  *
  * @param prevData 远程 `data` 对象（作为基底，不修改）
  * @param newDef   改造后的 `DEF-TRIAL-REVIEW`（两段式，version 2）
@@ -249,6 +251,40 @@ export function migrateSampleReviewState(
   if (!Array.isArray(data.productModuleCategories)) {
     data.productModuleCategories = [...DEFAULT_MODULE_CATEGORIES]
     changed.push('productModuleCategories')
+  }
+
+  // ②o productKinds 兜底 + 旧 products.lineId → kindId 迁移（产品四级分类）
+  if (!Array.isArray(data.productKinds)) {
+    data.productKinds = []
+    changed.push('productKinds')
+  }
+  if (Array.isArray(data.products)) {
+    const kindsArr = data.productKinds as Array<Record<string, unknown>>
+    const linesArr = Array.isArray(data.productLines) ? (data.productLines as Array<Record<string, unknown>>) : []
+    const productsArr = data.products as Array<Record<string, unknown>>
+    const nextKinds = [...kindsArr]
+    let migrated = false
+    const nextProducts = productsArr.map((p) => {
+      if (p && typeof p === 'object' && typeof p.lineId === 'string' && typeof p.kindId !== 'string') {
+        migrated = true
+        const lineId = p.lineId as string
+        const line = linesArr.find((l) => l && typeof l === 'object' && (l as Record<string, unknown>).id === lineId) as Record<string, unknown> | undefined
+        const lineCode = typeof line?.code === 'string' ? line.code : ''
+        let kind = nextKinds.find((k) => k && typeof k === 'object' && (k as Record<string, unknown>).lineId === lineId)
+        if (!kind) {
+          kind = { id: `KND-${lineId}`, lineId, name: '默认种类', code: lineCode || undefined, order: nextKinds.length + 1 }
+          nextKinds.push(kind)
+        }
+        const { lineId: _lineId, ...rest } = p
+        return { ...rest, kindId: (kind as Record<string, unknown>).id as string }
+      }
+      return p
+    })
+    if (migrated) {
+      data.productKinds = nextKinds
+      data.products = nextProducts
+      changed.push('products:lineId→kindId:migrate')
+    }
   }
 
   // ②i drawings（图纸受控台账；旧版本 state 未落盘时兜底）

@@ -248,7 +248,7 @@ import { analyzeBottlenecks } from '@/domain/bottleneck'
 import { cloneStructure, validateClone } from '@/domain/projectClone'
 import { createShareLink, revokeLink, activeLinks, LINK_TTL_MS, type ShareLink } from '@/domain/shareLink'
 import { checkQuota, DEFAULT_QUOTA, type QuotaConfig, type QuotaUsage } from '@/domain/quota'
-import { addCustomer as addCustomerEngine, updateCustomer as updateCustomerEngine, removeCustomer as removeCustomerEngine, addCategory as addCategoryEngine, addProductLine as addProductLineEngine, addProduct as addProductEngine, removeProductLine as removeProductLineEngine, removeProduct as removeProductEngine, removeCategory as removeCategoryEngine, exportCustomers, parseCustomers, exportProducts, parseProducts } from '@/domain/basicData'
+import { addCustomer as addCustomerEngine, updateCustomer as updateCustomerEngine, removeCustomer as removeCustomerEngine, addCategory as addCategoryEngine, addProductLine as addProductLineEngine, addProductKind as addProductKindEngine, addProduct as addProductEngine, removeProductLine as removeProductLineEngine, removeProductKind as removeProductKindEngine, removeProduct as removeProductEngine, removeCategory as removeCategoryEngine, exportCustomers, parseCustomers, exportProducts, parseProducts } from '@/domain/basicData'
 import { addOrgNode as addOrgNodeEngine, updateOrgNode as updateOrgNodeEngine, removeOrgNode as removeOrgNodeEngine, exportOrgNodes, parseOrgNodes, resolveApprover } from '@/domain/org'
 import { addNamingRule as addNamingRuleEngine, updateNamingRule as updateNamingRuleEngine, removeNamingRule as removeNamingRuleEngine, toggleNamingRule as toggleNamingRuleEngine, exportNamingRules, parseNamingRules, appendHistory, historyOf, appendCodeIssue, codeIssuesOf as codeIssuesOfEngine, codeIssueOfCode as codeIssueOfCodeEngine, validateName } from '@/domain/naming'
 import { generateCode, validateCode } from '@/domain/codingEngine'
@@ -505,6 +505,7 @@ export const useAppStore = defineStore('app', () => {
   const customers = computed(() => (data.value.customers ?? []) as import('@/domain/types').Customer[])
   const productCategories = computed(() => (data.value.productCategories ?? []) as import('@/domain/types').ProductCategory[])
   const productLines = computed(() => (data.value.productLines ?? []) as import('@/domain/types').ProductLine[])
+  const productKinds = computed(() => (data.value.productKinds ?? []) as import('@/domain/types').ProductKind[])
   const products = computed(() => (data.value.products ?? []) as import('@/domain/types').Product[])
   const namingRules = computed(() => (data.value.namingRules ?? []) as import('@/domain/types').NamingRule[])
   const namingRuleHistory = computed(() => (data.value.namingRuleHistory ?? []) as import('@/domain/types').NamingRuleHistory[])
@@ -4135,13 +4136,36 @@ export const useAppStore = defineStore('app', () => {
     notify('success', `产品线「${name}」已新增（编号 ${finalCode}）`)
     return true
   }
-  function createProduct(lineId: string, name: string, code?: string): boolean {
+  function createProductKind(lineId: string, name: string, code?: string): boolean {
     const nameChk = checkNameValid('product', name)
     if (!nameChk.ok) { notify('warning', nameChk.error ?? '名称不合规'); return false }
     let finalCode = (code ?? '').trim()
     let genRule: { ruleId?: string; ruleVersion?: number } = {}
     if (!finalCode) {
-      const line = productLines.value.find((l) => l.id === lineId)
+      const gen = autoGenerateCode('product', productKinds.value.map((k) => k.code ?? ''), { abbr: name.toUpperCase().slice(0, 3) })
+      if (!gen.ok) { notify('warning', '无法自动生成种类编号：' + gen.error); return false }
+      finalCode = gen.code!
+      genRule = { ruleId: gen.ruleId, ruleVersion: gen.ruleVersion }
+    } else {
+      const chk = checkCodeValid('product', finalCode)
+      if (!chk.ok) { notify('warning', chk.error ?? '编号不合规'); return false }
+    }
+    const r = addProductKindEngine(productKinds.value, productLines.value, { lineId, name, code: finalCode })
+    if (r.error) { notify('warning', r.error); return false }
+    data.value.productKinds = r.list as import('@/domain/types').ProductKind[]
+    if (genRule.ruleId) recordCodeIssue({ ruleId: genRule.ruleId, ruleVersion: genRule.ruleVersion!, object: 'product', code: finalCode, objectId: r.item!.id })
+    log('CREATE', '种类', r.item!.id, { lineId, name, code: finalCode })
+    notify('success', `种类「${name}」已新增（编号 ${finalCode}）`)
+    return true
+  }
+  function createProduct(kindId: string, name: string, code?: string): boolean {
+    const nameChk = checkNameValid('product', name)
+    if (!nameChk.ok) { notify('warning', nameChk.error ?? '名称不合规'); return false }
+    let finalCode = (code ?? '').trim()
+    let genRule: { ruleId?: string; ruleVersion?: number } = {}
+    if (!finalCode) {
+      const kind = productKinds.value.find((k) => k.id === kindId)
+      const line = productLines.value.find((l) => l.id === kind?.lineId)
       const gen = autoGenerateCode('product', products.value.map((p) => p.code ?? ''), { lineCode: line?.code ?? '' })
       if (!gen.ok) { notify('warning', '无法自动生成产品编号：' + gen.error); return false }
       finalCode = gen.code!
@@ -4150,21 +4174,31 @@ export const useAppStore = defineStore('app', () => {
       const chk = checkCodeValid('product', finalCode)
       if (!chk.ok) { notify('warning', chk.error ?? '编号不合规'); return false }
     }
-    const r = addProductEngine(products.value, productLines.value, { lineId, name, code: finalCode })
+    const r = addProductEngine(products.value, productKinds.value, { kindId, name, code: finalCode })
     if (r.error) { notify('warning', r.error); return false }
     data.value.products = r.list as import('@/domain/types').Product[]
     if (genRule.ruleId) recordCodeIssue({ ruleId: genRule.ruleId, ruleVersion: genRule.ruleVersion!, object: 'product', code: finalCode, objectId: r.item!.id })
-    log('CREATE', '产品', r.item!.id, { lineId, name, code: finalCode })
+    log('CREATE', '产品', r.item!.id, { kindId, name, code: finalCode })
     notify('success', `产品「${name}」已新增（编号 ${finalCode}）`)
     return true
   }
   function deleteProductLine(id: string): boolean {
-    const r = removeProductLineEngine(productLines.value, products.value, id)
+    const r = removeProductLineEngine(productLines.value, productKinds.value, products.value, id)
     if (r.error) { notify('warning', r.error); return false }
     data.value.productLines = r.lines as import('@/domain/types').ProductLine[]
+    data.value.productKinds = r.kinds as import('@/domain/types').ProductKind[]
     data.value.products = r.products as import('@/domain/types').Product[]
     log('DELETE', '产品线', id, {})
     notify('success', '产品线已删除')
+    return true
+  }
+  function deleteProductKind(id: string): boolean {
+    const r = removeProductKindEngine(productKinds.value, products.value, id)
+    if (r.error) { notify('warning', r.error); return false }
+    data.value.productKinds = r.kinds as import('@/domain/types').ProductKind[]
+    data.value.products = r.products as import('@/domain/types').Product[]
+    log('DELETE', '种类', id, {})
+    notify('success', '种类已删除')
     return true
   }
   function deleteProduct(id: string): boolean {
@@ -4174,10 +4208,12 @@ export const useAppStore = defineStore('app', () => {
     return true
   }
   function deleteCategory(id: string): boolean {
-    const r = removeCategoryEngine(productCategories.value, productLines.value, id)
+    const r = removeCategoryEngine(productCategories.value, productLines.value, productKinds.value, products.value, id)
     if (r.error) { notify('warning', r.error); return false }
     data.value.productCategories = r.categories as import('@/domain/types').ProductCategory[]
     data.value.productLines = r.lines as import('@/domain/types').ProductLine[]
+    data.value.productKinds = r.kinds as import('@/domain/types').ProductKind[]
+    data.value.products = r.products as import('@/domain/types').Product[]
     log('DELETE', '产品类别', id, {})
     notify('success', '产品类别已删除')
     return true
@@ -4251,14 +4287,15 @@ export const useAppStore = defineStore('app', () => {
     return { total: r.list.length, ok: r.list.length - r.errors.length, errors: r.errors }
   }
   function exportProductsCsv(): string {
-    return exportProducts(productCategories.value, productLines.value, products.value)
+    return exportProducts(productCategories.value, productLines.value, productKinds.value, products.value)
   }
   function importProductsCsv(csv: string): { total: number; errors: { line: number; note: string }[] } {
-    const r = parseProducts(csv, productCategories.value, productLines.value, products.value)
+    const r = parseProducts(csv, productCategories.value, productLines.value, productKinds.value, products.value)
     data.value.productCategories = r.categories as import('@/domain/types').ProductCategory[]
     data.value.productLines = r.lines as import('@/domain/types').ProductLine[]
+    data.value.productKinds = r.kinds as import('@/domain/types').ProductKind[]
     data.value.products = r.products as import('@/domain/types').Product[]
-    log('IMPORT', '产品', 'CSV', { categories: r.categories.length, lines: r.lines.length, products: r.products.length, errors: r.errors.length })
+    log('IMPORT', '产品', 'CSV', { categories: r.categories.length, lines: r.lines.length, kinds: r.kinds.length, products: r.products.length, errors: r.errors.length })
     return { total: r.products.length, errors: r.errors }
   }
 
@@ -7723,6 +7760,7 @@ export const useAppStore = defineStore('app', () => {
     materialIssues,
     productCategories,
     productLines,
+    productKinds,
     products,
     namingRules,
     namingRuleHistory,
@@ -7754,8 +7792,10 @@ export const useAppStore = defineStore('app', () => {
     summarizeArrivals,
     createCategory,
     createProductLine,
+    createProductKind,
     createProduct,
     deleteProductLine,
+    deleteProductKind,
     deleteProduct,
     deleteCategory,
     createNamingRule,

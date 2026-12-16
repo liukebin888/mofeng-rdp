@@ -1368,10 +1368,20 @@ export interface ProductLine {
   order?: number
 }
 
-/** 产品（三级，挂在产品线下） */
-export interface Product {
+/** 种类（三级，挂在产品线下） */
+export interface ProductKind {
   id: string
   lineId: string
+  name: string
+  /** 种类代码（如 ECC） */
+  code?: string
+  order?: number
+}
+
+/** 产品（四级，挂在种类下） */
+export interface Product {
+  id: string
+  kindId: string
   name: string
   code?: string
   order?: number
