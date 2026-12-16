@@ -88,8 +88,9 @@ function makeRemoteData(): Record<string, unknown> {
 
 describe('migrateSampleReviewState · 幂等合并式迁移', () => {
   it('目标版本常量与 seed 一致', () => {
-    expect(SEED_VERSION).toBe('mofeng.rdp.v1.0.42')
-    expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe(SEED_VERSION)
+    expect(SEED_VERSION).toBe('mofeng.rdp.v1.0.43')
+    // SAMPLE_REVIEW_TEMPLATE_SEED_VERSION 是样件评审模板定义的独立版本，不随 state SEED_VERSION bump
+    expect(SAMPLE_REVIEW_TEMPLATE_SEED_VERSION).toBe('mofeng.rdp.v1.0.42')
   })
 
   it('首次迁移只变更 23 处：version / sampleReviewTemplates / qualityThresholds / subPlans / reviews / meetings / resolutions / supervises / 会议通知纪要四字段 / incidents / planChanges / productGradings / productModules / productModuleCategories / productKinds / drawings / ebomTemplates / reqs / links / DEF 就地替换', () => {
@@ -120,7 +121,7 @@ describe('migrateSampleReviewState · 幂等合并式迁移', () => {
     expect(r.changed).toContain('links')
     expect(r.changed).toContain(`flowDefinitions:${SAMPLE_REVIEW_TEMPLATE_DEF_ID}:replace`)
     expect(r.idempotent).toBe(false)
-    expect(r.data.version).toBe('mofeng.rdp.v1.0.42')
+    expect(r.data.version).toBe('mofeng.rdp.v1.0.43')
     expect(r.data.sampleReviewTemplates).toEqual([])
     expect(r.data.qualityThresholds).toEqual([])
     expect(r.data.subPlans).toEqual([])

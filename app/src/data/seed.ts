@@ -107,7 +107,7 @@ import type { MeetingNotice, MeetingMinutes, MeetingNoticeTemplate, MeetingMinut
 import { EBOM_TEMPLATES, type EbomTemplate } from '@/domain/ebomTemplate'
 import { DEFAULT_PRODUCT_MODULES, DEFAULT_MODULE_CATEGORIES, type ProductGradingRecord } from '@/domain/productGrading'
 
-export const SEED_VERSION = 'mofeng.rdp.v1.0.42'
+export const SEED_VERSION = 'mofeng.rdp.v1.0.43'
 const TENANT = 'T-1001'
 
 export interface SeedUser {

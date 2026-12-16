@@ -41,7 +41,9 @@ import { DEFAULT_PRODUCT_MODULES, DEFAULT_MODULE_CATEGORIES } from './productGra
 /** 两段式样件评审流程定义 id（与 seed.ts 中 DEF-TRIAL-REVIEW 保持一致） */
 export const SAMPLE_REVIEW_TEMPLATE_DEF_ID = 'DEF-TRIAL-REVIEW'
 
-/** 本次增量目标种子版本（与 seed.ts SEED_VERSION 一致，仅作为默认参数提示） */
+/** 样件评审模板定义的独立版本号：记录该模板定义引入时的目标版本（v1.0.42），
+ *  不随 state `SEED_VERSION`（当前 v1.0.43）同步 bump。迁移目标版本一律由调用方
+ *  传入的 `toVersion`（= SEED_VERSION）决定，本常量仅作历史记录/默认提示。 */
 export const SAMPLE_REVIEW_TEMPLATE_SEED_VERSION = 'mofeng.rdp.v1.0.42'
 
 /** 迁移结果：data 为合并后的新对象；idempotent 表示无需任何变更 */
