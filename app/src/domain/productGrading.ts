@@ -9,19 +9,21 @@
  *   - selfDev：勾选任一 hasSoftware 模块 → FULL；否则 NONE_HW（纯硬件，保守默认）；
  *     PARAM_ONLY / NONE_DOC 仅真值表兼容保留，本表单不做自动判定。
  *   - asil：勾选任一 safetyRelated 模块 → 'B'（安全相关默认 ASIL B 保守起步）；否则 'QM'。
- *     不自动判 C/D —— 那是人工安全分析职责，系统只给保守起步值，避免越权。
  *   - cal：勾选任一 calContribute（对外通信/信息安全）模块 → 3；否则 0。
- *   - newArch：勾选「驾驶辅助」或「网络通信」大类模块 → true；否则 false。
+ *   - newArch：勾选「通信」或「主控」大类模块 → true；否则 false（电路级视角）。
  *   - customerSafety：默认 false（客户强制安全要求为人工输入，本表单不自动判）。
+ *
+ * 功能模块为「电路功能块级」（比 IC 稍粗、比产品级细），由全局模块库维护：
+ * 六大类 = 电源 / 通信 / 主控 / 采集 / 驱动 / 存储。
  */
 import { grade } from './grading'
 import type { ActorContext, GradingInput, GradingResult } from './types'
 
-/** 功能模块（预置清单，带三个判定属性供聚合推导） */
+/** 功能模块（电路功能块级，带三个判定属性供聚合推导） */
 export interface ProductModule {
   id: string
   name: string
-  /** 模块大类：车身控制 / 网络通信 / 驾驶辅助 / 动力能源 */
+  /** 模块大类：电源 / 通信 / 主控 / 采集 / 驱动 / 存储 */
   category: string
   /** 是否含自研软件（true → 参与 selfDev=FULL 判定） */
   hasSoftware: boolean
@@ -31,44 +33,42 @@ export interface ProductModule {
   calContribute: boolean
 }
 
-/** 模块大类（预置四类） */
-export const MODULE_CATEGORIES = ['车身控制', '网络通信', '驾驶辅助', '动力能源'] as const
+/** 模块大类（电路功能块级六大类） */
+export const MODULE_CATEGORIES = ['电源', '通信', '主控', '采集', '驱动', '存储'] as const
 
 /**
- * 预置功能模块清单（15 个，覆盖车身/网络/驾驶/动力四大类）。
- * 保留用户点名关键词：车窗控制/座椅控制/灯光控制/组合开关/方向盘开关/CAN通信/
- * LIN通信/雷达/摄像头/域控制器/高压电驱/BMS电池管理。
+ * 预置功能模块清单（电路功能块级，15 个，覆盖电源/通信/主控/采集/驱动/存储六大类）。
  */
-export const PRODUCT_MODULES: ProductModule[] = [
-  // —— 车身控制（纯硬件，不参与软件/安全/CAL 抬升）——
-  { id: 'MOD-WIN-CTRL', name: '车窗控制', category: '车身控制', hasSoftware: false, safetyRelated: false, calContribute: false },
-  { id: 'MOD-SEAT-CTRL', name: '座椅控制', category: '车身控制', hasSoftware: false, safetyRelated: false, calContribute: false },
-  { id: 'MOD-LAMP-CTRL', name: '灯光控制', category: '车身控制', hasSoftware: false, safetyRelated: false, calContribute: false },
-  { id: 'MOD-COMBO-SW', name: '组合开关', category: '车身控制', hasSoftware: false, safetyRelated: false, calContribute: false },
-  { id: 'MOD-STEER-SW', name: '方向盘开关', category: '车身控制', hasSoftware: false, safetyRelated: false, calContribute: false },
-  { id: 'MOD-CENTER-PANEL', name: '中控面板', category: '车身控制', hasSoftware: false, safetyRelated: false, calContribute: false },
-  // —— 网络通信（自研软件 + 安全相关 + 对外通信）——
-  { id: 'MOD-CAN', name: 'CAN 通信', category: '网络通信', hasSoftware: true, safetyRelated: true, calContribute: true },
-  { id: 'MOD-LIN', name: 'LIN 通信', category: '网络通信', hasSoftware: true, safetyRelated: true, calContribute: true },
-  { id: 'MOD-GW-ROUTE', name: '网关路由', category: '网络通信', hasSoftware: true, safetyRelated: true, calContribute: true },
-  { id: 'MOD-OTA', name: 'OTA 刷写', category: '网络通信', hasSoftware: true, safetyRelated: true, calContribute: true },
-  // —— 驾驶辅助（自研软件 + 安全相关 + 对外通信）——
-  { id: 'MOD-RADAR', name: '雷达（毫米波/激光）', category: '驾驶辅助', hasSoftware: true, safetyRelated: true, calContribute: true },
-  { id: 'MOD-CAMERA', name: '摄像头', category: '驾驶辅助', hasSoftware: true, safetyRelated: true, calContribute: true },
-  { id: 'MOD-DOMAIN-CTRL', name: '域控制器（智驾）', category: '驾驶辅助', hasSoftware: true, safetyRelated: true, calContribute: true },
-  // —— 动力能源（自研软件 + 安全相关，不涉及对外通信）——
-  { id: 'MOD-HV-DRIVE', name: '高压电驱', category: '动力能源', hasSoftware: true, safetyRelated: true, calContribute: false },
-  { id: 'MOD-BMS', name: 'BMS 电池管理', category: '动力能源', hasSoftware: true, safetyRelated: true, calContribute: false }
+export const DEFAULT_PRODUCT_MODULES: ProductModule[] = [
+  // —— 电源（纯硬件，不参与软件/安全/CAL 抬升）——
+  { id: 'MOD-PWR-MGMT', name: '电源管理模块', category: '电源', hasSoftware: false, safetyRelated: false, calContribute: false },
+  { id: 'MOD-DCDC', name: 'DC-DC 变换', category: '电源', hasSoftware: false, safetyRelated: false, calContribute: false },
+  { id: 'MOD-LDO', name: 'LDO 稳压', category: '电源', hasSoftware: false, safetyRelated: false, calContribute: false },
+  // —— 通信（自研软件 + 安全相关 + 对外通信）——
+  { id: 'MOD-CAN-TRX', name: 'CAN 收发电路', category: '通信', hasSoftware: true, safetyRelated: true, calContribute: true },
+  { id: 'MOD-LIN-TRX', name: 'LIN 收发电路', category: '通信', hasSoftware: true, safetyRelated: true, calContribute: true },
+  { id: 'MOD-ETH-PHY', name: '以太网 PHY', category: '通信', hasSoftware: true, safetyRelated: true, calContribute: true },
+  // —— 主控（自研软件 + 安全相关 + 对外通信）——
+  { id: 'MOD-MCU', name: 'MCU 主控', category: '主控', hasSoftware: true, safetyRelated: true, calContribute: true },
+  { id: 'MOD-SOC', name: 'SoC 主控', category: '主控', hasSoftware: true, safetyRelated: true, calContribute: true },
+  // —— 采集（混合属性）——
+  { id: 'MOD-SENSOR', name: '传感器接口', category: '采集', hasSoftware: false, safetyRelated: false, calContribute: false },
+  { id: 'MOD-ADC', name: 'ADC 采集', category: '采集', hasSoftware: true, safetyRelated: false, calContribute: true },
+  // —— 驱动（纯硬件）——
+  { id: 'MOD-MOTOR', name: '电机驱动', category: '驱动', hasSoftware: false, safetyRelated: false, calContribute: false },
+  { id: 'MOD-LED', name: 'LED 驱动', category: '驱动', hasSoftware: false, safetyRelated: false, calContribute: false },
+  { id: 'MOD-RELAY', name: '继电器驱动', category: '驱动', hasSoftware: false, safetyRelated: false, calContribute: false },
+  // —— 存储（自研软件，不参与安全/CAL 抬升）——
+  { id: 'MOD-EEPROM', name: 'EEPROM/Flash', category: '存储', hasSoftware: true, safetyRelated: false, calContribute: false },
+  { id: 'MOD-DDR', name: 'DDR 存储', category: '存储', hasSoftware: true, safetyRelated: false, calContribute: false }
 ]
-
-const MODULE_BY_ID: ReadonlyMap<string, ProductModule> = new Map(PRODUCT_MODULES.map((m) => [m.id, m]))
 
 /** 模块 → 五项输入推导（纯函数，严格可测、可解释） */
 export function deriveGradingInput(modules: ProductModule[]): GradingInput {
   const selfDev = modules.some((m) => m.hasSoftware) ? 'FULL' : 'NONE_HW'
   const asil = modules.some((m) => m.safetyRelated) ? 'B' : 'QM'
   const cal = modules.some((m) => m.calContribute) ? 3 : 0
-  const newArch = modules.some((m) => m.category === '驾驶辅助' || m.category === '网络通信')
+  const newArch = modules.some((m) => m.category === '通信' || m.category === '主控')
   const customerSafety = false
   return { asil, cal, selfDev, newArch, customerSafety }
 }
@@ -110,23 +110,85 @@ export function validateProductGrading(p: { productName: string; moduleIds: stri
   return { ok: true }
 }
 
+/** 模块库校验 fail-closed：name 非空、category 在六大类内 */
+export function validateProductModule(m: { name: string; category: string }): { ok: boolean; error?: string } {
+  if (!m.name || !m.name.trim()) return { ok: false, error: '模块名称不能为空' }
+  if (!(MODULE_CATEGORIES as readonly string[]).includes(m.category)) return { ok: false, error: `模块大类无效：${m.category}` }
+  return { ok: true }
+}
+
+/** 新增模块（纯函数）：name 非空 + 大类合法 + 名称不重复；id 自动生成保证唯一 */
+export function addProductModule(
+  library: ProductModule[],
+  m: Omit<ProductModule, 'id'>
+): { list: ProductModule[]; item: ProductModule } | { error: string } {
+  const v = validateProductModule(m)
+  if (!v.ok) return { error: v.error! }
+  const name = m.name.trim()
+  if (library.some((x) => x.name === name)) return { error: '模块名称已存在' }
+  const item: ProductModule = {
+    id: `MOD-${Date.now().toString(36)}-${String(library.length + 1).padStart(2, '0')}`,
+    name,
+    category: m.category,
+    hasSoftware: !!m.hasSoftware,
+    safetyRelated: !!m.safetyRelated,
+    calContribute: !!m.calContribute
+  }
+  return { list: [...library, item], item }
+}
+
+/**
+ * 删除模块（纯函数）：id 不存在返回 error；被判定单引用（moduleIds 含该 id）拒绝删除，
+ * 保留历史判定单可追溯性（append-only 铁律）。引用集合由调用方（store）传入。
+ */
+export function removeProductModule(
+  library: ProductModule[],
+  id: string,
+  referencedModuleIds: string[] = []
+): { list: ProductModule[] } | { error: string } {
+  if (!library.some((x) => x.id === id)) return { error: '模块不存在' }
+  if (referencedModuleIds.includes(id)) return { error: '该模块已被判定单引用，不可删除' }
+  return { list: library.filter((x) => x.id !== id) }
+}
+
+/** 编辑模块（纯函数）：名称/大类/三个属性整体校验后落表，名称不重复 */
+export function updateProductModule(
+  library: ProductModule[],
+  id: string,
+  patch: Partial<Omit<ProductModule, 'id'>>
+): { list: ProductModule[]; item: ProductModule } | { error: string } {
+  const idx = library.findIndex((x) => x.id === id)
+  if (idx < 0) return { error: '模块不存在' }
+  const current = library[idx]
+  const next: ProductModule = { ...current, ...patch, id: current.id }
+  const v = validateProductModule(next)
+  if (!v.ok) return { error: v.error! }
+  if (next.name !== current.name && library.some((x) => x.id !== id && x.name === next.name)) {
+    return { error: '模块名称已存在' }
+  }
+  const list = [...library]
+  list[idx] = next
+  return { list, item: next }
+}
+
 /**
  * 聚合判定入口（唯一权威）：
- * 校验 → moduleIds 查预置模块 → deriveGradingInput → grade() 查真值表 → 组装判定单。
+ * 校验 → moduleIds 从模块库查询 → deriveGradingInput → grade() 查真值表 → 组装判定单。
  * 判定等级只用 grade() 的返回，绝不自行计算。
  */
 export function gradeProduct(
   draft: ProductGradingDraft,
   actor: ActorContext,
   projectId: string,
-  existing: ProductGradingRecord[]
+  existing: ProductGradingRecord[],
+  moduleLibrary: ProductModule[]
 ): { record?: ProductGradingRecord; error?: string } {
   const v = validateProductGrading(draft)
   if (!v.ok) return { error: v.error }
 
   const modules: ProductModule[] = []
   for (const id of draft.moduleIds) {
-    const m = MODULE_BY_ID.get(id)
+    const m = moduleLibrary.find((x) => x.id === id)
     if (!m) return { error: `未知功能模块：${id}` }
     modules.push(m)
   }

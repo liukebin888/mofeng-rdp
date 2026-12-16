@@ -3,6 +3,7 @@
     <PageHeader title="分级判定" desc="13 行真值表逐行匹配（附录 C），命中即返回；12 组已知组合回归验证一致率必须 100%（CLS-002）">
       <template #actions>
         <el-button size="small" @click="runRegression">运行 12 组回归验证</el-button>
+        <el-button size="small" @click="openModuleLib">功能模块库</el-button>
         <el-button size="small" type="primary" @click="openDialog">新建产品等级判定</el-button>
       </template>
     </PageHeader>
@@ -125,6 +126,65 @@
       </template>
     </el-dialog>
 
+    <el-dialog v-model="moduleLibVisible" title="功能模块库（电路功能块级）" width="860px" :close-on-click-modal="false" append-to-body>
+      <el-form label-width="88px" style="margin-bottom: 12px">
+        <el-row :gutter="12">
+          <el-col :span="6">
+            <el-form-item label="模块名称" required>
+              <el-input v-model="moduleForm.name" placeholder="如：CAN 收发电路" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="模块大类" required>
+              <el-select v-model="moduleForm.category" placeholder="选择大类" style="width: 100%">
+                <el-option v-for="c in MODULE_CATEGORIES" :key="c" :label="c" :value="c" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="判定属性">
+              <el-checkbox v-model="moduleForm.hasSoftware">含自研软件</el-checkbox>
+              <el-checkbox v-model="moduleForm.safetyRelated">安全相关</el-checkbox>
+              <el-checkbox v-model="moduleForm.calContribute">对外通信</el-checkbox>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24" style="text-align: right">
+            <el-button size="small" @click="resetModuleForm">重置</el-button>
+            <el-button size="small" type="primary" @click="saveModule">{{ editingModuleId ? '保存修改' : '新增模块' }}</el-button>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <el-table :data="store.productModules" size="small" height="380">
+        <el-table-column prop="name" label="模块名称" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="category" label="大类" width="80" align="center">
+          <template #default="{ row }"><span class="tag">{{ row.category }}</span></template>
+        </el-table-column>
+        <el-table-column label="含自研软件" width="92" align="center">
+          <template #default="{ row }">{{ row.hasSoftware ? '是' : '否' }}</template>
+        </el-table-column>
+        <el-table-column label="安全相关" width="82" align="center">
+          <template #default="{ row }">{{ row.safetyRelated ? '是' : '否' }}</template>
+        </el-table-column>
+        <el-table-column label="对外通信" width="82" align="center">
+          <template #default="{ row }">{{ row.calContribute ? '是' : '否' }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="130" align="center">
+          <template #default="{ row }">
+            <el-button size="small" text type="primary" @click="startEdit(row)">编辑</el-button>
+            <el-button size="small" text type="danger" @click="removeModule(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="src-note" style="margin-top: 8px">模块库为全局维护：新增/编辑实时生效于新建判定勾选；已被判定单引用的模块不可删除（保留历史可追溯）。</div>
+
+      <template #footer>
+        <el-button @click="moduleLibVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
     <el-drawer v-model="detailVisible" :title="selected ? `判定单 ${selected.id}` : '判定单详情'" size="560px">
       <template v-if="selected">
         <div class="panel">
@@ -164,7 +224,7 @@ import KpiCard from '@/components/KpiCard.vue'
 import { useAppStore } from '@/store/app'
 import { useI18n } from '@/infra/i18nPlugin'
 import { GRADING_ROWS, grade } from '@/domain/grading'
-import { PRODUCT_MODULES, MODULE_CATEGORIES, type ProductGradingRecord } from '@/domain/productGrading'
+import { MODULE_CATEGORIES, type ProductModule, type ProductGradingRecord } from '@/domain/productGrading'
 import type { GradingInput, Level } from '@/domain/types'
 
 const store = useAppStore()
@@ -218,7 +278,7 @@ const form = reactive({
 const modulesByCategory = computed(() =>
   MODULE_CATEGORIES.map((category) => ({
     category,
-    modules: PRODUCT_MODULES.filter((m) => m.category === category)
+    modules: store.productModules.filter((m) => m.category === category)
   }))
 )
 
@@ -246,7 +306,7 @@ function productLineName(id?: string) {
 }
 
 function moduleNames(ids: string[]) {
-  return ids.map((id) => PRODUCT_MODULES.find((m) => m.id === id)?.name ?? id)
+  return ids.map((id) => store.productModules.find((m) => m.id === id)?.name ?? id)
 }
 
 function levelTag(level: string | null | undefined) {
@@ -260,6 +320,65 @@ function fmtTime(iso: string) {
 function showDetail(row: ProductGradingRecord) {
   selected.value = row
   detailVisible.value = true
+}
+
+// —— 功能模块库维护（电路功能块级，全局增删改）——
+const moduleLibVisible = ref(false)
+const editingModuleId = ref<string | null>(null)
+const moduleForm = reactive({
+  name: '',
+  category: '',
+  hasSoftware: false,
+  safetyRelated: false,
+  calContribute: false
+})
+
+function resetModuleForm() {
+  moduleForm.name = ''
+  moduleForm.category = ''
+  moduleForm.hasSoftware = false
+  moduleForm.safetyRelated = false
+  moduleForm.calContribute = false
+  editingModuleId.value = null
+}
+
+function openModuleLib() {
+  resetModuleForm()
+  moduleLibVisible.value = true
+}
+
+function startEdit(m: ProductModule) {
+  editingModuleId.value = m.id
+  moduleForm.name = m.name
+  moduleForm.category = m.category
+  moduleForm.hasSoftware = m.hasSoftware
+  moduleForm.safetyRelated = m.safetyRelated
+  moduleForm.calContribute = m.calContribute
+}
+
+function saveModule() {
+  if (editingModuleId.value) {
+    store.updateProductModule(editingModuleId.value, {
+      name: moduleForm.name,
+      category: moduleForm.category,
+      hasSoftware: moduleForm.hasSoftware,
+      safetyRelated: moduleForm.safetyRelated,
+      calContribute: moduleForm.calContribute
+    })
+  } else {
+    store.addProductModule({
+      name: moduleForm.name,
+      category: moduleForm.category,
+      hasSoftware: moduleForm.hasSoftware,
+      safetyRelated: moduleForm.safetyRelated,
+      calContribute: moduleForm.calContribute
+    })
+  }
+  resetModuleForm()
+}
+
+function removeModule(m: ProductModule) {
+  store.removeProductModule(m.id)
 }
 </script>
 
